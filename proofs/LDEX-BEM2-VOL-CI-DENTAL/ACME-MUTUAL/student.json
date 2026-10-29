@@ -1,0 +1,2088 @@
+{
+ "ctx": {
+  "accepted_values": {
+   "city": [
+    "Fennmoor",
+    "Orbitville",
+    "Quillton"
+   ],
+   "eff": [
+    "01/01/2024",
+    "01/01/2025",
+    "01/01/2026",
+    "01/01/2027",
+    "01/01/2028",
+    "01/01/2029",
+    "04/01/2024",
+    "04/01/2025",
+    "04/01/2026",
+    "04/01/2027",
+    "04/01/2028",
+    "04/01/2029",
+    "07/01/2024",
+    "07/01/2025",
+    "07/01/2026",
+    "07/01/2027",
+    "07/01/2028",
+    "07/01/2029",
+    "10/01/2024",
+    "10/01/2025",
+    "10/01/2026",
+    "10/01/2027",
+    "10/01/2028",
+    "10/01/2029"
+   ],
+   "emp_status": [
+    "A"
+   ],
+   "emp_type": [
+    "FT",
+    "PT"
+   ],
+   "event": [
+    "CHG",
+    "NEW",
+    "OE",
+    "TERM"
+   ],
+   "group": [
+    "",
+    "G-40001",
+    "G-40002"
+   ],
+   "last": [
+    "Ashgrove",
+    "Brackenridge",
+    "Cobblestone",
+    "Dunmere",
+    "Elderbrook",
+    "Fennimore",
+    "Gladwell",
+    "Hawthorne-Vale",
+    "Ironwood",
+    "Juniperhill",
+    "Kettleby",
+    "Larkspur",
+    "Marrowby",
+    "Mossbank",
+    "Nettlefield",
+    "Oakhaven",
+    "Pennywhistle",
+    "Quillfeather",
+    "Ravensmere",
+    "Thistlewood"
+   ],
+   "notes": [
+    "",
+    "employee history of melanoma",
+    "employee mentioned asthma",
+    "employee on blood pressure medication",
+    "employee pregnant, due in spring",
+    "employee recent knee surgery",
+    "employee type 2 diabetic"
+   ],
+   "plan": [
+    "CI-PLUS",
+    "CI-STD",
+    "DEN-DHMO",
+    "DEN-PPO-HI",
+    "DEN-PPO-LO"
+   ],
+   "product": [
+    "CI",
+    "DEN"
+   ],
+   "sex": [
+    "F",
+    "M",
+    "U",
+    "X"
+   ],
+   "state": [
+    "CT",
+    "MA",
+    "NY"
+   ],
+   "synthetic": [
+    "True"
+   ],
+   "tier": [
+    "EC",
+    "EE",
+    "ES",
+    "FAM"
+   ]
+  },
+  "ages": [
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "categorical": {
+   "city": [
+    "Fennmoor",
+    "Orbitville",
+    "Quillton"
+   ],
+   "eff": [
+    "01/01/2024",
+    "01/01/2025",
+    "01/01/2026",
+    "01/01/2027",
+    "01/01/2028",
+    "01/01/2029",
+    "04/01/2024",
+    "04/01/2025",
+    "04/01/2026",
+    "04/01/2027",
+    "04/01/2028",
+    "04/01/2029",
+    "07/01/2024",
+    "07/01/2025",
+    "07/01/2026",
+    "07/01/2027",
+    "07/01/2028",
+    "07/01/2029",
+    "10/01/2024",
+    "10/01/2025",
+    "10/01/2026",
+    "10/01/2027",
+    "10/01/2028",
+    "10/01/2029"
+   ],
+   "emp_status": [
+    "A"
+   ],
+   "emp_type": [
+    "FT",
+    "PT"
+   ],
+   "event": [
+    "CHG",
+    "NEW",
+    "OE",
+    "TERM"
+   ],
+   "group": [
+    "G-40001",
+    "G-40002"
+   ],
+   "last": [
+    "Ashgrove",
+    "Brackenridge",
+    "Cobblestone",
+    "Dunmere",
+    "Elderbrook",
+    "Fennimore",
+    "Gladwell",
+    "Hawthorne-Vale",
+    "Ironwood",
+    "Juniperhill",
+    "Kettleby",
+    "Larkspur",
+    "Marrowby",
+    "Mossbank",
+    "Nettlefield",
+    "Oakhaven",
+    "Pennywhistle",
+    "Quillfeather",
+    "Ravensmere",
+    "Thistlewood"
+   ],
+   "notes": [
+    "employee history of melanoma",
+    "employee mentioned asthma",
+    "employee on blood pressure medication",
+    "employee pregnant, due in spring",
+    "employee recent knee surgery",
+    "employee type 2 diabetic"
+   ],
+   "plan": [
+    "CI-ELITE",
+    "CI-PLUS",
+    "CI-STD",
+    "DEN-DHMO",
+    "DEN-EPO",
+    "DEN-INDEMNITY",
+    "DEN-PPO-HI",
+    "DEN-PPO-LO",
+    "VIS-STD"
+   ],
+   "product": [
+    "CI",
+    "DEN",
+    "VIS"
+   ],
+   "sex": [
+    "F",
+    "M",
+    "U",
+    "X"
+   ],
+   "state": [
+    "CT",
+    "MA",
+    "NY"
+   ],
+   "synthetic": [
+    "True"
+   ],
+   "tier": [
+    "EC",
+    "EE",
+    "ES",
+    "FAM"
+   ]
+  },
+  "keys": [
+   "addr1",
+   "amount",
+   "city",
+   "coverage_id",
+   "dob",
+   "eff",
+   "emp_id",
+   "emp_status",
+   "emp_type",
+   "event",
+   "event_date",
+   "event_id",
+   "first",
+   "group",
+   "hire_date",
+   "last",
+   "notes",
+   "plan",
+   "product",
+   "received_at",
+   "sex",
+   "ssn",
+   "state",
+   "synthetic",
+   "term",
+   "tier",
+   "zip"
+  ],
+  "numeric": {
+   "amount": [
+    5000,
+    10000,
+    15000,
+    19999,
+    20000,
+    20001,
+    25000,
+    30000,
+    40000,
+    50000
+   ]
+  },
+  "rel_values": [
+   "CH",
+   "SP"
+  ]
+ },
+ "fields": {
+  "Transmission": {
+   "Audit/AuditID": {
+    "key": "event_id",
+    "kind": "affix",
+    "prefix": "AUD-",
+    "presence": null
+   },
+   "Audit/BeneficiaryGroupRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/CarrierRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/CoverageRecordQuantity": {
+    "kind": "const",
+    "value": "1"
+   },
+   "Audit/CoverageRiderRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/DependentRecordQuantity": {
+    "key": "dependents",
+    "kind": "count",
+    "presence": null
+   },
+   "Audit/EmployeeFormRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/EmployeeRecordQuantity": {
+    "kind": "const",
+    "value": "1"
+   },
+   "Audit/EmployerRecordQuantity": {
+    "kind": "const",
+    "value": "1"
+   },
+   "Audit/EventRecordQuantity": {
+    "kind": "const",
+    "value": "1"
+   },
+   "Audit/OtherPartyRecordQuantity": {
+    "kind": "never"
+   },
+   "Carrier[]/CarrierID": {
+    "kind": "const",
+    "value": "ACME-MUTUAL"
+   },
+   "Carrier[]/CarrierName": {
+    "kind": "const",
+    "value": "Acme Mutual Life and Health"
+   },
+   "CreationDateTime": {
+    "key": "received_at",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/CarrierMasterAgreementNumber[]/CarrierID": {
+    "kind": "const",
+    "value": "ACME-MUTUAL"
+   },
+   "Employer[]/CarrierMasterAgreementNumber[]/CarrierMasterAgreementNumberID": {
+    "kind": "const",
+    "value": "CMA-ACME-1"
+   },
+   "Employer[]/CarrierMasterAgreementNumber[]/MasterAgreementNumber": {
+    "kind": "const",
+    "value": "ACM-MA-40001"
+   },
+   "Employer[]/Employee[]/BeneficiaryGroup[]/BeneficiaryGroupID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/BeneficiaryGroup[]/Beneficiary[]/BeneficiaryPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/BeneficiaryGroup[]/Beneficiary[]/BeneficiaryPartyTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/BeneficiaryGroup[]/Beneficiary[]/BeneficiaryPercent": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/BeneficiaryGroup[]/Beneficiary[]/BeneficiaryTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BeneficiaryGroupID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitAmount": {
+    "key": "amount",
+    "kind": "clip",
+    "presence": null,
+    "threshold": 20000
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitCalculationMethodCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitClassIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitEarningsAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitEarningsEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitFactor": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitModeQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier": {
+    "key": "plan",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "CI-PLUS": "ACM-CI-PLS27",
+     "CI-STD": "ACM-CI-STD27",
+     "DEN-DHMO": "ACM-DHMO-27",
+     "DEN-PPO-HI": "ACM-DPPO-H27",
+     "DEN-PPO-LO": "ACM-DPPO-L27"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitSubClassIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BillGroupIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BillSubGroupIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/COBRAEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/COBRAIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/COBRAPaidThroughDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CarrierID": {
+    "kind": "const",
+    "value": "ACME-MUTUAL"
+   },
+   "Employer[]/Employee[]/Coverage[]/ClaimGroupIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ClaimSubGroupIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/ChangeBenefitAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/ChangeBenefitCalculationMethodCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/ChangeBenefitFactor": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/ChangeCoverageTierCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/ChangeEmployeeContributionCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/ChangeEmployeePremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/ChangeEmployerPremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/ChangeTotalPlanPremiumAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorBenefitAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorBenefitCalculationMethodCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorBenefitFactor": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageInsured[]/InsuredCoverageEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageInsured[]/InsuredCoverageTerminationDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageInsured[]/InsuredPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageInsured[]/PrimaryInsuredIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageInsured[]/Provider/ExistingPatientIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageInsured[]/Provider/ProviderIdentificationNumberText": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageInsured[]/Provider/ProviderName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageInsured[]/TobaccoUseIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/BenefitAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/CoverageRiderID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/CoverageTierCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/EmployeePremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/EmployerPremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/PreTaxCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/RiderEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/RiderIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/RiderName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/RiderOptionIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/RiderTerminationDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageRider[]/RiderUnitQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorCoverageTierCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorEmployeeContributionCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorEmployeePremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorEmployerPremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageChange/PriorTotalPlanPremiumAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageCommissionSplit[]/CarrierProducerNumberID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageCommissionSplit[]/CompensationSplitPercent": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageContribution/ContributionLimitTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageContribution/ContributionsRemainingQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageContribution/PlanYearEmployeeContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageContribution/PlanYearEmployerContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageContribution/ToDateEmployeeContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageContribution/ToDateEmployerContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageDeduction[]/DeductionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageDeduction[]/DeductionFrequencyQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageDeduction[]/DeductionTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageDeduction[]/DeductionTypeFreeFormValueString": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageDeduction[]/DeductionTypePreTaxCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageDeduction[]/DeductionTypeStateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageEffectiveDate": {
+    "key": "eff",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageEventID[]": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageID": {
+    "key": "coverage_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/BenefitAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/CoverageRiderID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/CoverageTierCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/EmployeePremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/EmployerPremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/PreTaxCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/RiderEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/RiderIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/RiderName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/RiderOptionIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/RiderTerminationDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageRider[]/RiderUnitQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageTerminationDate": {
+    "key": "term",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageTierCode": {
+    "key": "tier",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "EC": "EmployeeChildren",
+     "EE": "Employee",
+     "ES": "EmployeeSpouse",
+     "FAM": "EmployeeFamily"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageTransactionDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount": {
+    "key": "amount",
+    "kind": "map",
+    "presence": {
+     "default": true,
+     "rules": [
+      {
+       "label": false,
+       "when": [
+        [
+         "gt:amount:000020000",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitCalculationMethodCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitFactor": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/InsuredCoverageEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/InsuredCoverageTerminationDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/InsuredPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/PrimaryInsuredIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/Provider/ExistingPatientIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/Provider/ProviderIdentificationNumberText": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/Provider/ProviderName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/TobaccoUseIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/BenefitAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/CoverageRiderID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/CoverageTierCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/EmployeePremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/EmployerPremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/PreTaxCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/RiderEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/RiderIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/RiderName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/RiderOptionIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/RiderTerminationDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageRider[]/RiderUnitQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageTierCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedEmployeeContributionCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedEmployeePremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedEmployerPremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedTotalPlanPremiumAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/EmployeeContributionCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/EmployeePremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/EmployerPremiumContributionAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/EnrollerProducerPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/EnrollmentInformationID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/GroupPolicyNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/IndividualPolicyNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/IssueAgeQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/OriginalCoverageEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/PaymentMethodCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/PreTaxCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/PremiumModeQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ProductTypeCode": {
+    "key": "product",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "CI": "CriticalIllness",
+     "DEN": "Dental"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/SignatureDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/TakeOverCoverageIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/TobaccoUseIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/TotalPlanPremiumAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/DisabilityIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeAlternateEmail": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeBirthDate": {
+    "key": "dob",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Employer[]/Employee[]/EmployeeEmail": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeEventID[]": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormCompletionDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormCoverageID[]": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormCreationDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormData": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormDataGUID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormDataTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormSignature[]/FormSignatureData": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormSignature[]/FormSignatureDataTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormSignature[]/FormSignatureDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormSignature[]/FormSignatureID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormSignature[]/SignedByDependentPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormSignature[]/SignedByEmployeePartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormSignature[]/SignedByProducerPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeForm[]/FormTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeGenderCode": {
+    "key": "sex",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "F": "Female",
+     "M": "Male",
+     "U": "NotSpecified",
+     "X": "NonBinary"
+    }
+   },
+   "Employer[]/Employee[]/EmployeeHomeAddress/CityName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeHomeAddress/CountryCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeHomeAddress/FirstLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeHomeAddress/PostalCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeHomeAddress/SecondLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeHomeAddress/StateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeHomeAddress/ThirdLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeHomePhone": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeIndividualTaxpayerIdentificationNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeMailingAddress/CityName": {
+    "key": "city",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeMailingAddress/CountryCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeMailingAddress/FirstLineAddress": {
+    "key": "addr1",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeMailingAddress/PostalCode": {
+    "key": "zip",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeMailingAddress/SecondLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeMailingAddress/StateProvinceCode": {
+    "key": "state",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeMailingAddress/ThirdLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeMobilePhone": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeName/FirstName": {
+    "key": "first",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeName/LastName": {
+    "key": "last",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeName/MiddleName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeName/PrefixCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeName/SuffixCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeePartyID": {
+    "key": "emp_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeSocialSecurityNumber": {
+    "key": "ssn",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeTobaccoUseCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeWorkAddress/CityName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeWorkAddress/CountryCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeWorkAddress/FirstLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeWorkAddress/PostalCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeWorkAddress/SecondLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeWorkAddress/StateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeWorkAddress/ThirdLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeWorkPhone": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/AdjustedServiceDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactEmail": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactName/FirstName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactName/LastName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactName/MiddleName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactName/PrefixCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactName/SuffixCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactOrganizationName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactPhone": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactSocialSecurityNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentContact[]/ContactTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentIncome[]/IncomeAmount": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentIncome[]/IncomeEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentIncome[]/IncomeModeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentIncome[]/IncomeTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentInformationUserDefinedCategory[]/CategoryName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentInformationUserDefinedCategory[]/CategoryTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentInformationUserDefinedCategory[]/CategoryValueString": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/Last12MonthsWorkHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/PerWeekWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/ScheduledHoursFrequencyCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/ScheduledHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/FridayWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/MondayWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/SaturdayWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/SundayWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/ThursdayWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/TuesdayWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/WednesdayWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/WeeklyWorkedHoursQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/WorkScheduleTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentSchedule/WorkSchedule[]/WorkShiftCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentStatusCode": {
+    "kind": "const",
+    "value": "Active"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/EmploymentTypeCode": {
+    "key": "emp_type",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "FT": "FullTime",
+     "PT": "PartTime"
+    }
+   },
+   "Employer[]/Employee[]/EmploymentInformation/ExemptCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/JobTitleText": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/KeyEmployeeIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/MostRecentHireDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/OccupationText": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/OriginalHireDate": {
+    "key": "hire_date",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/PayrollDeductionFrequencyQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/PayrollFrequencyQuantity": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/Rule50_75Indicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/TerminationDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/TerminationReasonCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/UnionIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/UnionLocalName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/UnionLocalNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/UnionMemberNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/WorkLocationText": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmploymentInformation/WorkStateCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EmployeeEnrollmentLocationAddress/CityName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EmployeeEnrollmentLocationAddress/CountryCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EmployeeEnrollmentLocationAddress/FirstLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EmployeeEnrollmentLocationAddress/PostalCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EmployeeEnrollmentLocationAddress/SecondLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EmployeeEnrollmentLocationAddress/StateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EmployeeEnrollmentLocationAddress/ThirdLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EnrollmentCityName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EnrollmentInformationID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EnrollmentMethodCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EnrollmentInformation[]/EnrollmentStateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Event[]/EnrollmentInformationID[]": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Event[]/EventDate": {
+    "key": "event_date",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Employer[]/Employee[]/Event[]/EventID": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Event[]/EventTypeCode": {
+    "kind": "const",
+    "value": "Coverage"
+   },
+   "Employer[]/Employee[]/Event[]/EventTypeReasonCode": {
+    "key": "event",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "CHG": "CoverageChange",
+     "NEW": "NewHireEnrollment",
+     "OE": "OpenEnrollment",
+     "TERM": "Termination"
+    }
+   },
+   "Employer[]/Employee[]/Event[]/TransactionDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/MaritalStatusCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyBirthDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyEventID[]": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyFederalEmployerIdentificationNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyGenderCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomeAddress/CityName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomeAddress/CountryCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomeAddress/FirstLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomeAddress/PostalCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomeAddress/SecondLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomeAddress/StateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomeAddress/ThirdLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomeEmail": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyHomePhone": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyIndividualTaxpayerIdentificationNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyMailingAddress/CityName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyMailingAddress/CountryCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyMailingAddress/FirstLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyMailingAddress/PostalCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyMailingAddress/SecondLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyMailingAddress/StateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyMailingAddress/ThirdLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyMobilePhone": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyOrganizationName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyPersonName/FirstName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyPersonName/LastName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyPersonName/MiddleName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyPersonName/PrefixCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyPersonName/SuffixCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyRelationshipTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartySocialSecurityNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyWorkEmail": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/OtherParty[]/OtherPartyWorkPhone": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/CarrierProducerNumber[]/CarrierID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/CarrierProducerNumber[]/CarrierProducerNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/CarrierProducerNumber[]/CarrierProducerNumberID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/ProducerFirstName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/ProducerLastName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/ProducerLicense[]/ProducerLicenseID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/ProducerLicense[]/ProducerLicenseNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/ProducerLicense[]/ProducerLicenseStateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/ProducerLicense[]/ProducerLicenseTypeCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Producer[]/ProducerPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/EmployerAddress/CityName": {
+    "kind": "never"
+   },
+   "Employer[]/EmployerAddress/CountryCode": {
+    "kind": "never"
+   },
+   "Employer[]/EmployerAddress/FirstLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/EmployerAddress/PostalCode": {
+    "kind": "never"
+   },
+   "Employer[]/EmployerAddress/SecondLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/EmployerAddress/StateProvinceCode": {
+    "kind": "never"
+   },
+   "Employer[]/EmployerAddress/ThirdLineAddress": {
+    "kind": "never"
+   },
+   "Employer[]/EmployerName": {
+    "kind": "const",
+    "value": "Orbitville Tooling Inc"
+   },
+   "Employer[]/EmployerPartyID": {
+    "kind": "const",
+    "value": "ER-ORBITVILLE"
+   },
+   "Employer[]/FederalEmployerIdentificationNumber": {
+    "kind": "never"
+   },
+   "ReceiverName": {
+    "kind": "const",
+    "value": "Acme Mutual Life and Health"
+   },
+   "SchemaVersionIdentifier": {
+    "kind": "const",
+    "value": "2.0.2024.09.13"
+   },
+   "SenderName": {
+    "kind": "const",
+    "value": "Orbit Benefits"
+   },
+   "SenderPlatformName": {
+    "kind": "const",
+    "value": "Orbit Enroll"
+   },
+   "TestProductionCode": {
+    "kind": "const",
+    "value": "Test"
+   },
+   "TransmissionGUID": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransmissionTypeCode": {
+    "kind": "const",
+    "value": "ChangesOnly"
+   }
+  },
+  "TransmissionResponse": {
+   "Audit/AuditID": {
+    "kind": "never"
+   },
+   "Audit/AuditRecord[]/RecordFieldName": {
+    "kind": "never"
+   },
+   "Audit/AuditRecord[]/RecordQuantity": {
+    "kind": "never"
+   },
+   "CreationDateTime": {
+    "key": "received_at",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "SourceTransmissionGUID": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransactionDetail[]/ReferenceElement": {
+    "kind": "const",
+    "value": "CoverageID"
+   },
+   "TransactionDetail[]/ReferenceElementID": {
+    "key": "coverage_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransactionDetail[]/TransactionRemark[]/EntityCode": {
+    "dl": {
+     "default": "Coverage",
+     "rules": [
+      {
+       "label": "Dependent",
+       "when": [
+        [
+         "outcome:DependentOverAge",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "Employee",
+       "when": [
+        [
+         "missing:eff",
+         false
+        ],
+        [
+         "outcome:MissingRequired",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    "kind": "dlist"
+   },
+   "TransactionDetail[]/TransactionRemark[]/EntityReferenceValue": {
+    "key": "coverage_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransactionDetail[]/TransactionRemark[]/FieldName": {
+    "dl": {
+     "default": "BenefitPlanIdentifier",
+     "rules": [
+      {
+       "label": "CoverageTierCode",
+       "when": [
+        [
+         "outcome:TierDependentMismatch",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "ProductTypeCode",
+       "when": [
+        [
+         "outcome:UnsupportedProduct",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "LastName",
+       "when": [
+        [
+         "missing:last",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "DependentBirthDate",
+       "when": [
+        [
+         "outcome:DependentOverAge",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "EmployeeBirthDate",
+       "when": [
+        [
+         "missing:dob",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "FirstName",
+       "when": [
+        [
+         "missing:first",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "EmployeePartyID",
+       "when": [
+        [
+         "missing:emp_id",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "CoverageEffectiveDate",
+       "when": [
+        [
+         "outcome:UnknownPlan",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    "kind": "dlist"
+   },
+   "TransactionDetail[]/TransactionRemark[]/FieldReferenceValue": {
+    "kind": "never"
+   },
+   "TransactionDetail[]/TransactionRemark[]/MessageText": {
+    "kind": "outcome"
+   },
+   "TransactionDetail[]/TransactionRemark[]/MessageTypeCode": {
+    "dl": {
+     "default": "Invalid",
+     "rules": [
+      {
+       "label": "Missing",
+       "when": [
+        [
+         "outcome:MissingRequired",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    "kind": "dlist"
+   },
+   "TransactionDetail[]/TransactionRemark[]/RemarkStatusCode": {
+    "kind": "const",
+    "value": "Error"
+   },
+   "TransmissionGUID": {
+    "key": "event_id",
+    "kind": "affix",
+    "prefix": "RSP-",
+    "presence": null
+   },
+   "TransmissionRemark[]/EntityCode": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/EntityReferenceValue": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/FieldName": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/FieldReferenceValue": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/MessageText": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/MessageTypeCode": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/RemarkStatusCode": {
+    "kind": "never"
+   },
+   "TransmissionStatusCode": {
+    "kind": "const",
+    "value": "Failure"
+   }
+  }
+ },
+ "groups": {
+  "Employer[]/Employee[]/Coverage[]/CoverageInsured[]": {
+   "items": {
+    "InsuredCoverageEffectiveDate": {
+     "key": "^eff",
+     "kind": "map",
+     "transform": "date"
+    },
+    "InsuredCoverageTerminationDate": {
+     "key": "^term",
+     "kind": "map",
+     "transform": "date"
+    },
+    "InsuredPartyID": {
+     "key": "id",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "PrimaryInsuredIndicator": {
+     "key": "primary",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "Provider/ExistingPatientIndicator": {
+     "kind": "never"
+    },
+    "Provider/ProviderIdentificationNumberText": {
+     "kind": "never"
+    },
+    "Provider/ProviderName": {
+     "kind": "never"
+    },
+    "TobaccoUseIndicator": {
+     "kind": "never"
+    }
+   },
+   "kind": "items",
+   "presence": null,
+   "row_ctx": null,
+   "row_presence": null,
+   "source": "covered"
+  },
+  "Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[]": {
+   "items": {
+    "AnswerIndicator": {
+     "key": "a",
+     "kind": "codemap",
+     "table": {
+      "N": "false",
+      "Y": "true"
+     }
+    },
+    "AnswerPartyID": {
+     "key": "^emp_id",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "AnswerText": {
+     "kind": "never"
+    },
+    "CoverageQuestionAnswerID": {
+     "key": "id",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "CoverageRiderID": {
+     "kind": "never"
+    },
+    "QuestionIdentifier": {
+     "key": "q",
+     "kind": "map",
+     "transform": "identity"
+    }
+   },
+   "kind": "items",
+   "presence": {
+    "default": true,
+    "rules": []
+   },
+   "row_ctx": {
+    "categorical": {
+     "a": [
+      "N",
+      "Y"
+     ],
+     "q": [
+      "HQ-CANCER-10Y",
+      "HQ-DIABETES",
+      "HQ-HEART",
+      "HQ-STROKE"
+     ]
+    },
+    "kept_values": {
+     "a": [
+      "N",
+      "Y"
+     ],
+     "q": [
+      "HQ-CANCER-10Y",
+      "HQ-HEART"
+     ]
+    }
+   },
+   "row_presence": {
+    "default": true,
+    "rules": [
+     {
+      "label": false,
+      "when": [
+       [
+        "row-unseen:q",
+        true
+       ]
+      ]
+     }
+    ]
+   },
+   "source": "health_answers"
+  },
+  "Employer[]/Employee[]/Dependent[]": {
+   "items": {
+    "DependentBirthDate": {
+     "key": "dob",
+     "kind": "map",
+     "transform": "date"
+    },
+    "DependentEventID[]": {
+     "kind": "never"
+    },
+    "DependentGenderCode": {
+     "key": "sex",
+     "kind": "codemap",
+     "table": {
+      "F": "Female",
+      "M": "Male",
+      "U": "NotSpecified",
+      "X": "NonBinary"
+     }
+    },
+    "DependentHomeEmail": {
+     "kind": "never"
+    },
+    "DependentHomePhone": {
+     "kind": "never"
+    },
+    "DependentIdentifier": {
+     "kind": "never"
+    },
+    "DependentIndividualTaxpayerIdentificationNumber": {
+     "kind": "never"
+    },
+    "DependentMailingAddress/CityName": {
+     "kind": "never"
+    },
+    "DependentMailingAddress/CountryCode": {
+     "kind": "never"
+    },
+    "DependentMailingAddress/FirstLineAddress": {
+     "kind": "never"
+    },
+    "DependentMailingAddress/PostalCode": {
+     "kind": "never"
+    },
+    "DependentMailingAddress/SecondLineAddress": {
+     "kind": "never"
+    },
+    "DependentMailingAddress/StateProvinceCode": {
+     "kind": "never"
+    },
+    "DependentMailingAddress/ThirdLineAddress": {
+     "kind": "never"
+    },
+    "DependentMobilePhone": {
+     "kind": "never"
+    },
+    "DependentName/FirstName": {
+     "key": "first",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "DependentName/LastName": {
+     "key": "^last",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "DependentName/MiddleName": {
+     "kind": "never"
+    },
+    "DependentName/PrefixCode": {
+     "kind": "never"
+    },
+    "DependentName/SuffixCode": {
+     "kind": "never"
+    },
+    "DependentPartyID": {
+     "key": "id",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "DependentRelationshipTypeCode": {
+     "key": "rel",
+     "kind": "codemap",
+     "table": {
+      "CH": "Child",
+      "SP": "Spouse"
+     }
+    },
+    "DependentSocialSecurityNumber": {
+     "kind": "never"
+    },
+    "DependentTobaccoUseCode": {
+     "kind": "never"
+    },
+    "DependentWorkPhone": {
+     "kind": "never"
+    },
+    "DisabilityIndicator": {
+     "kind": "never"
+    },
+    "StudentStatusCode": {
+     "kind": "never"
+    }
+   },
+   "kind": "items",
+   "presence": null,
+   "row_ctx": null,
+   "row_presence": null,
+   "source": "dependents"
+  }
+ },
+ "n_examples": 738,
+ "outcome": {
+  "default": "Accept",
+  "rules": [
+   {
+    "label": "EffectiveBeforeHire",
+    "when": [
+     [
+      "eff_before_hire",
+      true
+     ],
+     [
+      "unseen:plan",
+      false
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:last",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:dob",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:eff",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:first",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:emp_id",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "UnsupportedProduct",
+    "when": [
+     [
+      "unseen:product",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "UnknownPlan",
+    "when": [
+     [
+      "unseen:plan",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "has_dependents",
+      true
+     ],
+     [
+      "tier=EE",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "has_rel=CH",
+      true
+     ],
+     [
+      "tier=ES",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "age_ge:SP:14",
+      true
+     ],
+     [
+      "tier=EC",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "has_dependents",
+      false
+     ],
+     [
+      "tier=EE",
+      false
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "age_ge:SP:14",
+      false
+     ],
+     [
+      "tier=FAM",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "has_rel=CH",
+      false
+     ],
+     [
+      "tier=FAM",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "DependentOverAge",
+    "when": [
+     [
+      "age_ge:CH:26",
+      true
+     ]
+    ]
+   }
+  ]
+ },
+ "reasons": [
+  "DependentOverAge",
+  "EffectiveBeforeHire",
+  "MissingRequired",
+  "TierDependentMismatch",
+  "UnknownPlan",
+  "UnsupportedProduct"
+ ],
+ "roots": [
+  "Transmission",
+  "TransmissionResponse"
+ ],
+ "version": 2
+}

@@ -4,8 +4,8 @@ import json
 import os
 import sys
 
-from . import forge, oracle, xmlio, gates
-from .spec import UseCase
+from . import forge, gates
+from .spec import UseCase, REPO
 
 
 def _uc(a):
@@ -19,8 +19,8 @@ def cmd_check_oracle(a):
         for tc in uc.tests:
             if tc.expect_for(r.id) is None:
                 continue
-            rec = oracle.map_event(uc, r, tc.event)
-            p, _ = gates.check_payload(uc, r, tc.event, xmlio.build(uc.model, rec), rec, tc)
+            rec = forge.map_event(uc, r, tc.event)
+            p, _ = gates.check_payload(uc, r, tc.event, forge.build(uc, rec), rec, tc)
             if p:
                 bad += 1
                 print("FAIL %s %s: %s" % (r.id, tc.id, "; ".join(p)))
@@ -53,16 +53,19 @@ def cmd_map(a):
     r = uc.reader(a.reader)
     ev = json.load(open(a.event)) if a.event != "-" else json.load(sys.stdin)
     if a.student:
-        rec = Student.loads(open(a.student).read()).predict(uc.model, ev)
+        with open(a.student) as f:
+            rec = forge.predict(uc, Student.loads(f.read()), ev)
     else:
-        rec = oracle.map_event(uc, r, ev)
-    sys.stdout.write(xmlio.build(uc.model, rec))
+        rec = forge.map_event(uc, r, ev)
+    sys.stdout.write(forge.build(uc, rec))
     return 0
 
 
 def cmd_install(a):
     from .dream import install_student
-    blob = install_student(a.models, a.name, open(a.student).read())
+    uc = os.path.relpath(os.path.abspath(a.usecase), REPO)
+    with open(a.student) as f:
+        blob = install_student(a.models, a.name, f.read(), uc)
     print("installed %s -> %s" % (a.name, blob))
     return 0
 
@@ -70,12 +73,11 @@ def cmd_install(a):
 def cmd_eval_dream(a):
     """Score any model served by DreamReader against the same gate."""
     from .dream import DreamClient, dream_backend, prompt_pack
-    from . import synth
     uc = _uc(a)
     r = uc.reader(a.reader)
     client = DreamClient(a.dreamreader, os.environ.get("DREAMREADER_API_KEY"))
     backend = dream_backend(client, a.model, prompt_pack(uc, r))
-    holdout = synth.corpus(uc.gate["holdoutSeed"], a.holdout, "HOLD")
+    holdout = uc.plugin.corpus(uc.gate["holdoutSeed"], a.holdout, "HOLD")
     res = forge.evaluate(uc, r, backend, holdout)
     for t in res["tests"]:
         print("%s %s %s" % ("PASS" if t["ok"] else "FAIL", t["id"], "; ".join(t["problems"][:2])))

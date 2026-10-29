@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BenefitsEnrollment xmlns="urn:inputloop:ldex-shaped:bem:1" schemaVersion="1.0">
+  <Header>
+    <TransmissionID>TC02</TransmissionID>
+    <CreationDateTime>2026-11-02T09:01:00Z</CreationDateTime>
+    <SenderID>BENADMIN-ORBIT</SenderID>
+    <ReceiverID>NORTHWIND-DENTAL</ReceiverID>
+    <UseCaseID>VOL-CI-DENTAL</UseCaseID>
+    <TestIndicator>true</TestIndicator>
+  </Header>
+  <Transaction>
+    <TransactionID>TC02</TransactionID>
+    <TransactionTypeCode>Add</TransactionTypeCode>
+    <Employer>
+      <GroupNumber>G-40001</GroupNumber>
+    </Employer>
+    <Member>
+      <MemberID>E100002</MemberID>
+      <Person>
+        <FirstName>Rowan</FirstName>
+        <LastName>Marrowby</LastName>
+        <BirthDate>1979-07-22</BirthDate>
+        <GenderCode>Male</GenderCode>
+      </Person>
+      <HireDate>2015-02-15</HireDate>
+    </Member>
+    <Coverage>
+      <ProductTypeCode>Dental</ProductTypeCode>
+      <PlanID>NWD-PPO-SILVER</PlanID>
+      <CoverageTierCode>EmployeeSpouse</CoverageTierCode>
+      <CoverageStatusCode>Active</CoverageStatusCode>
+      <EffectiveDate>2027-01-01</EffectiveDate>
+      <CoveredPerson>
+        <RelationshipCode>Spouse</RelationshipCode>
+        <Person>
+          <FirstName>Sage</FirstName>
+          <LastName>Marrowby</LastName>
+          <BirthDate>1981-11-05</BirthDate>
+          <GenderCode>Female</GenderCode>
+        </Person>
+      </CoveredPerson>
+    </Coverage>
+  </Transaction>
+</BenefitsEnrollment>

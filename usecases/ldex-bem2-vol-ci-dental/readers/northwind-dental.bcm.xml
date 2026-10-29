@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Reader spec for NORTHWIND-DENTAL as an official LDEx BCM 1.0 transmission: dental only, a lower
+  child age limit, no underwriting questions.  Fictional.
+-->
+<bcm:Transmission xmlns:bcm="https://ldex.limra.com/schemas/LDExBCM">
+  <TransmissionGUID>2b7e9c11-5d40-4a8e-8f02-nwd000000001</TransmissionGUID>
+  <SenderName>Northwind Dental Plan</SenderName>
+  <ReceiverName>Orbit Benefits</ReceiverName>
+  <CreationDateTime>2026-10-01T12:00:00</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <SchemaVersionIdentifier>1.0.2025.08.18</SchemaVersionIdentifier>
+  <GroupProfile>
+    <Carrier>
+      <CarrierID>NORTHWIND-DENTAL</CarrierID>
+      <CarrierIdentifier>NWD</CarrierIdentifier>
+      <CarrierName>Northwind Dental Plan</CarrierName>
+    </Carrier>
+    <CarrierMasterAgreementNumber>
+      <AgreementNumberID>CMA-NWD-1</AgreementNumberID>
+      <MasterAgreementNumber>NWD-MA-77120</MasterAgreementNumber>
+      <CarrierID>NORTHWIND-DENTAL</CarrierID>
+    </CarrierMasterAgreementNumber>
+    <Employer>
+      <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+      <EmployerName>Orbitville Tooling Inc</EmployerName>
+      <EmployerSitusState>CT</EmployerSitusState>
+    </Employer>
+    <GroupConfiguration>
+      <GroupEffectiveDate>2026-01-01</GroupEffectiveDate>
+      <IncludesEligibilityManagement>false</IncludesEligibilityManagement>
+      <BenefitClass>
+        <BenefitClassID>BC-ALL</BenefitClassID>
+        <BenefitClassName>All eligible employees</BenefitClassName>
+      </BenefitClass>
+
+      <BenefitPlan>
+        <BenefitPlanID>NWD-PPO-GOLD</BenefitPlanID>
+        <BenefitPlanIdentifier>NWD-PPO-GOLD</BenefitPlanIdentifier>
+        <BenefitPlanName>Dental PPO Gold</BenefitPlanName>
+        <BenefitPlanType>Dental</BenefitPlanType>
+        <BenefitPlanAgeLimits>
+          <MaxChildAge>24</MaxChildAge>
+        </BenefitPlanAgeLimits>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <RateSchedule>
+          <RateScheduleID>RS-GOLD</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-GOLD-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>41.00</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+
+      <BenefitPlan>
+        <BenefitPlanID>NWD-PPO-SILVER</BenefitPlanID>
+        <BenefitPlanIdentifier>NWD-PPO-SILVER</BenefitPlanIdentifier>
+        <BenefitPlanName>Dental PPO Silver</BenefitPlanName>
+        <BenefitPlanType>Dental</BenefitPlanType>
+        <BenefitPlanAgeLimits>
+          <MaxChildAge>24</MaxChildAge>
+        </BenefitPlanAgeLimits>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <RateSchedule>
+          <RateScheduleID>RS-SILVER</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-SILVER-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>27.50</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+
+      <Offer>
+        <OfferID>OFFER-NWD-2027</OfferID>
+        <OfferBenefitPlanID>NWD-PPO-GOLD</OfferBenefitPlanID>
+        <OfferBenefitPlanID>NWD-PPO-SILVER</OfferBenefitPlanID>
+      </Offer>
+    </GroupConfiguration>
+  </GroupProfile>
+</bcm:Transmission>

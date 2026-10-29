@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Reader spec for ACME-MUTUAL, written as an official LDEx Benefits Configuration Management (BCM 1.0)
+  transmission: the carrier's group configuration for the fictional employer Orbitville Tooling.
+  Every company, plan and ID here is fictional.  Validate with:
+    xmllint -noout -schema "$LDEX_HOME/LDExBenefitsConfigurationManagement_1.0.2025.08.18/5. Schemas/LDExBCM_1.0.2025.08.18.xsd" acme-mutual.bcm.xml
+-->
+<bcm:Transmission xmlns:bcm="https://ldex.limra.com/schemas/LDExBCM">
+  <TransmissionGUID>8d1f6a52-0c3e-4f6e-9a51-acme00000001</TransmissionGUID>
+  <SenderName>Acme Mutual Life and Health</SenderName>
+  <ReceiverName>Orbit Benefits</ReceiverName>
+  <CreationDateTime>2026-10-01T12:00:00</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <SchemaVersionIdentifier>1.0.2025.08.18</SchemaVersionIdentifier>
+  <GroupProfile>
+    <Carrier>
+      <CarrierID>ACME-MUTUAL</CarrierID>
+      <CarrierIdentifier>ACME</CarrierIdentifier>
+      <CarrierName>Acme Mutual Life and Health</CarrierName>
+    </Carrier>
+    <CarrierMasterAgreementNumber>
+      <AgreementNumberID>CMA-ACME-1</AgreementNumberID>
+      <MasterAgreementNumber>ACM-MA-40001</MasterAgreementNumber>
+      <CarrierID>ACME-MUTUAL</CarrierID>
+    </CarrierMasterAgreementNumber>
+    <Employer>
+      <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+      <EmployerName>Orbitville Tooling Inc</EmployerName>
+      <EmployerSitusState>CT</EmployerSitusState>
+    </Employer>
+    <GroupConfiguration>
+      <GroupEffectiveDate>2026-01-01</GroupEffectiveDate>
+      <IncludesEligibilityManagement>false</IncludesEligibilityManagement>
+      <BenefitClass>
+        <BenefitClassID>BC-ALL</BenefitClassID>
+        <BenefitClassName>All eligible employees</BenefitClassName>
+      </BenefitClass>
+
+      <BenefitPlan>
+        <BenefitPlanID>ACM-DPPO-H27</BenefitPlanID>
+        <BenefitPlanIdentifier>ACM-DPPO-H27</BenefitPlanIdentifier>
+        <BenefitPlanName>Dental PPO High</BenefitPlanName>
+        <BenefitPlanType>Dental</BenefitPlanType>
+        <BenefitPlanAgeLimits>
+          <MaxChildAge>25</MaxChildAge>
+        </BenefitPlanAgeLimits>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <RateSchedule>
+          <RateScheduleID>RS-DPPO-H</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-DPPO-H-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>38.20</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+
+      <BenefitPlan>
+        <BenefitPlanID>ACM-DPPO-L27</BenefitPlanID>
+        <BenefitPlanIdentifier>ACM-DPPO-L27</BenefitPlanIdentifier>
+        <BenefitPlanName>Dental PPO Low</BenefitPlanName>
+        <BenefitPlanType>Dental</BenefitPlanType>
+        <BenefitPlanAgeLimits>
+          <MaxChildAge>25</MaxChildAge>
+        </BenefitPlanAgeLimits>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <RateSchedule>
+          <RateScheduleID>RS-DPPO-L</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-DPPO-L-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>24.10</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+
+      <BenefitPlan>
+        <BenefitPlanID>ACM-DHMO-27</BenefitPlanID>
+        <BenefitPlanIdentifier>ACM-DHMO-27</BenefitPlanIdentifier>
+        <BenefitPlanName>Dental HMO</BenefitPlanName>
+        <BenefitPlanType>Dental</BenefitPlanType>
+        <BenefitPlanAgeLimits>
+          <MaxChildAge>25</MaxChildAge>
+        </BenefitPlanAgeLimits>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <RateSchedule>
+          <RateScheduleID>RS-DHMO</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-DHMO-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>15.75</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+
+      <BenefitPlan>
+        <BenefitPlanID>ACM-CI-STD27</BenefitPlanID>
+        <BenefitPlanIdentifier>ACM-CI-STD27</BenefitPlanIdentifier>
+        <BenefitPlanName>Critical Illness Standard</BenefitPlanName>
+        <BenefitPlanType>CriticalIllness</BenefitPlanType>
+        <BenefitPlanAgeLimits>
+          <MaxChildAge>25</MaxChildAge>
+        </BenefitPlanAgeLimits>
+        <BenefitPlanQuestionID>HQ-CANCER-10Y</BenefitPlanQuestionID>
+        <BenefitPlanQuestionID>HQ-HEART</BenefitPlanQuestionID>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <ProposedInsuredLimits>
+          <RelationshipType>Employee</RelationshipType>
+          <IssueLimits>
+            <GIAmount>20000</GIAmount>
+          </IssueLimits>
+        </ProposedInsuredLimits>
+        <RateSchedule>
+          <RateScheduleID>RS-CI-STD</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-CI-STD-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>0.85</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+
+      <BenefitPlan>
+        <BenefitPlanID>ACM-CI-PLS27</BenefitPlanID>
+        <BenefitPlanIdentifier>ACM-CI-PLS27</BenefitPlanIdentifier>
+        <BenefitPlanName>Critical Illness Plus</BenefitPlanName>
+        <BenefitPlanType>CriticalIllness</BenefitPlanType>
+        <BenefitPlanAgeLimits>
+          <MaxChildAge>25</MaxChildAge>
+        </BenefitPlanAgeLimits>
+        <BenefitPlanQuestionID>HQ-CANCER-10Y</BenefitPlanQuestionID>
+        <BenefitPlanQuestionID>HQ-HEART</BenefitPlanQuestionID>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <ProposedInsuredLimits>
+          <RelationshipType>Employee</RelationshipType>
+          <IssueLimits>
+            <GIAmount>20000</GIAmount>
+          </IssueLimits>
+        </ProposedInsuredLimits>
+        <RateSchedule>
+          <RateScheduleID>RS-CI-PLS</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-CI-PLS-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>1.10</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+
+      <CoverageQuestions>
+        <CoverageQuestionID>HQ-CANCER-10Y</CoverageQuestionID>
+        <CoverageQuestion>In the last 10 years, has the applicant been diagnosed with or treated for cancer?</CoverageQuestion>
+        <CoverageQuestionResponse>Y</CoverageQuestionResponse>
+        <CoverageQuestionResponse>N</CoverageQuestionResponse>
+        <KnockoutQuestion>false</KnockoutQuestion>
+        <UnderwritingClass>SI</UnderwritingClass>
+      </CoverageQuestions>
+      <CoverageQuestions>
+        <CoverageQuestionID>HQ-HEART</CoverageQuestionID>
+        <CoverageQuestion>Has the applicant ever had a heart attack or heart surgery?</CoverageQuestion>
+        <CoverageQuestionResponse>Y</CoverageQuestionResponse>
+        <CoverageQuestionResponse>N</CoverageQuestionResponse>
+        <KnockoutQuestion>false</KnockoutQuestion>
+        <UnderwritingClass>SI</UnderwritingClass>
+      </CoverageQuestions>
+
+      <Offer>
+        <OfferID>OFFER-ACME-2027</OfferID>
+        <OfferBenefitPlanID>ACM-DPPO-H27</OfferBenefitPlanID>
+        <OfferBenefitPlanID>ACM-DPPO-L27</OfferBenefitPlanID>
+        <OfferBenefitPlanID>ACM-DHMO-27</OfferBenefitPlanID>
+        <OfferBenefitPlanID>ACM-CI-STD27</OfferBenefitPlanID>
+        <OfferBenefitPlanID>ACM-CI-PLS27</OfferBenefitPlanID>
+      </Offer>
+    </GroupConfiguration>
+  </GroupProfile>
+</bcm:Transmission>

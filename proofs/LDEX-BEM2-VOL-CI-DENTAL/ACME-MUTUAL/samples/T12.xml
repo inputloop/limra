@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp:TransmissionResponse xmlns:rsp="https://ldex.limra.com/schemas/LDExRSP">
+  <TransmissionGUID>RSP-TC12</TransmissionGUID>
+  <SourceTransmissionGUID>TC12</SourceTransmissionGUID>
+  <TransmissionStatusCode>Failure</TransmissionStatusCode>
+  <CreationDateTime>2026-11-02T09:11:00Z</CreationDateTime>
+  <TransactionDetail>
+    <ReferenceElement>CoverageID</ReferenceElement>
+    <ReferenceElementID>CV-TC12</ReferenceElementID>
+    <TransactionRemark>
+      <EntityCode>Coverage</EntityCode>
+      <EntityReferenceValue>CV-TC12</EntityReferenceValue>
+      <FieldName>CoverageEffectiveDate</FieldName>
+      <RemarkStatusCode>Error</RemarkStatusCode>
+      <MessageTypeCode>Invalid</MessageTypeCode>
+      <MessageText>EffectiveBeforeHire</MessageText>
+    </TransactionRemark>
+  </TransactionDetail>
+</rsp:TransmissionResponse>

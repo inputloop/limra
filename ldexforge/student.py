@@ -4,10 +4,12 @@ It learns from (source event, LDEx record) pairs and nothing else.  It has no ha
 rules for this use case.  What it starts with is the model (element order and code lists
 from the XSD) and a fixed hypothesis space:
 
-  * field functions: identity, MM/DD/YYYY -> ISO date, clip-at-threshold, code map, constant;
+  * field functions: identity, MM/DD/YYYY -> ISO date, prefix, clip-at-threshold, code map,
+    constant, list length;
   * decision lists (up to two literals per rule) over generic event features, for the
     outcome (accept or which reject reason), for any field no single source key explains,
-    and for whether an optional element or group is sent at all.
+    for whether an optional element or group is sent at all, and for which source rows of a
+    group become items (so a row the reader never asked for can be learned away).
 
 Everything it emits goes through the shared XML builder, so its output is always in model
 order.  The weights are plain JSON, so a run can be audited and diffed.  This is the
@@ -193,11 +195,22 @@ def _iso(s):
     return d.isoformat() if d else None
 
 
-TRANSFORMS = {"identity": lambda v: None if v in (None, "") else str(v), "date": _iso}
+def _bool(v):
+    return None if not isinstance(v, bool) else ("true" if v else "false")
+
+
+TRANSFORMS = {"identity": lambda v: None if v in (None, "") or isinstance(v, (list, dict)) else
+              (_bool(v) if isinstance(v, bool) else str(v)),
+              "date": _iso}
 
 
 def learn_field(pairs, keys, feats_rows=None):
-    """pairs: [(src_dict, target_value_or_None)].  Returns a field-function spec."""
+    """pairs: [(src_dict, target_value_or_None)].  Returns a field-function spec.
+
+    Candidates, most preferred first: identity or date of one source key; a constant prefix
+    before one key's value; clip at a threshold; a constant; a code map from one key; the
+    length of a list; then a decision list over event features.
+    """
     present = [(s, t) for s, t in pairs if t is not None]
     if not present:
         return {"kind": "never"}
@@ -206,6 +219,13 @@ def learn_field(pairs, keys, feats_rows=None):
         for tname, fn in TRANSFORMS.items():
             if all(fn(s.get(k)) == t for s, t in present):
                 cands.append((0, k, {"kind": "map", "key": k, "transform": tname}))
+        v0 = TRANSFORMS["identity"](present[0][0].get(k))
+        t0 = present[0][1]
+        if v0 and t0.endswith(v0) and len(t0) > len(v0):
+            pre = t0[:-len(v0)]
+            if all(TRANSFORMS["identity"](s.get(k)) is not None and t == pre + TRANSFORMS["identity"](s.get(k))
+                   for s, t in present):
+                cands.append((0.5, k, {"kind": "affix", "key": k, "prefix": pre}))
         xs = [(s.get(k), t) for s, t in present]
         if all(isinstance(x, int) and not isinstance(x, bool) and t.isdigit() for x, t in xs):
             clipped = [int(t) for x, t in xs if int(t) < x]
@@ -213,6 +233,8 @@ def learn_field(pairs, keys, feats_rows=None):
                 th = clipped[0]
                 if all(min(x, th) == int(t) for x, t in xs):
                     cands.append((1, k, {"kind": "clip", "key": k, "threshold": th}))
+        if all(isinstance(s.get(k), list) for s, _ in present) and all(str(len(s[k])) == t for s, t in present):
+            cands.append((2.5, k, {"kind": "count", "key": k}))
         table = {}
         ok = True
         for s, t in present:
@@ -241,21 +263,68 @@ def learn_field(pairs, keys, feats_rows=None):
     return {"kind": "unexplained"}
 
 
-def eval_field(spec, src, feats=None):
+def eval_field(spec, src, feats=None, label=None):
     k = spec["kind"]
     if k == "map":
         return TRANSFORMS[spec["transform"]](src.get(spec["key"]))
+    if k == "affix":
+        v = TRANSFORMS["identity"](src.get(spec["key"]))
+        return None if v is None else spec["prefix"] + v
     if k == "clip":
         x = src.get(spec["key"])
         return str(min(x, spec["threshold"])) if isinstance(x, int) else None
+    if k == "count":
+        x = src.get(spec["key"])
+        return str(len(x)) if isinstance(x, list) else None
     if k == "codemap":
         v = src.get(spec["key"])
-        return None if v is None else spec["table"].get(str(v))
+        return None if v is None else spec["table"].get(TRANSFORMS["identity"](v) if isinstance(v, bool) else str(v))
     if k == "const":
         return spec["value"]
     if k == "dlist":
         return apply_list(spec["dl"], feats or {})
+    if k == "outcome":
+        return label
     return None
+
+
+def outcome_features(label, reasons):
+    """The rule that fired, as features ('outcome:X' has no '=' so it ranks as generic)."""
+    return {"outcome:%s" % r: label == r for r in reasons}
+
+
+# ---------------------------------------------------------------- group rows
+def rows_of(ev, source):
+    """The source rows behind a group: each row also sees the event's own scalars as '^key'."""
+    parent = {"^" + k: v for k, v in ev.items() if not isinstance(v, (list, dict))}
+    return [dict(parent, **r) for r in (ev.get(source) or []) if isinstance(r, dict)]
+
+
+def row_features(row, rctx):
+    f = {}
+    for k, vals in rctx["categorical"].items():
+        for v in vals:
+            f["row:%s=%s" % (k, v)] = str(row.get(k)) == v
+    for k, seen in rctx["kept_values"].items():
+        f["row-unseen:%s" % k] = str(row.get(k)) not in seen
+    return f
+
+
+def _match(rows, items):
+    """Which source row each target item came from (rows may have been dropped, order kept)."""
+    out, j = [], 0
+    for it in items:
+        vals = {str(v) for v in it.values()}
+        best = None
+        for i in range(j, len(rows)):
+            score = len(vals & {TRANSFORMS["identity"](v) for k, v in rows[i].items() if not k.startswith("^")})
+            if score and (best is None or score > best[0]):
+                best = (score, i)
+        if best is None:
+            return None
+        out.append(best[1])
+        j = best[1] + 1
+    return out
 
 
 # ---------------------------------------------------------------- the student
@@ -264,33 +333,43 @@ class Student:
         self.w = weights
 
     # -- training
-    def fit(self, model, examples):
+    def fit(self, model, profile, examples):
         events = [e for e, _ in examples]
-        acc = [(e, r) for e, r in examples if r["root"] == "BenefitsEnrollment"]
+        acc = [(e, r) for e, r in examples if r["root"] == profile.accept_root]
+        rej = [(e, r) for e, r in examples if r["root"] == profile.reject_root]
         ctx = build_ctx(events, [e for e, _ in acc])
         frows_all = [features(e, ctx) for e in events]
-        labels = [r["fields"]["ReasonCode"] if r["root"] == "MappingException" else "Accept"
-                  for _, r in examples]
+        labels = [profile.label(r) for _, r in examples]
         outcome = learn_decision_list(frows_all, labels, default="Accept")
-        frows = [features(e, ctx) for e, _ in acc]
+        keys = sorted({k for e in events for k in e})
         fields = {}
+        reasons = sorted({l for l in labels if l != "Accept"})
+        for root, exs in ((profile.accept_root, acc), (profile.reject_root, rej)):
+            frows = [features(e, ctx) for e, _ in exs]
+            if root == profile.reject_root:      # a rejection's fields may depend on which rule fired
+                for fr, (_, r) in zip(frows, exs):
+                    fr.update(outcome_features(profile.label(r), reasons))
+            groups = [g for g in profile.groups] if root == profile.accept_root else []
+            specs = {}
+            for path, info in model.leaves(root):
+                if any(path.startswith(g + "/") or path == g for g in groups):
+                    continue
+                if root == profile.reject_root and path == profile.reason_path:
+                    specs[path] = {"kind": "outcome"}
+                    continue
+                pairs = [(e, r["fields"].get(path)) for e, r in exs]
+                spec = learn_field(pairs, keys, frows)
+                if spec["kind"] in ("map", "affix", "clip", "codemap", "count"):
+                    spec["presence"] = self._presence(pairs, frows, spec)
+                specs[path] = spec
+            fields[root] = specs
         group_specs = {}
-        leaves = model.leaves("BenefitsEnrollment")
-        group_paths = [p for p, i in model.paths["BenefitsEnrollment"] if i["repeats"]]
-        group_paths = [p[len("BenefitsEnrollment/"):] for p in group_paths]
-        for path, info in leaves:
-            if any(path.startswith(g + "/") for g in group_paths):
-                continue
-            pairs = [(e, r["fields"].get(path)) for e, r in acc]
-            keys = sorted({k for e, _ in acc for k in scalar_keys(e)})
-            spec = learn_field(pairs, keys, frows)
-            if spec["kind"] in ("map", "clip", "codemap"):
-                spec["presence"] = self._presence(pairs, frows, spec)
-            fields[path] = spec
-        for g in group_paths:
-            group_specs[g] = self._learn_group(model, g, acc, frows)
-        self.w = {"version": 1, "ctx": ctx, "outcome": outcome, "fields": fields,
-                  "groups": group_specs, "n_examples": len(examples)}
+        frows = [features(e, ctx) for e, _ in acc]
+        for g, source in profile.groups.items():
+            group_specs[g] = self._learn_group(model, profile.accept_root, g, source, acc, frows)
+        self.w = {"version": 2, "ctx": ctx, "outcome": outcome, "fields": fields, "reasons": reasons,
+                  "groups": group_specs, "n_examples": len(examples),
+                  "roots": [profile.accept_root, profile.reject_root]}
         return self
 
     @staticmethod
@@ -304,38 +383,59 @@ class Student:
             return None
         return learn_decision_list(rows, labels, default=True)
 
-    def _learn_group(self, model, g, acc, frows):
-        sub = [(p[len(g) + 1:], i) for p, i in model.leaves("BenefitsEnrollment") if p.startswith(g + "/")]
-        rows, labels, items = [], [], []
+    def _learn_group(self, model, root, g, source, acc, frows):
+        sub = [(p[len(g) + 1:], i) for p, i in model.leaves(root) if p.startswith(g + "/")]
+        if not sub:
+            sub = [("", None)]          # a list of simple values
+        ev_rows, ev_labels, items, kept_rows, all_rows = [], [], [], [], []
         for i, (e, r) in enumerate(acc):
-            src = e.get(GROUP_SRC) or []
+            src = rows_of(e, source)
             if not src:
                 continue
             tgt = r["groups"].get(g, [])
-            rows.append(frows[i])
-            labels.append(bool(tgt))
-            if tgt and len(tgt) == len(src):
-                items.extend(zip(src, tgt))
-        if not any(labels):
+            ev_rows.append(frows[i])
+            ev_labels.append(bool(tgt))
+            if not tgt:
+                continue
+            idx = list(range(len(src))) if len(tgt) == len(src) else _match(src, tgt)
+            if idx is None:
+                continue
+            for j, row in enumerate(src):
+                all_rows.append((row, j in idx))
+            items.extend((src[j], t) for j, t in zip(idx, tgt))
+        if not any(ev_labels):
             return {"kind": "never"}
-        item_specs = {}
         keys = sorted({k for s, _ in items for k in s})
+        item_specs = {}
         for p, _ in sub:
-            item_specs[p] = learn_field([(s, t.get(p)) for s, t in items], keys)
-        presence = None if all(labels) else learn_decision_list(rows, labels, default=True)
-        return {"kind": "items", "presence": presence, "items": item_specs}
+            item_specs[p] = learn_field([(s, (t.get(p) if isinstance(t, dict) else t)) for s, t in items], keys)
+        presence = None if all(ev_labels) else learn_decision_list(ev_rows, ev_labels, default=True)
+        row_presence, rctx = None, None
+        if any(not kept for _, kept in all_rows):
+            rkeys = sorted({k for r, _ in all_rows for k in r if not k.startswith("^")})
+            cat = {}
+            for k in rkeys:
+                vals = {str(r.get(k)) for r, _ in all_rows if r.get(k) not in (None, "")}
+                if len(vals) <= CATEGORICAL_MAX:
+                    cat[k] = sorted(vals)
+            kept = {k: sorted({str(r.get(k)) for r, kp in all_rows if kp}) for k in cat}
+            rctx = {"categorical": cat, "kept_values": kept}
+            row_presence = learn_decision_list([row_features(r, rctx) for r, _ in all_rows],
+                                               [kp for _, kp in all_rows], default=True)
+        return {"kind": "items", "source": source, "presence": presence, "items": item_specs,
+                "row_presence": row_presence, "row_ctx": rctx}
 
     # -- inference
-    def predict(self, model, ev):
+    def predict(self, model, profile, ev):
         w = self.w
         feats = features(ev, w["ctx"])
-        outcome = apply_list(w["outcome"], feats)
-        if outcome != "Accept":
-            return {"root": "MappingException",
-                    "fields": {"TransactionID": str(ev.get("event_id", "")), "ReasonCode": outcome}, "groups": {}}
+        label = apply_list(w["outcome"], feats)
+        root = profile.accept_root if label == "Accept" else profile.reject_root
+        if root == profile.reject_root:
+            feats = dict(feats, **outcome_features(label, w.get("reasons", [])))
         out = {}
-        for path, spec in w["fields"].items():
-            v = eval_field(spec, ev, feats)
+        for path, spec in w["fields"][root].items():
+            v = eval_field(spec, ev, feats, label)
             if v is None:
                 continue
             pres = spec.get("presence")
@@ -343,22 +443,32 @@ class Student:
                 continue
             out[path] = v
         groups = {}
-        for g, spec in w["groups"].items():
-            src = ev.get(GROUP_SRC) or []
-            if spec["kind"] != "items" or not src:
-                continue
-            if spec["presence"] is not None and not apply_list(spec["presence"], feats):
-                continue
-            items = []
-            for d in src:
-                item = {}
-                for p, fs in spec["items"].items():
-                    v = eval_field(fs, d)
-                    if v is not None:
-                        item[p] = v
-                items.append(item)
-            groups[g] = items
-        return {"root": "BenefitsEnrollment", "fields": out, "groups": groups}
+        if root == profile.accept_root:
+            for g, spec in w["groups"].items():
+                if spec["kind"] != "items":
+                    continue
+                src = rows_of(ev, spec["source"])
+                if not src or (spec["presence"] is not None and not apply_list(spec["presence"], feats)):
+                    continue
+                items = []
+                for row in src:
+                    if spec["row_presence"] is not None and \
+                            not apply_list(spec["row_presence"], row_features(row, spec["row_ctx"])):
+                        continue
+                    if "" in spec["items"]:
+                        v = eval_field(spec["items"][""], row)
+                        if v is not None:
+                            items.append(v)
+                        continue
+                    item = {}
+                    for p, fs in spec["items"].items():
+                        v = eval_field(fs, row)
+                        if v is not None:
+                            item[p] = v
+                    items.append(item)
+                if items:
+                    groups[g] = items
+        return {"root": root, "fields": out, "groups": groups}
 
     # -- persistence
     def dumps(self):

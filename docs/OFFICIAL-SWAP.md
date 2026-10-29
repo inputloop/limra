@@ -1,5 +1,12 @@
 # Replacing the stand-in model with LIMRA's official LDEx XSD
 
+> **Done (2026-10-29).** `usecases/ldex-bem2-vol-ci-dental/` runs on the official BEM 2.0, RSP 2.0 and
+> BCM 1.0 schemas. Contrary to the guess below, the official XSDs needed no `import`, `extension`,
+> `ref` or `choice` support: they use named complexTypes and sequences only. What they did need was
+> prefixed type references, `elementFormDefault="unqualified"`, several schemas per use case, and
+> repeating elements that occur once ("singletons"). The model loader now raises on any XSD construct
+> it does not support. Kept below as the record of the plan.
+
 `model/ldex-shaped-bem.xsd` is **not** LIMRA's schema. Its root, namespace (`urn:inputloop:ldex-shaped:bem:1`)
 and element names are this project's own. It was built because the official package needs a
 limra.com login and this sandbox could not reach limra.com at all.

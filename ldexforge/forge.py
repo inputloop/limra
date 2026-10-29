@@ -15,7 +15,7 @@ import os
 import random
 import time
 
-from . import gates, oracle, synth, xmlio
+from . import gates, xmlio
 from .student import Student
 
 
@@ -64,8 +64,24 @@ class Ledger:
 
 
 # ---------------------------------------------------------------- backends
+def map_event(uc, reader, ev):
+    return uc.plugin.map_event(uc, reader, ev)
+
+
+def build(uc, rec):
+    return xmlio.build(uc.model, rec, uc.profile.groups)
+
+
+def predict(uc, student, ev):
+    return student.predict(uc.model, uc.profile, ev)
+
+
+def fit(uc, reader, corpus):
+    return Student().fit(uc.model, uc.profile, [(e, map_event(uc, reader, e)) for e in corpus])
+
+
 def local_backend(uc, student):
-    return lambda ev: xmlio.build(uc.model, student.predict(uc.model, ev))
+    return lambda ev: build(uc, predict(uc, student, ev))
 
 
 def evaluate(uc, reader, backend, holdout, dev=None, full_dev=False):
@@ -74,7 +90,7 @@ def evaluate(uc, reader, backend, holdout, dev=None, full_dev=False):
            "payload_problems": {"xsd": 0, "phi-leak": 0, "minimum-necessary": 0, "conformance": 0}}
 
     def run(ev, tc=None, full=True):
-        want = oracle.map_event(uc, reader, ev)
+        want = map_event(uc, reader, ev)
         try:
             xml = backend(ev)
         except Exception as e:  # a backend that dies fails the case; it does not stop the run
@@ -83,10 +99,10 @@ def evaluate(uc, reader, backend, holdout, dev=None, full_dev=False):
             p, _ = gates.check_payload(uc, reader, ev, xml, want, tc)
         else:
             try:
-                got = xmlio.parse(uc.model, xml)
+                got = xmlio.parse(uc.model, xml, uc.profile.groups)
             except ValueError as e:
                 return ["parse: %s" % e], xml
-            p = gates.phi_leak(uc, ev, xml)
+            p = gates.phi_leak(uc, ev, xml, reader)
             if xmlio.canon(got) != xmlio.canon(want):
                 p.append("oracle: " + gates._diff(got, want))
         for x in p:
@@ -132,8 +148,8 @@ def falsifiers(uc, reader, student, corpus, holdout, result, iter0_result, ledge
     for tc in uc.tests:
         if tc.expect_for(reader.id) is None:
             continue
-        rec = oracle.map_event(uc, reader, tc.event)
-        p, _ = gates.check_payload(uc, reader, tc.event, xmlio.build(uc.model, rec), rec, tc)
+        rec = map_event(uc, reader, tc.event)
+        p, _ = gates.check_payload(uc, reader, tc.event, build(uc, rec), rec, tc)
         bad += p
     out["F4-oracle-matches-hand-written-tests"] = not bad
     out["F5-training-data-synthetic-only"] = not gates.synthetic_hygiene(corpus)
@@ -142,60 +158,55 @@ def falsifiers(uc, reader, student, corpus, holdout, result, iter0_result, ledge
     out["F7-gates-catch-planted-defects"] = all(_planted(uc, reader).values())
     out["F8a-untrained-student-fails-gate"] = not _gate_ok(uc, iter0_result)
     out["F8b-leaky-student-is-caught"] = _leaky_caught(uc, reader, student)
-    again = Student().fit(uc.model, [(e, oracle.map_event(uc, reader, e)) for e in corpus])
+    again = fit(uc, reader, corpus)
     out["F9-training-is-reproducible"] = sha(again.w) == sha(student.w)
     out["F10-audit-ledger-intact"] = not Ledger.verify(ledger_path)
-    exam = synth.corpus(uc.gate["examSeed"], uc.gate["exam"], "EXAM")
+    exam = uc.plugin.corpus(uc.gate["examSeed"], uc.gate["exam"], "EXAM")
     out["F6-no-train-test-leakage"] = out["F6-no-train-test-leakage"] and not gates.leakage(corpus, exam, "exam")
     er = evaluate(uc, reader, local_backend(uc, student), [], exam)
     exam_rate = 1 - len(er["dev_fail"]) / max(1, len(exam))
     out["F11-final-exam-on-never-seen-events"] = exam_rate >= uc.gate["examPassRate"]
+    if hasattr(uc.plugin, "reference_artifacts"):
+        out["F12-schema-gate-agrees-with-standard-body-artifacts"] = _reference_ok(uc)
     return out, exam_rate
 
 
 def _planted(uc, reader):
-    """F7: take a correct payload, break it five ways; each break must be caught."""
-    tc = next(t for t in uc.tests if t.id == "T08")
-    ev = tc.event
-    good = oracle.map_event(uc, reader, ev)
+    """F7: the plugin breaks a correct payload several ways; each break must be caught."""
+    ev, good, broken = uc.plugin.planted(uc, reader)
     caught = {}
-
-    def check(name, rec=None, xml=None):
-        xml = xml or xmlio.build(uc.model, rec)
-        p, _ = gates.check_payload(uc, reader, ev, xml, good)
+    for name, rec in broken:
+        p, _ = gates.check_payload(uc, reader, ev, build(uc, rec), good)
         caught[name] = bool(p)
-
-    r = copy.deepcopy(good)
-    r["fields"]["Transaction/Member/Person/LastName"] = "Elderbrook " + ev["notes"]
-    check("phi-in-name", r)
-    r = copy.deepcopy(good)
-    extra = [p for p, i in uc.model.leaves() if i["optional"] and p not in reader.permitted_optional
-             and "[]" not in p] or ["Transaction/Coverage/ElectedAmount"]
-    r["fields"][extra[0]] = "912-34-9999" if extra[0].endswith("SSN") else "1"
-    check("extra-element", r)
-    r = copy.deepcopy(good)
-    r["fields"]["Transaction/Coverage/CoverageTierCode"] = "EmployeeAndPets"
-    check("bad-code", r)
-    r = copy.deepcopy(good)
-    r["fields"]["Transaction/Coverage/PlanID"] = "ZZZ-NOT-A-PLAN"
-    check("foreign-plan", r)
-    r = copy.deepcopy(good)
-    r["fields"]["Transaction/Member/Person/BirthDate"] = "1988-02-03"
-    check("wrong-value", r)
     return caught
 
 
 def _leaky_caught(uc, reader, student):
-    """F8b: a student that copies free-text notes into the payload must fail the gates."""
-    tc = next(t for t in uc.tests if t.id == "T08")
-    rec = student.predict(uc.model, tc.event)
-    if rec["root"] != "BenefitsEnrollment":
+    """F8b: a student that copies a PHI-only source field into the payload must fail the gates."""
+    tid, path, field = uc.plugin.leak_probe(uc)
+    tc = next(t for t in uc.tests if t.id == tid)
+    rec = predict(uc, student, tc.event)
+    if rec["root"] != uc.profile.accept_root:
         return False
     rec = copy.deepcopy(rec)
-    rec["fields"]["Transaction/Member/Person/FirstName"] += " " + tc.event["notes"]
-    p, _ = gates.check_payload(uc, reader, tc.event, xmlio.build(uc.model, rec),
-                               oracle.map_event(uc, reader, tc.event), tc)
+    leak = tc.event[field]
+    rec["fields"][path] += " " + (leak if isinstance(leak, str) else json.dumps(leak))
+    p, _ = gates.check_payload(uc, reader, tc.event, build(uc, rec), map_event(uc, reader, tc.event), tc)
     return any(x.startswith("phi-leak") for x in p)
+
+
+def _reference_ok(uc):
+    """F12: the schema gate accepts the standard body's reference instances and rejects the
+    artifacts known to be defective, so it is the real schema, enforced, not a lookalike."""
+    good, bad = uc.plugin.reference_artifacts(uc)
+    if not good or not bad:
+        return False
+
+    def valid(path):
+        with open(path, encoding="utf-8-sig") as f:
+            text = f.read()
+        return not gates.schema(uc, text)
+    return all(valid(p) for p in good) and not any(valid(p) for p in bad)
 
 
 def _gate_ok(uc, res):
@@ -210,17 +221,16 @@ def forge(uc, reader, out_dir, proposer=None, log=print, max_failures=40):
     ledger_path = os.path.join(out_dir, "ledger.jsonl")
     ledger = Ledger(ledger_path, fresh=True)
     rng = random.Random(g["seedSeed"])
-    corpus = synth.seed_corpus(g["seedSeed"], g["seedExamples"])
-    dev = synth.corpus(g["devSeed"], g["devPool"], "DEV")
-    holdout = synth.corpus(g["holdoutSeed"], g["holdout"], "HOLD")
+    corpus = uc.plugin.seed_corpus(g["seedSeed"], g["seedExamples"])
+    dev = uc.plugin.corpus(g["devSeed"], g["devPool"], "DEV")
+    holdout = uc.plugin.corpus(g["holdoutSeed"], g["holdout"], "HOLD")
     test_events = [t.event for t in uc.tests]
-    proposer = proposer or (lambda ev, n, tag: synth.variants(ev, n, rng, tag))
+    proposer = proposer or (lambda ev, n, tag: uc.plugin.variants(ev, n, rng, tag))
     iter0 = None
     batch_no = 0
     for it in range(g["maxIterations"] + 1):
         t0 = time.time()
-        examples = [(e, oracle.map_event(uc, reader, e)) for e in corpus]
-        student = Student().fit(uc.model, examples)
+        student = fit(uc, reader, corpus)
         res = evaluate(uc, reader, local_backend(uc, student), holdout, dev)
         if iter0 is None:
             iter0 = res
@@ -242,7 +252,7 @@ def forge(uc, reader, out_dir, proposer=None, log=print, max_failures=40):
             streak = 0
             while streak < g["cleanDevBatches"]:
                 batch_no += 1
-                batch = synth.corpus(g["devSeed"] + 7919 * batch_no, g["devPool"], "DEVX%03d" % batch_no)
+                batch = uc.plugin.corpus(g["devSeed"] + 7919 * batch_no, g["devPool"], "DEVX%03d" % batch_no)
                 dev.extend(batch)
                 bf = evaluate(uc, reader, local_backend(uc, student), [], batch)["dev_fail"]
                 log("    fresh dev batch %d: %d of %d wrong" % (batch_no, len(bf), len(batch)))
@@ -267,7 +277,7 @@ def forge(uc, reader, out_dir, proposer=None, log=print, max_failures=40):
                 return summary
         if not fail_events:
             batch_no += 1
-            more = synth.corpus(g["devSeed"] + 7919 * batch_no, g["devPool"], "DEVX%03d" % batch_no)
+            more = uc.plugin.corpus(g["devSeed"] + 7919 * batch_no, g["devPool"], "DEVX%03d" % batch_no)
             dev.extend(more)
             log("  nothing left to learn from in the dev pool; drew %d more dev events" % len(more))
             continue
@@ -293,9 +303,9 @@ def _finish(uc, reader, out_dir, student, corpus, res, fz, it, ok, exam_rate):
     samples = os.path.join(out_dir, "samples")
     os.makedirs(samples, exist_ok=True)
     for tc in uc.tests:
-        if tc.id in ("T03", "T06", "T07", "T09", "T15") and tc.expect_for(reader.id):
+        if tc.expect_for(reader.id):
             with open(os.path.join(samples, "%s.xml" % tc.id), "w", encoding="utf-8") as f:
-                f.write(xmlio.build(uc.model, student.predict(uc.model, tc.event)))
+                f.write(build(uc, predict(uc, student, tc.event)))
     summary = {"use_case": uc.id, "reader": reader.id, "verdict": "PASS" if ok else "FAIL",
                "iterations": it, "corpus_size": len(corpus), "weights_sha256": sha(student.w),
                "tests": "%d/%d" % (res["tests_passed"], res["tests_total"]),

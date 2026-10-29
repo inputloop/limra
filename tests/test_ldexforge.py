@@ -27,10 +27,10 @@ def tc(i):
 
 class ModelAndOracle(unittest.TestCase):
     def test_model_order_and_codes_come_from_xsd(self):
-        leaves = [p for p, _ in UC.model.leaves()]
+        leaves = [p for p, _ in UC.model.leaves("BenefitsEnrollment")]
         self.assertEqual(leaves[0], "Header/TransmissionID")
         self.assertLess(leaves.index("Transaction/Coverage/PlanID"), leaves.index("Transaction/Coverage/EffectiveDate"))
-        self.assertIn("PendingEOI", UC.model.enum_for("Transaction/Coverage/CoverageStatusCode"))
+        self.assertIn("PendingEOI", UC.model.enum_for("Transaction/Coverage/CoverageStatusCode", "BenefitsEnrollment"))
 
     def test_oracle_matches_every_hand_written_expectation(self):
         for r in UC.readers:
@@ -38,21 +38,21 @@ class ModelAndOracle(unittest.TestCase):
                 if t.expect_for(r.id) is None:
                     continue
                 rec = oracle.map_event(UC, r, t.event)
-                p, _ = gates.check_payload(UC, r, t.event, xmlio.build(UC.model, rec), rec, t)
+                p, _ = gates.check_payload(UC, r, t.event, forge.build(UC, rec), rec, t)
                 self.assertEqual(p, [], "%s %s" % (r.id, t.id))
 
     def test_xml_round_trip(self):
         rec = oracle.map_event(UC, ACME, tc("T03").event)
-        self.assertEqual(xmlio.canon(xmlio.parse(UC.model, xmlio.build(UC.model, rec))), xmlio.canon(rec))
+        self.assertEqual(xmlio.canon(xmlio.parse(UC.model, forge.build(UC, rec), UC.profile.groups)), xmlio.canon(rec))
 
 
 class Gates(unittest.TestCase):
     def test_phi_leak_is_caught_and_tags_are_not_mistaken_for_it(self):
         ev = tc("T08").event
         rec = oracle.map_event(UC, ACME, ev)
-        self.assertEqual(gates.phi_leak(UC, ev, xmlio.build(UC.model, rec)), [])  # "Coverage" tag is not a leak
+        self.assertEqual(gates.phi_leak(UC, ev, forge.build(UC, rec)), [])  # "Coverage" tag is not a leak
         rec["fields"]["Transaction/Member/Person/LastName"] += " diabetic"
-        self.assertTrue(gates.phi_leak(UC, ev, xmlio.build(UC.model, rec)))
+        self.assertTrue(gates.phi_leak(UC, ev, forge.build(UC, rec)))
 
     def test_minimum_necessary_blocks_ssn_for_northwind(self):
         rec = oracle.map_event(UC, NWD, tc("T01").event)
@@ -104,13 +104,13 @@ class Learner(unittest.TestCase):
 
     def test_seed_student_fails_and_full_student_passes(self):
         seed = synth.seed_corpus(3303, 6)
-        s0 = Student().fit(UC.model, [(e, oracle.map_event(UC, ACME, e)) for e in seed])
-        self.assertNotEqual(xmlio.canon(s0.predict(UC.model, tc("T06").event)),
+        s0 = forge.fit(UC, ACME, seed)
+        self.assertNotEqual(xmlio.canon(forge.predict(UC, s0, tc("T06").event)),
                             xmlio.canon(oracle.map_event(UC, ACME, tc("T06").event)))
         big = synth.corpus(11, 900, "U")
-        s1 = Student().fit(UC.model, [(e, oracle.map_event(UC, ACME, e)) for e in big])
+        s1 = forge.fit(UC, ACME, big)
         for i in ("T05", "T06", "T09", "T15"):
-            self.assertEqual(xmlio.canon(s1.predict(UC.model, tc(i).event)),
+            self.assertEqual(xmlio.canon(forge.predict(UC, s1, tc(i).event)),
                              xmlio.canon(oracle.map_event(UC, ACME, tc(i).event)), i)
         self.assertEqual(Student.loads(s1.dumps()).w, s1.w)
 

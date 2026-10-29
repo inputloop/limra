@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The VOL-CI-DENTAL use case on the official LIMRA LDEx standards.  Needs LIMRA's release packages
+  unpacked under LDEX_HOME (default vendor/ldex): run scripts/ldex_vendor.py on the downloads.
+  Every party, plan, group and person here is fictional.
+-->
+<UseCase xmlns="urn:inputloop:ldex-forge:spec:1" id="LDEX-BEM2-VOL-CI-DENTAL"
+         plugin="ldexforge.usecases.ldex_bem2"
+         standard="LDEx BEM 2.0.2024.09.13 + LDEx RSP 2.0.2024.09.13; readers in LDEx BCM 1.0.2025.08.18">
+  <Title>Voluntary dental and critical illness enrollment, benefits administration platform to carriers, on LDEx BEM 2.0</Title>
+  <Industry>Employer-sponsored group and voluntary benefits (US)</Industry>
+  <Narrative>
+    Orbit Benefits (a fictional benefits administration platform) sends each election, change or termination
+    as one LDEx BEM 2.0 Transmission to the carrier that insures the product.  Each carrier's plan setup is its
+    LDEx BCM 1.0 group configuration.  A transaction that breaks a carrier's rules is not sent; it is
+    reported as an LDEx RSP 2.0 TransmissionResponse with status Failure and a remark that names the entity
+    and field in LDEx terms.  Dental and specified-disease critical illness are HIPAA health plans, so the
+    carriers are covered entities and Orbit is their business associate.
+  </Narrative>
+
+  <Sender id="BENADMIN-ORBIT" name="Orbit Benefits" platform="Orbit Enroll"
+          role="BenefitsAdministrationPlatform" hipaaRole="BusinessAssociate"/>
+
+  <Models>
+    <Model href="ldex:LDExBenefitsEnrollmentManagement_2.0.2024.09.13/5. Schemas/LDExBEM_2.0.2024.09.13.xsd"/>
+    <Model href="ldex:LDExBenefitsEnrollmentManagement_2.0.2024.09.13/5. Schemas/LDExRSP_2.0.2024.09.13.xsd"/>
+  </Models>
+
+  <!-- The payload profile: roots, where the reject reason lives, and which LDEx lists repeat per event. -->
+  <Output acceptRoot="Transmission" rejectRoot="TransmissionResponse"
+          reasonPath="TransactionDetail[]/TransactionRemark[]/MessageText">
+    <Group path="Employer[]/Employee[]/Dependent[]" source="dependents"/>
+    <Group path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]" source="covered"/>
+    <Group path="Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[]" source="health_answers"/>
+  </Output>
+
+  <!-- The sender's native event, one JSON object per election. -->
+  <SourceFormat type="json">
+    <Field name="event_id" class="identifier"/>
+    <Field name="received_at" class="operational" format="ISO-8601 date-time"/>
+    <Field name="event" class="code" values="NEW OE CHG TERM"/>
+    <Field name="event_date" class="coverage" format="MM/DD/YYYY"/>
+    <Field name="emp_id" class="identifier" required="true"/>
+    <Field name="first" class="PII" required="true"/>
+    <Field name="last" class="PII" required="true"/>
+    <Field name="dob" class="PII" format="MM/DD/YYYY" required="true"/>
+    <Field name="sex" class="PII" values="F M U X"/>
+    <Field name="ssn" class="PII-sensitive"/>
+    <Field name="addr1" class="PII"/>
+    <Field name="city" class="PII"/>
+    <Field name="state" class="PII"/>
+    <Field name="zip" class="PII"/>
+    <Field name="hire_date" class="employment" format="MM/DD/YYYY"/>
+    <Field name="emp_type" class="employment" values="FT PT"/>
+    <Field name="emp_status" class="employment" values="A"/>
+    <Field name="product" class="code" values="DEN CI VIS"/>
+    <Field name="plan" class="code"/>
+    <Field name="tier" class="code" values="EE ES EC FAM"/>
+    <Field name="amount" class="coverage" format="integer USD, CI only"/>
+    <Field name="eff" class="coverage" format="MM/DD/YYYY" required="true"/>
+    <Field name="term" class="coverage" format="MM/DD/YYYY"/>
+    <Field name="coverage_id" class="identifier"/>
+    <Field name="dependents" class="PII" format="list of {id, rel SP|CH, first, last, dob, sex}"/>
+    <Field name="covered" class="coverage" format="list of {id, primary}: who this coverage insures"/>
+    <Field name="health_answers" class="PHI-health" format="list of {id, q, a Y|N, detail?}"
+           flowsTo="only answers to questions the reader configured for the plan, as AnswerIndicator; never detail"/>
+    <Field name="notes" class="PHI-free-text" flowsTo="nowhere"/>
+    <Field name="synthetic" class="hygiene" format="must be true in any training or test corpus"/>
+  </SourceFormat>
+
+  <!-- The sender's codes, translated to LDEx BEM 2.0 code lists. -->
+  <SourceCodeMap target="EventTypeReasonCode" source="event">
+    <Map from="NEW" to="NewHireEnrollment"/><Map from="OE" to="OpenEnrollment"/>
+    <Map from="CHG" to="CoverageChange"/><Map from="TERM" to="Termination"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="ProductTypeCode" source="product">
+    <Map from="DEN" to="Dental"/><Map from="CI" to="CriticalIllness"/><Map from="VIS" to="Vision"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="CoverageTierCode" source="tier">
+    <Map from="EE" to="Employee"/><Map from="ES" to="EmployeeSpouse"/>
+    <Map from="EC" to="EmployeeChildren"/><Map from="FAM" to="EmployeeFamily"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="EmployeeGenderCode" source="sex">
+    <Map from="F" to="Female"/><Map from="M" to="Male"/><Map from="U" to="NotSpecified"/><Map from="X" to="NonBinary"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="DependentRelationshipTypeCode" source="rel">
+    <Map from="SP" to="Spouse"/><Map from="CH" to="Child"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="EmploymentTypeCode" source="emp_type">
+    <Map from="FT" to="FullTime"/><Map from="PT" to="PartTime"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="EmploymentStatusCode" source="emp_status"><Map from="A" to="Active"/></SourceCodeMap>
+  <SourceCodeMap target="AnswerIndicator" source="answer"><Map from="Y" to="true"/><Map from="N" to="false"/></SourceCodeMap>
+
+  <!-- Business rules in precedence order.  LDEx test-plan references in brackets. -->
+  <Rules>
+    <Reject reason="MissingRequired">a required source field is empty; RSP remark Missing on the LDEx element</Reject>
+    <Reject reason="UnsupportedProduct">no BenefitPlan of this BenefitPlanType in the reader's BCM [CE.2 #4]</Reject>
+    <Reject reason="UnknownPlan">the plan has no crosswalk entry to a BCM BenefitPlanID of that type [CE.1 #8]</Reject>
+    <Reject reason="EffectiveBeforeHire">CoverageEffectiveDate before the date of hire [CE.1 #4, CE.3 #10]</Reject>
+    <Reject reason="TierDependentMismatch">tier and dependents disagree, or the tier is not a BCM BenefitPlanTierOption [CE.1 #3, #5]</Reject>
+    <Reject reason="DependentOverAge">a child older than the plan's BCM MaxChildAge on the effective date [CE.2 #4]</Reject>
+    <Accept>Termination sets CoverageTerminationDate and InsuredCoverageTerminationDate</Accept>
+    <Accept>Above the BCM GIAmount, BenefitAmount is the GI amount and ElectedCoverage/ElectedBenefitAmount carries the request [CE.1 #6, #7]</Accept>
+    <Accept>CoverageEventID links the Coverage to its Event [CE.1 #2]</Accept>
+    <Privacy>Answers only to questions in the plan's BCM BenefitPlanQuestionID, as AnswerIndicator; never detail or notes (45 CFR 164.502(b))</Privacy>
+    <Privacy>Elements in the partner terms' Withhold list are never sent</Privacy>
+  </Rules>
+
+  <Readers>
+    <Reader ref="readers/acme-mutual.partner.xml"/>
+    <Reader ref="readers/northwind-dental.partner.xml"/>
+  </Readers>
+  <TestCases ref="testcases.xml"/>
+  <Config>
+    <Set name="prompt.paths" value="Employer[]/Employee[]/EmployeeSocialSecurityNumber Employer[]/Employee[]/EmployeeName Employer[]/Employee[]/EmployeeMailingAddress/StateProvinceCode Employer[]/Employee[]/EmploymentInformation Employer[]/Employee[]/Event[] Employer[]/Employee[]/Dependent[] Employer[]/Employee[]/Coverage[]/ProductTypeCode Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier Employer[]/Employee[]/Coverage[]/CoverageTerminationDate Employer[]/Employee[]/Coverage[]/CoverageTierCode Employer[]/Employee[]/Coverage[]/BenefitAmount Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount Employer[]/Employee[]/Coverage[]/CoverageInsured[] Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[] Employer[]/Employee[]/Coverage[]/CoverageEventID[] Audit TransactionDetail[]"/>
+  </Config>
+
+  <Gate seedExamples="6" devPool="300" holdout="300" holdoutPassRate="1.0" cleanDevBatches="3"
+        exam="2000" examPassRate="0.995" maxIterations="30" variantsPerFailure="4"
+        devSeed="1101" holdoutSeed="2202" seedSeed="3303" examSeed="4404"/>
+</UseCase>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp:TransmissionResponse xmlns:rsp="https://ldex.limra.com/schemas/LDExRSP">
+  <TransmissionGUID>RSP-TC05</TransmissionGUID>
+  <SourceTransmissionGUID>TC05</SourceTransmissionGUID>
+  <TransmissionStatusCode>Failure</TransmissionStatusCode>
+  <CreationDateTime>2026-11-02T09:04:00Z</CreationDateTime>
+  <TransactionDetail>
+    <ReferenceElement>CoverageID</ReferenceElement>
+    <ReferenceElementID>CV-TC05</ReferenceElementID>
+    <TransactionRemark>
+      <EntityCode>Coverage</EntityCode>
+      <EntityReferenceValue>CV-TC05</EntityReferenceValue>
+      <FieldName>ProductTypeCode</FieldName>
+      <RemarkStatusCode>Error</RemarkStatusCode>
+      <MessageTypeCode>Invalid</MessageTypeCode>
+      <MessageText>UnsupportedProduct</MessageText>
+    </TransactionRemark>
+  </TransactionDetail>
+</rsp:TransmissionResponse>

@@ -19,6 +19,7 @@ import urllib.request
 
 GGUF_MAGIC = b"GGUF"
 WEIGHTS_KEY = "ldexforge.student_weights"
+USECASE_KEY = "ldexforge.usecase"
 
 
 # ---------------------------------------------------------------- GGUF
@@ -27,8 +28,9 @@ def _gstr(s):
     return struct.pack("<Q", len(b)) + b
 
 
-def gguf_bytes(name, weights_json):
-    kv = [("general.architecture", "ldexstudent"), ("general.name", name), (WEIGHTS_KEY, weights_json)]
+def gguf_bytes(name, weights_json, usecase=""):
+    kv = [("general.architecture", "ldexstudent"), ("general.name", name), (WEIGHTS_KEY, weights_json),
+          (USECASE_KEY, usecase)]
     out = GGUF_MAGIC + struct.pack("<IQQ", 3, 0, len(kv))
     for k, v in kv:
         out += _gstr(k) + struct.pack("<I", 8) + _gstr(v)   # 8 = GGUF string
@@ -58,11 +60,14 @@ def gguf_strings(path):
     return out
 
 
-def install_student(models_dir, name, weights_json):
-    """Install into a DreamReader store as registry.ollama.ai/library/<name>:<tag>."""
+def install_student(models_dir, name, weights_json, usecase=""):
+    """Install into a DreamReader store as registry.ollama.ai/library/<name>:<tag>.
+
+    `usecase` (a usecase.xml path) is stored in the GGUF so the engine knows which model and
+    profile to build payloads with."""
     base, _, tag = name.partition(":")
     tag = tag or "latest"
-    blob = gguf_bytes(name, weights_json)
+    blob = gguf_bytes(name, weights_json, usecase)
     digest = hashlib.sha256(blob).hexdigest()
     bdir = os.path.join(models_dir, "blobs")
     mdir = os.path.join(models_dir, "manifests", "registry.ollama.ai", "library", base)
@@ -120,42 +125,45 @@ def dream_backend(client, model, system):
 # ---------------------------------------------------------------- LLM side: prompt pack, SFT, proposer
 def prompt_pack(uc, reader):
     """The system prompt that carries the model and the reader spec to an LLM student."""
+    prof = uc.profile
+    acc, rej = uc.model.schema_of(prof.accept_root), uc.model.schema_of(prof.reject_root)
     lines = [
-        "You map one benefits-enrollment source event (JSON) to one XML document in the namespace %s." % uc.model.namespace,
+        "You map one benefits-enrollment source event (JSON) to one XML document.",
         "Answer with the XML only. No prose, no code fences.",
-        "Root <BenefitsEnrollment schemaVersion=\"1.0\"> for an accepted event, or <MappingException> with",
-        "<TransactionID> and <ReasonCode> when a rule rejects it. Element order is fixed by the schema:",
+        "An accepted event becomes <%s> in namespace %s; a rejected one becomes <%s> in namespace %s,"
+        % (prof.accept_root, acc.namespace, prof.reject_root, rej.namespace),
+        "with the reason code at %s. %s" % (prof.reason_path, "Only the root element is namespace-qualified."
+                                            if not acc.qualified else ""),
+        "Element order is fixed by the schema. Paths ([] = repeating; these lists repeat, everything else"
+        " appears once: %s):" % ", ".join(prof.groups),
     ]
-    for root in ("BenefitsEnrollment", "MappingException"):
-        lines.append("  " + root + ": " + ", ".join(p + (" (optional)" if i["optional"] else "")
-                                                    for p, i in uc.model.leaves(root)))
-    lines.append("Code lists: " + "; ".join("%s=%s" % (k, "|".join(v)) for k, v in sorted(uc.model.enums.items())))
+    for root in (prof.accept_root, prof.reject_root):
+        used = [(p, i) for p, i in uc.model.leaves(root) if not i["optional"] or uc.config.get("prompt.all") or
+                any(p.startswith(x) for x in (uc.config.get("prompt.paths") or "").split())]
+        lines.append("  " + root + ": " + ", ".join(p + ("?" if i["optional"] else "") for p, i in used))
+    lines.append("Code lists: " + "; ".join("%s=%s" % (k, "|".join(v)) for k, v in sorted(uc.model.enums.items())
+                                            if len(v) <= 20))
     lines.append("Sender codes: " + "; ".join("%s: %s" % (k, ", ".join("%s->%s" % kv for kv in sorted(v.items())))
                                              for k, v in sorted(uc.codemaps.items())))
-    lines.append("Dates MM/DD/YYYY become YYYY-MM-DD. SenderID %s, ReceiverID %s, UseCaseID %s, TestIndicator true."
-                 % (uc.sender["id"], reader.id, uc.id))
+    lines.append("Dates MM/DD/YYYY become YYYY-MM-DD.")
     lines.append("Rules, first match wins:")
     for tag, attrs, text in uc.rules_text:
         label = attrs.get("reason") or attrs.get("code") or tag
         lines.append("  - %s %s: %s" % (tag, label, text))
-    lines.append("Reader %s:" % reader.id)
-    for code, p in sorted(reader.products.items()):
-        lines.append("  product %s plans %s%s" % (code, ", ".join("%s->%s" % kv for kv in sorted(p["plans"].items())),
-                                                  "; guaranteed issue %d" % p["gi"] if p["gi"] else ""))
-    lines.append("  childAgeLimit %d. Optional elements allowed: %s. Every other optional element is withheld."
-                 % (reader.child_age_limit, ", ".join(reader.permitted_optional)))
-    lines.append("Never copy health_answers or notes into the output (HIPAA minimum necessary).")
+    lines += uc.plugin.reader_summary(uc, reader)
+    lines.append("Never copy free-text notes, answer details, or answers to questions the reader did not configure "
+                 "into the output (HIPAA minimum necessary).")
     return "\n".join(lines)
 
 
 def export_sft(uc, reader, corpus, path):
     """Chat-format JSONL (system, user=event, assistant=oracle XML) for LoRA/SFT trainers."""
-    from . import oracle, xmlio
+    from . import xmlio
     system = prompt_pack(uc, reader)
     n = 0
     with open(path, "w", encoding="utf-8") as f:
         for ev in corpus:
-            xml = xmlio.build(uc.model, oracle.map_event(uc, reader, ev))
+            xml = xmlio.build(uc.model, uc.plugin.map_event(uc, reader, ev), uc.profile.groups)
             f.write(json.dumps({"messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": json.dumps(ev, sort_keys=True)},
@@ -174,6 +182,7 @@ def llm_proposer(uc, client, model, fallback=None):
     import random
     from . import synth
     rng = random.Random(7)
+    fallback = fallback or (lambda ev, k, t: uc.plugin.variants(ev, k, rng, t))
     allowed = set(uc.source_fields)
     system = ("You generate synthetic test data. Reply with a JSON array only. Use only first names from %s, "
               "last names from %s, SSNs starting with 9. Keep every field the example has, keep the property "
@@ -192,6 +201,6 @@ def llm_proposer(uc, client, model, fallback=None):
         except Exception:
             got = []
         if len(got) < n:
-            got += (fallback or (lambda ev, k, t: synth.variants(ev, k, rng, t)))(ev, n - len(got), tag)
+            got += fallback(ev, n - len(got), tag)
         return got[:n]
     return propose

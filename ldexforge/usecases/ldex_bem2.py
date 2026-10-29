@@ -1,0 +1,446 @@
+"""Plugin for usecases/ldex-bem2-vol-ci-dental: the official LIMRA LDEx standards.
+
+  * output: LDEx Benefits Enrollment Management 2.0 (Transmission), one employee and one
+    coverage per source event;
+  * rejection: LDEx Response 2.0 (TransmissionResponse, status Failure, one remark that names
+    the entity and field in LDEx terms, as the BEM companion guide asks of error reports);
+  * reader specs: LDEx Benefits Configuration Management 1.0 (the carrier's group setup), plus a
+    partner-terms sidecar for what LIMRA leaves to the Partner Integration and Implementation
+    Coding supplements (BAA, transport, plan crosswalk, withheld elements).
+
+The schemas come from LDEX_HOME (scripts/ldex_vendor.py); nothing licensed is in this repo.
+"""
+import copy
+import datetime as dt
+import os
+import random
+import xml.etree.ElementTree as ET
+
+from ..oracle import age_on, iso, mdy
+from ..synth import FIRST, HEALTH_NOTES, LAST, _child_dob, _date, _mdy, _shift_years, _ssn
+
+E = "Employer[]/Employee[]/"
+C = E + "Coverage[]/"
+R = "TransactionDetail[]/TransactionRemark[]/"
+G_DEP, G_INS, G_QA = E + "Dependent[]", C + "CoverageInsured[]", C + "CoverageQuestionAnswer[]"
+
+# reason -> (EntityCode, FieldName, MessageTypeCode); MissingRequired picks its field below
+REMARK = {"UnsupportedProduct": ("Coverage", "ProductTypeCode", "Invalid"),
+          "UnknownPlan": ("Coverage", "BenefitPlanIdentifier", "Invalid"),
+          "EffectiveBeforeHire": ("Coverage", "CoverageEffectiveDate", "Invalid"),
+          "TierDependentMismatch": ("Coverage", "CoverageTierCode", "Invalid"),
+          "DependentOverAge": ("Dependent", "DependentBirthDate", "Invalid")}
+MISSING = [("emp_id", "Employee", "EmployeePartyID"), ("first", "Employee", "FirstName"),
+           ("last", "Employee", "LastName"), ("dob", "Employee", "EmployeeBirthDate"),
+           ("eff", "Coverage", "CoverageEffectiveDate")]
+
+
+# ---------------------------------------------------------------- readers (BCM + partner terms)
+def _strip(root):
+    for el in root.iter():
+        if isinstance(el.tag, str) and "}" in el.tag:
+            el.tag = el.tag.split("}", 1)[1]
+    return root
+
+
+class Reader:
+    def __init__(self, partner_path):
+        p = _strip(ET.parse(partner_path).getroot())
+        self.path = partner_path
+        self.id = p.get("id")
+        self.bcm_path = os.path.join(os.path.dirname(partner_path), p.get("bcm"))
+        self.hipaa = dict(p.find("Hipaa").attrib)
+        self.transport = dict(p.find("Transport").attrib)
+        self.retention = dict(p.find("Retention").attrib)
+        self.crosswalk = {x.get("sourceCode"): x.get("benefitPlanID") for x in p.findall("PlanCrosswalk/Plan")}
+        self.withhold = [x.text.strip() for x in p.findall("Withhold/Path")]
+        b = _strip(ET.parse(self.bcm_path).getroot())
+        gp = b.find("GroupProfile")
+        self.carrier_id = gp.findtext("Carrier/CarrierID")
+        self.name = self.carrier_name = gp.findtext("Carrier/CarrierName")
+        cma = gp.find("CarrierMasterAgreementNumber")
+        self.cma_id = cma.findtext("AgreementNumberID")
+        self.master_agreement = cma.findtext("MasterAgreementNumber")
+        self.employer_id = gp.findtext("Employer/EmployerPartyID")
+        self.employer_name = gp.findtext("Employer/EmployerName")
+        self.plans = {}
+        for bp in gp.findall("GroupConfiguration/BenefitPlan"):
+            gi = bp.findtext("ProposedInsuredLimits/IssueLimits/GIAmount")
+            mca = bp.findtext("BenefitPlanAgeLimits/MaxChildAge")
+            self.plans[bp.findtext("BenefitPlanID")] = {
+                "type": bp.findtext("BenefitPlanType"), "identifier": bp.findtext("BenefitPlanIdentifier"),
+                "gi": int(float(gi)) if gi else None, "max_child_age": int(mca) if mca else None,
+                "tiers": [t.text for t in bp.findall("BenefitPlanTierOption")],
+                "questions": [q.text for q in bp.findall("BenefitPlanQuestionID")]}
+        self.questions = {q.findtext("CoverageQuestionID"): q.findtext("CoverageQuestion")
+                          for q in gp.findall("GroupConfiguration/CoverageQuestions")}
+        self.products = sorted({p["type"] for p in self.plans.values()})
+
+    def plan_for(self, source_plan):
+        pid = self.crosswalk.get(source_plan)
+        return pid, self.plans.get(pid)
+
+
+load_reader = Reader
+
+
+# ---------------------------------------------------------------- the oracle
+def reject_reason(uc, reader, ev):
+    if any(not ev.get(k) for k in uc.required):
+        return "MissingRequired"
+    product = uc.codemaps["product"].get(ev.get("product"))
+    if product not in reader.products:
+        return "UnsupportedProduct"
+    pid, plan = reader.plan_for(ev.get("plan"))
+    if plan is None or plan["type"] != product:
+        return "UnknownPlan"
+    if ev.get("hire_date") and mdy(ev["eff"]) < mdy(ev["hire_date"]):
+        return "EffectiveBeforeHire"
+    deps = ev.get("dependents") or []
+    sp = sum(1 for d in deps if d.get("rel") == "SP")
+    ch = sum(1 for d in deps if d.get("rel") == "CH")
+    ok = {"EE": sp == 0 and ch == 0, "ES": sp == 1 and ch == 0,
+          "EC": sp == 0 and ch >= 1, "FAM": sp == 1 and ch >= 1}.get(ev.get("tier"), False)
+    if not ok or uc.codemaps["tier"].get(ev.get("tier")) not in plan["tiers"]:
+        return "TierDependentMismatch"
+    eff = mdy(ev["eff"])
+    if plan["max_child_age"] is not None:
+        for d in deps:
+            if d.get("rel") == "CH" and d.get("dob") and age_on(mdy(d["dob"]), eff) > plan["max_child_age"]:
+                return "DependentOverAge"
+    return None
+
+
+def _rsp(uc, ev, reason):
+    if reason == "MissingRequired":
+        _, entity, field = next(m for m in MISSING if not ev.get(m[0]))
+        kind = "Missing"
+    else:
+        entity, field, kind = REMARK[reason]
+    return {"root": uc.profile.reject_root, "groups": {}, "fields": {
+        "TransmissionGUID": "RSP-" + ev["event_id"],
+        "SourceTransmissionGUID": ev["event_id"],
+        "TransmissionStatusCode": "Failure",
+        "CreationDateTime": ev["received_at"],
+        "TransactionDetail[]/ReferenceElement": "CoverageID",
+        "TransactionDetail[]/ReferenceElementID": ev["coverage_id"],
+        R + "EntityCode": entity,
+        R + "EntityReferenceValue": ev["coverage_id"],
+        R + "FieldName": field,
+        R + "RemarkStatusCode": "Error",
+        R + "MessageTypeCode": kind,
+        R + "MessageText": reason}}
+
+
+def map_event(uc, reader, ev):
+    reason = reject_reason(uc, reader, ev)
+    if reason:
+        return _rsp(uc, ev, reason)
+    cm = uc.codemaps
+    pid, plan = reader.plan_for(ev["plan"])
+    amount = ev.get("amount")
+    f = {
+        "TransmissionGUID": ev["event_id"],
+        "SenderName": uc.sender["name"],
+        "SenderPlatformName": uc.sender["platform"],
+        "ReceiverName": reader.carrier_name,
+        "CreationDateTime": ev["received_at"],
+        "TestProductionCode": "Test",
+        "TransmissionTypeCode": "ChangesOnly",
+        "SchemaVersionIdentifier": uc.model.schema_of(uc.profile.accept_root).version,
+        "Carrier[]/CarrierID": reader.carrier_id,
+        "Carrier[]/CarrierName": reader.carrier_name,
+        "Employer[]/EmployerPartyID": reader.employer_id,
+        "Employer[]/CarrierMasterAgreementNumber[]/CarrierMasterAgreementNumberID": reader.cma_id,
+        "Employer[]/CarrierMasterAgreementNumber[]/MasterAgreementNumber": reader.master_agreement,
+        "Employer[]/CarrierMasterAgreementNumber[]/CarrierID": reader.carrier_id,
+        "Employer[]/EmployerName": reader.employer_name,
+        E + "EmployeePartyID": ev["emp_id"],
+        E + "EmployeeName/FirstName": ev["first"],
+        E + "EmployeeName/LastName": ev["last"],
+        E + "EmployeeGenderCode": cm["sex"][ev["sex"]],
+        E + "EmployeeBirthDate": iso(ev["dob"]),
+        E + "EmployeeMailingAddress/FirstLineAddress": ev["addr1"],
+        E + "EmployeeMailingAddress/CityName": ev["city"],
+        E + "EmployeeMailingAddress/StateProvinceCode": ev["state"],
+        E + "EmployeeMailingAddress/PostalCode": ev["zip"],
+        E + "EmploymentInformation/OriginalHireDate": iso(ev["hire_date"]),
+        E + "EmploymentInformation/EmploymentTypeCode": cm["emp_type"][ev["emp_type"]],
+        E + "EmploymentInformation/EmploymentStatusCode": cm["emp_status"][ev["emp_status"]],
+        E + "Event[]/EventID": ev["event_id"],
+        E + "Event[]/EventTypeCode": "Coverage",
+        E + "Event[]/EventTypeReasonCode": cm["event"][ev["event"]],
+        E + "Event[]/EventDate": iso(ev["event_date"]),
+        C + "CoverageID": ev["coverage_id"],
+        C + "ProductTypeCode": plan["type"],
+        C + "BenefitPlanIdentifier": plan["identifier"],
+        C + "CoverageEffectiveDate": iso(ev["eff"]),
+        C + "CoverageTierCode": cm["tier"][ev["tier"]],
+        C + "CarrierID": reader.carrier_id,
+        C + "CoverageEventID[]": ev["event_id"],
+        "Audit/AuditID": "AUD-" + ev["event_id"],
+        "Audit/EmployerRecordQuantity": "1",
+        "Audit/EmployeeRecordQuantity": "1",
+        "Audit/DependentRecordQuantity": str(len(ev.get("dependents") or [])),
+        "Audit/EventRecordQuantity": "1",
+        "Audit/CoverageRecordQuantity": "1",
+    }
+    if ev.get("ssn"):
+        f[E + "EmployeeSocialSecurityNumber"] = ev["ssn"]
+    if ev.get("term"):
+        f[C + "CoverageTerminationDate"] = iso(ev["term"])
+    if amount is not None:
+        f[C + "BenefitAmount"] = str(min(amount, plan["gi"]) if plan["gi"] is not None else amount)
+        if plan["gi"] is not None and amount > plan["gi"]:      # a pended election (LDEx test plan CE.1 #6, #7)
+            f[C + "ElectedCoverage/ElectedBenefitAmount"] = str(amount)
+    for path in reader.withhold:
+        f.pop(path, None)
+    groups = {}
+    deps = [{"DependentPartyID": d["id"], "DependentName/FirstName": d["first"], "DependentName/LastName": d["last"],
+             "DependentRelationshipTypeCode": cm["rel"][d["rel"]], "DependentGenderCode": cm["sex"][d["sex"]],
+             "DependentBirthDate": iso(d["dob"])} for d in ev.get("dependents") or []]
+    if deps:
+        groups[G_DEP] = deps
+    ins = []
+    for c in ev.get("covered") or []:
+        it = {"InsuredPartyID": c["id"], "PrimaryInsuredIndicator": "true" if c["primary"] else "false",
+              "InsuredCoverageEffectiveDate": iso(ev["eff"])}
+        if ev.get("term"):
+            it["InsuredCoverageTerminationDate"] = iso(ev["term"])
+        ins.append(it)
+    groups[G_INS] = ins
+    qa = [{"CoverageQuestionAnswerID": a["id"], "QuestionIdentifier": a["q"],
+           "AnswerIndicator": cm["answer"][a["a"]], "AnswerPartyID": ev["emp_id"]}
+          for a in ev.get("health_answers") or [] if a["q"] in plan["questions"]]
+    if qa:
+        groups[G_QA] = qa
+    return {"root": uc.profile.accept_root, "fields": f, "groups": groups}
+
+
+# ---------------------------------------------------------------- gates the plugin owns
+def allowed_phi_tokens(uc, reader, ev):
+    """What of the health answers this reader may receive: the IDs of the questions it configured
+    for the event's plan, and the IDs of the answer records to those questions (never the detail)."""
+    _, plan = reader.plan_for(ev.get("plan"))
+    if not plan:
+        return set()
+    qs = set(plan["questions"])
+    return qs | {a["id"] for a in ev.get("health_answers") or [] if a.get("q") in qs and a.get("id")}
+
+
+def conformance(uc, reader, record):
+    """Reader scope from its BCM, partner terms, and checks taken from LIMRA's BEM 2.0 test plans."""
+    p = []
+    if record["root"] != uc.profile.accept_root:
+        return p
+    f, g = record["fields"], record.get("groups", {})
+    if f.get("ReceiverName") != reader.carrier_name or f.get("Carrier[]/CarrierID") != reader.carrier_id:
+        p.append("conformance: payload is addressed to %r, not %s" % (f.get("ReceiverName"), reader.carrier_name))
+    plan = next((x for x in reader.plans.values() if x["identifier"] == f.get(C + "BenefitPlanIdentifier")), None)
+    if plan is None:
+        p.append("conformance: plan %r is not in %s's BCM" % (f.get(C + "BenefitPlanIdentifier"), reader.id))
+    elif plan["type"] != f.get(C + "ProductTypeCode"):
+        p.append("conformance: plan %s is %s, payload says %s" % (plan["identifier"], plan["type"], f.get(C + "ProductTypeCode")))
+    for path in reader.withhold:
+        if path in f:
+            p.append("minimum-necessary: %s is withheld by agreement with %s" % (path, reader.id))
+    for qa in g.get(G_QA, []):
+        if plan is None or qa.get("QuestionIdentifier") not in plan["questions"]:
+            p.append("minimum-necessary: answer to %s, a question %s did not configure for this plan"
+                     % (qa.get("QuestionIdentifier"), reader.id))
+    if f.get(C + "CoverageEventID[]") != f.get(E + "Event[]/EventID"):
+        p.append("conformance: Coverage is not linked to its Event (LDEx test plan CE.1 #2)")
+    if plan is not None and plan["gi"] is not None and C + "BenefitAmount" in f:
+        if float(f[C + "BenefitAmount"]) > plan["gi"]:
+            p.append("conformance: BenefitAmount above guaranteed issue %d without underwriting (CE.2 #8)" % plan["gi"])
+        elected = f.get(C + "ElectedCoverage/ElectedBenefitAmount")
+        if elected is not None and float(elected) <= float(f[C + "BenefitAmount"]):
+            p.append("conformance: ElectedCoverage present but nothing is pended (CE.1 #7)")
+    if not any(i.get("PrimaryInsuredIndicator") == "true" for i in g.get(G_INS, [])):
+        p.append("conformance: no primary CoverageInsured (CE.1 #9)")
+    return p
+
+
+def planted(uc, reader):
+    ev = next(t for t in uc.tests if t.id == "T08").event
+    good = map_event(uc, reader, ev)
+    out = []
+
+    def bad(name, fn):
+        r = copy.deepcopy(good)
+        fn(r)
+        out.append((name, r))
+    bad("phi-in-name", lambda r: r["fields"].__setitem__(E + "EmployeeName/LastName", ev["last"] + " " + ev["notes"]))
+    bad("unconfigured-question", lambda r: r["groups"].setdefault(G_QA, []).append(
+        {"CoverageQuestionAnswerID": "QA-X", "QuestionIdentifier": "HQ-STROKE", "AnswerIndicator": "true",
+         "AnswerPartyID": ev["emp_id"]}))
+    if reader.withhold:
+        bad("withheld-element", lambda r: r["fields"].__setitem__(reader.withhold[0], "912-34-9999"))
+    bad("bad-code", lambda r: r["fields"].__setitem__(C + "CoverageTierCode", "EmployeeAndPets"))
+    bad("foreign-plan", lambda r: r["fields"].__setitem__(C + "BenefitPlanIdentifier", "ZZZ-NOT-A-PLAN"))
+    bad("unlinked-event", lambda r: r["fields"].pop(C + "CoverageEventID[]"))
+    bad("wrong-value", lambda r: r["fields"].__setitem__(E + "EmployeeBirthDate", "1988-02-03"))
+    return ev, good, out
+
+
+def leak_probe(uc):
+    return "T08", E + "EmployeeName/FirstName", "notes"
+
+
+def reader_summary(uc, reader):
+    lines = ["Reader %s (%s), carrier ID %s, employer %s %s, master agreement %s/%s:" % (
+        reader.id, reader.carrier_name, reader.carrier_id, reader.employer_id, reader.employer_name,
+        reader.cma_id, reader.master_agreement)]
+    for src, pid in sorted(reader.crosswalk.items()):
+        pl = reader.plans[pid]
+        lines.append("  plan %s -> %s (%s)%s%s%s" % (
+            src, pl["identifier"], pl["type"], "; guaranteed issue %d" % pl["gi"] if pl["gi"] else "",
+            "; children covered to age %d" % pl["max_child_age"] if pl["max_child_age"] is not None else "",
+            "; underwriting questions %s" % ", ".join(pl["questions"]) if pl["questions"] else ""))
+    if reader.withhold:
+        lines.append("  withhold: %s" % ", ".join(reader.withhold))
+    return lines
+
+
+# ---------------------------------------------------------------- synthetic events
+STREETS = ["Larch Lane", "Quarry Road", "Mill Pond Way", "Orchard Street", "Beacon Hill Road", "Tanner Court"]
+CITIES = [("Orbitville", "CT", "06"), ("Quillton", "MA", "01"), ("Fennmoor", "NY", "12")]
+PLANS = {"DEN": ["DEN-PPO-HI", "DEN-PPO-LO", "DEN-DHMO"], "CI": ["CI-STD", "CI-PLUS"], "VIS": ["VIS-STD"]}
+UNKNOWN_PLANS = {"DEN": ["DEN-INDEMNITY", "DEN-EPO"], "CI": ["CI-ELITE"], "VIS": ["VIS-PLUS"]}
+QUESTIONS = ["HQ-CANCER-10Y", "HQ-HEART", "HQ-STROKE", "HQ-DIABETES"]
+AMOUNTS = [5000, 10000, 15000, 19999, 20000, 20001, 25000, 30000, 40000, 50000]
+
+
+def _person(rng, last, dob):
+    return {"first": rng.choice(FIRST), "last": last, "dob": _mdy(dob), "sex": rng.choice("FMMFUX")}
+
+
+def _relink(ev):
+    """covered[] follows the employee and dependents (ids may have been redrawn)."""
+    ev["covered"] = [{"id": ev.get("emp_id", ""), "primary": True}] + \
+        [{"id": d["id"], "primary": False} for d in ev.get("dependents") or []]
+
+
+def random_event(rng, n, prefix="S", fault_rate=0.3, allow=None):
+    allow = allow or {}
+    ev_type = rng.choice(allow.get("event", ["NEW"] * 4 + ["OE"] * 2 + ["CHG"] * 2 + ["TERM"] * 2))
+    product = rng.choice(allow.get("product", ["DEN"] * 13 + ["CI"] * 6 + ["VIS"]))
+    tier = rng.choice(allow.get("tier", ["EE", "ES", "EC", "FAM"]))
+    eff = dt.date(rng.choice([2026, 2027]), rng.choice([1, 1, 1, 4, 7, 10]), 1)
+    hire = _date(rng, 2000, eff.year - 1)
+    last = rng.choice(LAST)
+    emp = _person(rng, last, _date(rng, 1960, 2000))
+    plan = rng.choice(allow.get("plan", PLANS[product]))
+    if not allow and rng.random() < 0.06:
+        plan = rng.choice(UNKNOWN_PLANS[product])
+    city, state, zip2 = rng.choice(CITIES)
+    ev = {"event_id": "%s%05d" % (prefix, n),
+          "received_at": "%sT%02d:%02d:00Z" % ((eff - dt.timedelta(days=rng.randint(5, 60))).isoformat(),
+                                               rng.randint(0, 23), rng.randint(0, 59)),
+          "event": ev_type, "event_date": _mdy(eff - dt.timedelta(days=rng.randint(0, 30))),
+          "emp_id": "E%06d" % rng.randint(1, 999999), "first": emp["first"], "last": emp["last"],
+          "dob": emp["dob"], "sex": emp["sex"],
+          "addr1": "%d %s" % (rng.randint(1, 999), rng.choice(STREETS)), "city": city, "state": state,
+          "zip": "%s%03d" % (zip2, rng.randint(0, 999)),
+          "hire_date": _mdy(hire), "emp_type": rng.choice("FFFP").replace("F", "FT").replace("P", "PT"),
+          "emp_status": "A", "product": product, "plan": plan, "tier": tier, "eff": _mdy(eff),
+          "coverage_id": "C%07d" % rng.randint(1, 9999999), "dependents": [], "synthetic": True}
+    if rng.random() < 0.9:
+        ev["ssn"] = _ssn(rng)
+    if product == "CI":
+        ev["amount"] = rng.choice(allow.get("amount", AMOUNTS))
+        if rng.random() < 0.5:
+            ev["health_answers"] = [{"id": "QA%05d" % rng.randint(0, 99999), "q": q, "a": rng.choice("YN")}
+                                    for q in rng.sample(QUESTIONS, rng.randint(1, 3))]
+    if rng.random() < 0.2:
+        ev["notes"] = "employee " + rng.choice(HEALTH_NOTES)
+    if tier in ("ES", "FAM"):
+        ev["dependents"].append(dict(_person(rng, last, _date(rng, 1960, 2002)), rel="SP"))
+    if tier in ("EC", "FAM"):
+        for _ in range(rng.randint(1, 3)):
+            age = rng.randint(0, 20) if allow else rng.choice(list(range(0, 24)) * 2 + [24, 25, 26, 27, 28])
+            ev["dependents"].append(dict(_person(rng, last, _child_dob(rng, eff, age)), rel="CH"))
+    for i, d in enumerate(ev["dependents"]):
+        d["id"] = "D%06d" % rng.randint(1, 999999)
+    if ev_type == "TERM":
+        ev["term"] = _mdy(eff + dt.timedelta(days=rng.randint(30, 360)))
+    if not allow and rng.random() < fault_rate:
+        kind = rng.choice(["missing", "before_hire", "tier", "over_age"])
+        if kind == "missing":
+            ev[rng.choice(["first", "last", "dob", "emp_id", "eff"])] = ""
+        elif kind == "before_hire":
+            ev["hire_date"] = _mdy(eff + dt.timedelta(days=rng.randint(1, 200)))
+        elif kind == "tier":
+            ev["tier"] = rng.choice([t for t in ["EE", "ES", "EC", "FAM"] if t != ev["tier"]])
+        else:
+            ev["dependents"].append(dict(_person(rng, ev["last"] or "Oakhaven",
+                                                 _child_dob(rng, eff, rng.choice([25, 26, 27, 29]))),
+                                         rel="CH", id="D%06d" % rng.randint(1, 999999)))
+    _relink(ev)
+    return ev
+
+
+def corpus(seed, n, prefix, **kw):
+    rng = random.Random(seed)
+    return [random_event(rng, i, prefix, **kw) for i in range(n)]
+
+
+def seed_corpus(seed, n):
+    """The deliberately narrow start: new-hire dental elections, employee only, one plan."""
+    rng = random.Random(seed)
+    allow = {"event": ["NEW"], "product": ["DEN"], "tier": ["EE"], "plan": ["DEN-PPO-HI"]}
+    return [random_event(rng, i, "SEED", allow=allow) for i in range(n)]
+
+
+def variants(ev, n, rng, prefix):
+    """Keep what made `ev` interesting (codes, amounts, roles, every date relation); redraw who,
+    which IDs, and which year."""
+    out = []
+    for _ in range(n):
+        v = copy.deepcopy(ev)
+        k = rng.choice([-2, -1, 1, 2])
+        last = rng.choice(LAST)
+        v["event_id"] = "%s%05d" % (prefix, rng.randint(0, 99999))
+        for key in ("dob", "hire_date", "eff", "term", "event_date"):
+            if key in v:
+                v[key] = _shift_years(v[key], k)
+        if v.get("received_at"):
+            v["received_at"] = "%04d%s" % (int(v["received_at"][:4]) + k, v["received_at"][4:])
+        if v.get("first"):
+            v["first"] = rng.choice(FIRST)
+        if v.get("last"):
+            v["last"] = last
+        if v.get("emp_id"):
+            v["emp_id"] = "E%06d" % rng.randint(1, 999999)
+        if v.get("ssn"):
+            v["ssn"] = _ssn(rng)
+        v["coverage_id"] = "C%07d" % rng.randint(1, 9999999)
+        v["addr1"] = "%d %s" % (rng.randint(1, 999), rng.choice(STREETS))
+        for d in v.get("dependents") or []:
+            d["first"] = rng.choice(FIRST)
+            d["last"] = last
+            d["dob"] = _shift_years(d["dob"], k)
+            d["id"] = "D%06d" % rng.randint(1, 999999)
+        for a in v.get("health_answers") or []:
+            a["id"] = "QA%05d" % rng.randint(0, 99999)
+            a.pop("detail", None)
+        if v.get("notes"):
+            v["notes"] = "employee " + rng.choice(HEALTH_NOTES)
+        v["synthetic"] = True
+        _relink(v)
+        out.append(v)
+    return out
+
+
+# ---------------------------------------------------------------- LIMRA's own artifacts (F12)
+def reference_artifacts(uc):
+    """LIMRA's files the schema gate must agree with: the 2.0 reference instances must validate;
+    the samples shipped in the BEM 2.0 package must not (they carry the 1.x namespace, a stray
+    character after the root tag, a misdated XML Schema instance namespace, 1.x-only elements and
+    three-letter country codes; see docs/LDEX-STANDARD.md)."""
+    import glob
+    from ..spec import ldex_home
+    base = os.path.join(ldex_home(), "LDExBenefitsEnrollmentManagement_2.0.2024.09.13")
+    good = [os.path.join(base, "5. Schemas", f) for f in ("LDExBEM_2.0.2024.09.13.xml", "LDExRSP_2.0.2024.09.13.xml")]
+    bad = sorted(glob.glob(os.path.join(base, "4. Samples", "**", "*.xml"), recursive=True))
+    return good, bad

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BenefitsEnrollment xmlns="urn:inputloop:ldex-shaped:bem:1" schemaVersion="1.0">
+  <Header>
+    <TransmissionID>TC05</TransmissionID>
+    <CreationDateTime>2026-11-02T09:04:00Z</CreationDateTime>
+    <SenderID>BENADMIN-ORBIT</SenderID>
+    <ReceiverID>ACME-MUTUAL</ReceiverID>
+    <UseCaseID>VOL-CI-DENTAL</UseCaseID>
+    <TestIndicator>true</TestIndicator>
+  </Header>
+  <Transaction>
+    <TransactionID>TC05</TransactionID>
+    <TransactionTypeCode>Add</TransactionTypeCode>
+    <Employer>
+      <GroupNumber>G-40001</GroupNumber>
+    </Employer>
+    <Member>
+      <MemberID>E100005</MemberID>
+      <Person>
+        <FirstName>Marlo</FirstName>
+        <LastName>Brackenridge</LastName>
+        <BirthDate>1975-12-01</BirthDate>
+        <GenderCode>Female</GenderCode>
+        <SSN>912-34-0005</SSN>
+      </Person>
+      <HireDate>2010-01-04</HireDate>
+    </Member>
+    <Coverage>
+      <ProductTypeCode>CriticalIllness</ProductTypeCode>
+      <PlanID>ACM-CI-STD27</PlanID>
+      <CoverageTierCode>EmployeeOnly</CoverageTierCode>
+      <ElectedAmount>20000</ElectedAmount>
+      <ApprovedAmount>20000</ApprovedAmount>
+      <CoverageStatusCode>Active</CoverageStatusCode>
+      <EffectiveDate>2027-01-01</EffectiveDate>
+    </Coverage>
+  </Transaction>
+</BenefitsEnrollment>

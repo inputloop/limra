@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Modeled test cases for LDEX-BEM2-VOL-CI-DENTAL.  Each case is a source event plus what each reader must get,
+  written by hand from usecase.xml, the readers' BCM and partner terms, independently of the oracle.
+  limra= names the LDEx BEM 2.0 test plan case (3. TestPlans) the case exercises, where one applies.
+  All people are synthetic: names from ldexforge/synth.py pools, SSNs in the never-issued 9xx area.
+-->
+<TestCases xmlns="urn:inputloop:ldex-forge:spec:1" useCase="LDEX-BEM2-VOL-CI-DENTAL">
+
+  <TestCase id="T01" category="dental-ee-add" limra="CE.1 #1">
+    <Description>New-hire dental election, employee only.</Description>
+    <Event><![CDATA[{"event_id": "TC01", "received_at": "2026-11-02T09:00:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100001", "first": "Avery", "last": "Quillfeather", "dob": "03/14/1985", "sex": "F", "ssn": "912-34-0001", "hire_date": "06/01/2019", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "11 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06101", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC01", "covered": [{"id": "E100001", "primary": true}]}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Event[]/EventTypeReasonCode">NewHireEnrollment</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageTierCode">Employee</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/ProductTypeCode">Dental</Equals>
+      <Equals path="Employer[]/Employee[]/EmployeeBirthDate">1985-03-14</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageEffectiveDate">2027-01-01</Equals>
+      <GroupCount path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]">1</GroupCount>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]" index="0" field="PrimaryInsuredIndicator">true</ItemEquals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageEventID[]">TC01</Equals>
+      <Equals path="SchemaVersionIdentifier">2.0.2024.09.13</Equals>
+      <Equals path="Audit/DependentRecordQuantity">0</Equals>
+    </Expect>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier">ACM-DPPO-H27</Equals>
+      <Equals path="Employer[]/Employee[]/EmployeeSocialSecurityNumber">912-34-0001</Equals>
+      <Equals path="ReceiverName">Acme Mutual Life and Health</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier">NWD-PPO-GOLD</Equals>
+      <Absent path="Employer[]/Employee[]/EmployeeSocialSecurityNumber"/>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T02" category="dental-spouse" limra="CE.1 #1">
+    <Description>Employee plus spouse: a Dependent and two CoverageInsured records.</Description>
+    <Event><![CDATA[{"event_id": "TC02", "received_at": "2026-11-02T09:01:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100002", "first": "Rowan", "last": "Marrowby", "dob": "07/22/1979", "sex": "M", "ssn": "912-34-0002", "hire_date": "02/15/2015", "product": "DEN", "plan": "DEN-PPO-LO", "tier": "ES", "eff": "01/01/2027", "dependents": [{"rel": "SP", "first": "Sage", "last": "Marrowby", "dob": "11/05/1981", "sex": "F", "id": "D-TC02-1"}], "synthetic": true, "event_date": "12/01/2026", "addr1": "12 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06102", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC02", "covered": [{"id": "E100002", "primary": true}, {"id": "D-TC02-1", "primary": false}]}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageTierCode">EmployeeSpouse</Equals>
+      <GroupCount path="Employer[]/Employee[]/Dependent[]">1</GroupCount>
+      <ItemEquals path="Employer[]/Employee[]/Dependent[]" index="0" field="DependentRelationshipTypeCode">Spouse</ItemEquals>
+      <ItemEquals path="Employer[]/Employee[]/Dependent[]" index="0" field="DependentGenderCode">Female</ItemEquals>
+      <GroupCount path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]">2</GroupCount>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]" index="1" field="InsuredPartyID">D-TC02-1</ItemEquals>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]" index="1" field="PrimaryInsuredIndicator">false</ItemEquals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T03" category="dental-family" limra="CE.1 #1">
+    <Description>Family tier with a spouse and two children.</Description>
+    <Event><![CDATA[{"event_id": "TC03", "received_at": "2026-11-02T09:02:00Z", "event": "NEW", "group": "G-40002", "emp_id": "E100003", "first": "Quinn", "last": "Thistlewood", "dob": "01/09/1983", "sex": "F", "ssn": "912-34-0003", "hire_date": "09/01/2021", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "FAM", "eff": "01/01/2027", "dependents": [{"rel": "SP", "first": "Emery", "last": "Thistlewood", "dob": "04/18/1982", "sex": "M", "id": "D-TC03-1"}, {"rel": "CH", "first": "Wren", "last": "Thistlewood", "dob": "08/30/2012", "sex": "F", "id": "D-TC03-2"}, {"rel": "CH", "first": "Soren", "last": "Thistlewood", "dob": "02/11/2016", "sex": "M", "id": "D-TC03-3"}], "synthetic": true, "event_date": "12/01/2026", "addr1": "13 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06103", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC03", "covered": [{"id": "E100003", "primary": true}, {"id": "D-TC03-1", "primary": false}, {"id": "D-TC03-2", "primary": false}, {"id": "D-TC03-3", "primary": false}]}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageTierCode">EmployeeFamily</Equals>
+      <GroupCount path="Employer[]/Employee[]/Dependent[]">3</GroupCount>
+      <GroupCount path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]">4</GroupCount>
+      <ItemEquals path="Employer[]/Employee[]/Dependent[]" index="2" field="DependentBirthDate">2016-02-11</ItemEquals>
+      <Equals path="Audit/DependentRecordQuantity">3</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T04" category="dental-children" limra="CE.1 #1">
+    <Description>Employee plus a child of unspecified gender.</Description>
+    <Event><![CDATA[{"event_id": "TC04", "received_at": "2026-11-02T09:03:00Z", "event": "NEW", "group": "G-40002", "emp_id": "E100004", "first": "Linden", "last": "Ashgrove", "dob": "05/27/1990", "sex": "M", "ssn": "912-34-0004", "hire_date": "03/01/2018", "product": "DEN", "plan": "DEN-PPO-LO", "tier": "EC", "eff": "01/01/2027", "dependents": [{"rel": "CH", "first": "Lark", "last": "Ashgrove", "dob": "10/10/2019", "sex": "U", "id": "D-TC04-1"}], "synthetic": true, "event_date": "12/01/2026", "addr1": "14 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06104", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC04", "covered": [{"id": "E100004", "primary": true}, {"id": "D-TC04-1", "primary": false}]}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageTierCode">EmployeeChildren</Equals>
+      <ItemEquals path="Employer[]/Employee[]/Dependent[]" index="0" field="DependentRelationshipTypeCode">Child</ItemEquals>
+      <ItemEquals path="Employer[]/Employee[]/Dependent[]" index="0" field="DependentGenderCode">NotSpecified</ItemEquals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T05" category="ci-within-gi" limra="CE.2 #9">
+    <Description>Critical illness at guaranteed issue: approved as elected, nothing pended.</Description>
+    <Event><![CDATA[{"event_id": "TC05", "received_at": "2026-11-02T09:04:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100005", "first": "Marlo", "last": "Brackenridge", "dob": "12/01/1975", "sex": "F", "ssn": "912-34-0005", "hire_date": "01/04/2010", "product": "CI", "plan": "CI-STD", "tier": "EE", "amount": 20000, "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "15 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06105", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC05", "covered": [{"id": "E100005", "primary": true}]}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/ProductTypeCode">CriticalIllness</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitAmount">20000</Equals>
+      <Absent path="Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount"/>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnsupportedProduct">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">ProductTypeCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T06" category="ci-over-gi" limra="CE.1 #6">
+    <Description>Above guaranteed issue: BenefitAmount is GI, ElectedCoverage carries the request.</Description>
+    <Event><![CDATA[{"event_id": "TC06", "received_at": "2026-11-02T09:05:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100006", "first": "Tamsin", "last": "Cobblestone", "dob": "06/16/1971", "sex": "F", "ssn": "912-34-0006", "hire_date": "05/05/2005", "product": "CI", "plan": "CI-PLUS", "tier": "EE", "amount": 30000, "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "16 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06106", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC06", "covered": [{"id": "E100006", "primary": true}]}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitAmount">20000</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount">30000</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier">ACM-CI-PLS27</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnsupportedProduct">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">ProductTypeCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T07" category="phi-health-answers" limra="CE.1 #6">
+    <Description>EOI answers: only the two questions Acme configured go, as indicators; the detail and the unconfigured question stay home.</Description>
+    <Event><![CDATA[{"event_id": "TC07", "received_at": "2026-11-02T09:06:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100007", "first": "Oriel", "last": "Dunmere", "dob": "09/09/1969", "sex": "M", "ssn": "912-34-0007", "hire_date": "07/07/2007", "product": "CI", "plan": "CI-STD", "tier": "EE", "amount": 25000, "eff": "01/01/2027", "dependents": [], "health_answers": [{"q": "HQ-CANCER-10Y", "a": "Y", "detail": "melanoma 2019", "id": "QA-TC07-1"}, {"q": "HQ-HEART", "a": "N", "id": "QA-TC07-2"}, {"q": "HQ-STROKE", "a": "Y", "id": "QA-TC07-3"}], "synthetic": true, "event_date": "12/01/2026", "addr1": "17 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06107", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC07", "covered": [{"id": "E100007", "primary": true}]}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <GroupCount path="Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[]">2</GroupCount>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[]" index="0" field="QuestionIdentifier">HQ-CANCER-10Y</ItemEquals>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[]" index="0" field="AnswerIndicator">true</ItemEquals>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[]" index="1" field="AnswerIndicator">false</ItemEquals>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[]" index="0" field="AnswerPartyID">E100007</ItemEquals>
+      <NotContains>melanoma</NotContains>
+      <NotContains>HQ-STROKE</NotContains>
+      <Equals path="Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount">25000</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnsupportedProduct">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">ProductTypeCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T08" category="phi-notes">
+    <Description>Free-text notes carry health information and are never sent.</Description>
+    <Event><![CDATA[{"event_id": "TC08", "received_at": "2026-11-02T09:07:00Z", "event": "NEW", "group": "G-40002", "emp_id": "E100008", "first": "Briar", "last": "Elderbrook", "dob": "02/02/1988", "sex": "F", "ssn": "912-34-0008", "hire_date": "08/08/2020", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "EE", "eff": "01/01/2027", "dependents": [], "notes": "employee mentioned type 2 diabetic, wants periodontal coverage", "synthetic": true, "event_date": "12/01/2026", "addr1": "18 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06108", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC08", "covered": [{"id": "E100008", "primary": true}]}]]></Event>
+    <Expect outcome="Accept">
+      <NotContains>diabetic</NotContains>
+      <NotContains>periodontal</NotContains>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T09" category="termination" limra="CT.1">
+    <Description>Termination: coverage and every insured get the termination date.</Description>
+    <Event><![CDATA[{"event_id": "TC09", "received_at": "2026-11-02T09:08:00Z", "event": "TERM", "group": "G-40002", "emp_id": "E100009", "first": "Corin", "last": "Fennimore", "dob": "10/30/1977", "sex": "M", "ssn": "912-34-0009", "hire_date": "04/01/2012", "product": "DEN", "plan": "DEN-PPO-LO", "tier": "ES", "eff": "01/01/2026", "term": "12/31/2026", "dependents": [{"rel": "SP", "first": "Dacey", "last": "Fennimore", "dob": "03/03/1978", "sex": "F", "id": "D-TC09-1"}], "synthetic": true, "event_date": "12/01/2026", "addr1": "19 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06109", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC09", "covered": [{"id": "E100009", "primary": true}, {"id": "D-TC09-1", "primary": false}]}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Event[]/EventTypeReasonCode">Termination</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageTerminationDate">2026-12-31</Equals>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]" index="0" field="InsuredCoverageTerminationDate">2026-12-31</ItemEquals>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]" index="1" field="InsuredCoverageTerminationDate">2026-12-31</ItemEquals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T10" category="change" limra="CC.1.2">
+    <Description>A plan change during the year.</Description>
+    <Event><![CDATA[{"event_id": "TC10", "received_at": "2026-11-02T09:09:00Z", "event": "CHG", "group": "G-40001", "emp_id": "E100010", "first": "Ellery", "last": "Gladwell", "dob": "12/12/1992", "sex": "U", "ssn": "912-34-0010", "hire_date": "01/15/2022", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "EE", "eff": "07/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "20 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06110", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC10", "covered": [{"id": "E100010", "primary": true}]}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Event[]/EventTypeReasonCode">CoverageChange</Equals>
+      <Equals path="Employer[]/Employee[]/EmployeeGenderCode">NotSpecified</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageEffectiveDate">2027-07-01</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T11" category="reject-missing">
+    <Description>No last name: reported as an RSP Missing remark.</Description>
+    <Event><![CDATA[{"event_id": "TC11", "received_at": "2026-11-02T09:10:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100011", "first": "Fenna", "last": "", "dob": "04/04/1994", "sex": "F", "ssn": "912-34-0011", "hire_date": "02/01/2023", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "21 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06111", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC11", "covered": [{"id": "E100011", "primary": true}]}]]></Event>
+    <Expect outcome="Reject" reason="MissingRequired">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employee</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">LastName</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Missing</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T12" category="reject-before-hire" limra="CE.1 #4">
+    <Description>Coverage effective before the date of hire.</Description>
+    <Event><![CDATA[{"event_id": "TC12", "received_at": "2026-11-02T09:11:00Z", "event": "NEW", "group": "G-40002", "emp_id": "E100012", "first": "Galen", "last": "Hawthorne-Vale", "dob": "05/05/1995", "sex": "M", "ssn": "912-34-0012", "hire_date": "03/01/2027", "product": "DEN", "plan": "DEN-PPO-LO", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "22 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06112", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC12", "covered": [{"id": "E100012", "primary": true}]}]]></Event>
+    <Expect outcome="Reject" reason="EffectiveBeforeHire">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">CoverageEffectiveDate</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T13" category="reject-tier-mismatch" limra="CE.1 #3">
+    <Description>Employee-only tier with a spouse listed.</Description>
+    <Event><![CDATA[{"event_id": "TC13", "received_at": "2026-11-02T09:12:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100013", "first": "Hollis", "last": "Ironwood", "dob": "06/06/1986", "sex": "M", "ssn": "912-34-0013", "hire_date": "06/01/2016", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "EE", "eff": "01/01/2027", "dependents": [{"rel": "SP", "first": "Isra", "last": "Ironwood", "dob": "07/07/1987", "sex": "F", "id": "D-TC13-1"}], "synthetic": true, "event_date": "12/01/2026", "addr1": "23 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06113", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC13", "covered": [{"id": "E100013", "primary": true}, {"id": "D-TC13-1", "primary": false}]}]]></Event>
+    <Expect outcome="Reject" reason="TierDependentMismatch">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">CoverageTierCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T14" category="reject-over-age" limra="CE.2 #4">
+    <Description>A 27-year-old child is past both carriers' MaxChildAge.</Description>
+    <Event><![CDATA[{"event_id": "TC14", "received_at": "2026-11-02T09:13:00Z", "event": "NEW", "group": "G-40002", "emp_id": "E100014", "first": "Jessamy", "last": "Juniperhill", "dob": "01/20/1970", "sex": "F", "ssn": "912-34-0014", "hire_date": "01/02/2001", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "EC", "eff": "01/01/2027", "dependents": [{"rel": "CH", "first": "Kestrel", "last": "Juniperhill", "dob": "06/15/1999", "sex": "M", "id": "D-TC14-1"}], "synthetic": true, "event_date": "12/01/2026", "addr1": "24 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06114", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC14", "covered": [{"id": "E100014", "primary": true}, {"id": "D-TC14-1", "primary": false}]}]]></Event>
+    <Expect outcome="Reject" reason="DependentOverAge">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Dependent</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">DependentBirthDate</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T15" category="reader-age-limit" limra="CE.2 #4">
+    <Description>A 25-year-old child: within Acme's MaxChildAge 25, past Northwind's 24.</Description>
+    <Event><![CDATA[{"event_id": "TC15", "received_at": "2026-11-02T09:14:00Z", "event": "NEW", "group": "G-40002", "emp_id": "E100015", "first": "Maren", "last": "Kettleby", "dob": "03/03/1972", "sex": "F", "ssn": "912-34-0015", "hire_date": "04/04/2004", "product": "DEN", "plan": "DEN-PPO-LO", "tier": "EC", "eff": "01/01/2027", "dependents": [{"rel": "CH", "first": "Nolan", "last": "Kettleby", "dob": "09/01/2001", "sex": "M", "id": "D-TC15-1"}], "synthetic": true, "event_date": "12/01/2026", "addr1": "25 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06115", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC15", "covered": [{"id": "E100015", "primary": true}, {"id": "D-TC15-1", "primary": false}]}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <GroupCount path="Employer[]/Employee[]/Dependent[]">1</GroupCount>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="DependentOverAge">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Dependent</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">DependentBirthDate</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T16" category="reject-unknown-plan" limra="CE.1 #8">
+    <Description>A plan neither carrier has in its crosswalk.</Description>
+    <Event><![CDATA[{"event_id": "TC16", "received_at": "2026-11-02T09:15:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100016", "first": "Odile", "last": "Larkspur", "dob": "08/08/1984", "sex": "F", "ssn": "912-34-0016", "hire_date": "08/01/2014", "product": "DEN", "plan": "DEN-INDEMNITY", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "26 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06116", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC16", "covered": [{"id": "E100016", "primary": true}]}]]></Event>
+    <Expect outcome="Reject" reason="UnknownPlan">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">BenefitPlanIdentifier</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T17" category="reader-plan-scope" limra="CE.1 #8">
+    <Description>The DHMO is in Acme's BCM only.</Description>
+    <Event><![CDATA[{"event_id": "TC17", "received_at": "2026-11-02T09:16:00Z", "event": "NEW", "group": "G-40002", "emp_id": "E100017", "first": "Perrin", "last": "Mossbank", "dob": "11/11/1991", "sex": "M", "ssn": "912-34-0017", "hire_date": "11/01/2021", "product": "DEN", "plan": "DEN-DHMO", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "27 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06117", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC17", "covered": [{"id": "E100017", "primary": true}]}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier">ACM-DHMO-27</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnknownPlan">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">BenefitPlanIdentifier</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T18" category="reject-unsupported-product" limra="CE.2 #4">
+    <Description>Vision is insured by neither carrier.</Description>
+    <Event><![CDATA[{"event_id": "TC18", "received_at": "2026-11-02T09:17:00Z", "event": "NEW", "group": "G-40001", "emp_id": "E100018", "first": "Rhiannon", "last": "Nettlefield", "dob": "12/24/1989", "sex": "F", "ssn": "912-34-0018", "hire_date": "12/01/2019", "product": "VIS", "plan": "VIS-STD", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "28 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06118", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC18", "covered": [{"id": "E100018", "primary": true}]}]]></Event>
+    <Expect outcome="Reject" reason="UnsupportedProduct">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">ProductTypeCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T19" category="reject-missing-dob">
+    <Description>No date of birth.</Description>
+    <Event><![CDATA[{"event_id": "TC19", "received_at": "2026-11-02T09:18:00Z", "event": "NEW", "group": "G-40002", "emp_id": "E100019", "first": "Teagan", "last": "Oakhaven", "dob": "", "sex": "F", "ssn": "912-34-0019", "hire_date": "02/02/2022", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "29 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06119", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC19", "covered": [{"id": "E100019", "primary": true}]}]]></Event>
+    <Expect outcome="Reject" reason="MissingRequired">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employee</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployeeBirthDate</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Missing</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T20" category="ci-change-boundary" limra="CE.3 #1">
+    <Description>A CI change one dollar over guaranteed issue.</Description>
+    <Event><![CDATA[{"event_id": "TC20", "received_at": "2026-11-02T09:19:00Z", "event": "CHG", "group": "G-40001", "emp_id": "E100020", "first": "Ulla", "last": "Pennywhistle", "dob": "01/31/1980", "sex": "F", "ssn": "912-34-0020", "hire_date": "01/01/2011", "product": "CI", "plan": "CI-STD", "tier": "EE", "amount": 20001, "eff": "04/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "30 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06120", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC20", "covered": [{"id": "E100020", "primary": true}]}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Event[]/EventTypeReasonCode">CoverageChange</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitAmount">20000</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount">20001</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnsupportedProduct">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">ProductTypeCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Invalid</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T21" category="open-enrollment" limra="CE.2 #1">
+    <Description>Open enrollment election by a non-binary employee.</Description>
+    <Event><![CDATA[{"event_id": "TC21", "received_at": "2026-11-02T09:00:00Z", "event": "OE", "group": "G-40001", "emp_id": "E100021", "first": "Vesper", "last": "Ravensmere", "dob": "02/14/1987", "sex": "X", "ssn": "912-34-0021", "hire_date": "03/03/2013", "product": "DEN", "plan": "DEN-PPO-LO", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "11 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06101", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC21", "covered": [{"id": "E100021", "primary": true}]}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Event[]/EventTypeReasonCode">OpenEnrollment</Equals>
+      <Equals path="Employer[]/Employee[]/EmployeeGenderCode">NonBinary</Equals>
+    </Expect>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier">ACM-DPPO-L27</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier">NWD-PPO-SILVER</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T22" category="reject-missing-id">
+    <Description>No employee ID.</Description>
+    <Event><![CDATA[{"event_id": "TC22", "received_at": "2026-11-02T09:00:00Z", "event": "NEW", "group": "G-40001", "emp_id": "", "first": "Wren", "last": "Gladwell", "dob": "03/14/1985", "sex": "F", "ssn": "912-34-0022", "hire_date": "06/01/2019", "product": "DEN", "plan": "DEN-PPO-HI", "tier": "EE", "eff": "01/01/2027", "dependents": [], "synthetic": true, "event_date": "12/01/2026", "addr1": "11 Larch Lane", "city": "Orbitville", "state": "CT", "zip": "06101", "emp_type": "FT", "emp_status": "A", "coverage_id": "CV-TC22", "covered": [{"id": "", "primary": true}]}]]></Event>
+    <Expect outcome="Reject" reason="MissingRequired">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employee</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployeePartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">Missing</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+</TestCases>

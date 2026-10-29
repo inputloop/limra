@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp:TransmissionResponse xmlns:rsp="https://ldex.limra.com/schemas/LDExRSP">
+  <TransmissionGUID>RSP-TC15</TransmissionGUID>
+  <SourceTransmissionGUID>TC15</SourceTransmissionGUID>
+  <TransmissionStatusCode>Failure</TransmissionStatusCode>
+  <CreationDateTime>2026-11-02T09:14:00Z</CreationDateTime>
+  <TransactionDetail>
+    <ReferenceElement>CoverageID</ReferenceElement>
+    <ReferenceElementID>CV-TC15</ReferenceElementID>
+    <TransactionRemark>
+      <EntityCode>Dependent</EntityCode>
+      <EntityReferenceValue>CV-TC15</EntityReferenceValue>
+      <FieldName>DependentBirthDate</FieldName>
+      <RemarkStatusCode>Error</RemarkStatusCode>
+      <MessageTypeCode>Invalid</MessageTypeCode>
+      <MessageText>DependentOverAge</MessageText>
+    </TransactionRemark>
+  </TransactionDetail>
+</rsp:TransmissionResponse>

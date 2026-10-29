@@ -1,0 +1,26 @@
+{
+ "corpus_size": 646,
+ "exam_rate": 1.0,
+ "falsifiers": {
+  "F1-no-phi-leak": true,
+  "F10-audit-ledger-intact": true,
+  "F11-final-exam-on-never-seen-events": true,
+  "F12-schema-gate-agrees-with-standard-body-artifacts": true,
+  "F2-minimum-necessary": true,
+  "F3-schema-valid": true,
+  "F4-oracle-matches-hand-written-tests": true,
+  "F5-training-data-synthetic-only": true,
+  "F6-no-train-test-leakage": true,
+  "F7-gates-catch-planted-defects": true,
+  "F8a-untrained-student-fails-gate": true,
+  "F8b-leaky-student-is-caught": true,
+  "F9-training-is-reproducible": true
+ },
+ "holdout_rate": 1.0,
+ "iterations": 10,
+ "reader": "NORTHWIND-DENTAL",
+ "tests": "22/22",
+ "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
+ "verdict": "PASS",
+ "weights_sha256": "b615feb242e8da64e6dc47ee26a65cd575fd2c90e5825f1bae3758ed6b11ce7d"
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Trading-partner terms for ACME-MUTUAL that LDEx leaves to the parties.  In an LDEx rollout these
+  live in the Partner Integration Supplement and the Implementation Coding Supplement (LIMRA ships
+  both as spreadsheets).  This file carries the same decisions in XML so the toolchain can read them.
+  The plan setup itself is official LDEx BCM: see bcm="...".
+-->
+<PartnerTerms xmlns="urn:inputloop:ldex-forge:spec:1" id="ACME-MUTUAL" bcm="acme-mutual.bcm.xml">
+  <Hipaa coveredEntity="true" entityType="HealthPlan" baaRef="BAA-ACME-ORBIT-2026-01" minimumNecessary="true"/>
+  <!-- LDEx BEM 2.0 companion guide 1.2: SFTP or HTTPS, CA-issued SHA-256 RSA certificates, authenticated,
+       PHI files encrypted at rest (FIPS 140-2 AES-256 recommended); REST with OAuth 2.0 client credentials + JWT. -->
+  <Transport protocol="HTTPS-REST" tlsMin="1.2" encryptionAtRest="AES-256" mfa="true" auditLog="true" auth="OAuth2-ClientCredentials-JWT"/>
+  <Retention days="30" disposal="crypto-erase"/>
+  <!-- Implementation Coding Supplement: the sender's plan codes to this carrier's BenefitPlanID. -->
+  <PlanCrosswalk>
+    <Plan sourceCode="DEN-PPO-HI" benefitPlanID="ACM-DPPO-H27"/>
+    <Plan sourceCode="DEN-PPO-LO" benefitPlanID="ACM-DPPO-L27"/>
+    <Plan sourceCode="DEN-DHMO" benefitPlanID="ACM-DHMO-27"/>
+    <Plan sourceCode="CI-STD" benefitPlanID="ACM-CI-STD27"/>
+    <Plan sourceCode="CI-PLUS" benefitPlanID="ACM-CI-PLS27"/>
+  </PlanCrosswalk>
+  <!-- LDEx asks senders to pass every available element; HIPAA minimum necessary still applies,
+       because LDEx is not a HIPAA standard transaction.  Elements this partner agreed not to receive: -->
+  <Withhold/>
+</PartnerTerms>

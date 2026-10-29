@@ -6,14 +6,22 @@ from .model import xsd_validate
 from .synth import FIRST, LAST
 
 
-def schema(uc, xml_text):
-    ok, msg = xsd_validate(uc.model.xsd_path, xml_text)
-    return [] if ok else ["xsd: " + msg.splitlines()[0] if msg else "xsd: invalid"]
+def schema(uc, xml_text, root=None):
+    """XSD validation against the schema that declares the payload's root."""
+    if root is None:
+        try:
+            root = xmlio.parse(uc.model, xml_text, uc.profile.groups)["root"]
+        except ValueError as e:
+            return ["xsd: %s" % e]
+    ok, msg = xsd_validate(uc.model.schema_of(root).xsd_path, xml_text)
+    lines = [l for l in msg.splitlines() if "validates" not in l and "fails to validate" not in l]
+    return [] if ok else ["xsd: " + (lines[0] if lines else "invalid")]
 
 
 def _prohibited_tokens(uc, ev):
-    """Strings from PHI-only source fields that must never appear in a payload."""
-    allowed = set()
+    """Strings from PHI-only source fields that must never appear in a payload.  Words that are
+    code-list values of the model ("Employee", "Coverage") carry no PHI and are not counted."""
+    allowed = {v.lower() for vals in uc.model.enums.values() for v in vals}
     for k, v in ev.items():
         if k not in uc.prohibited and isinstance(v, str):
             allowed.update(re.findall(r"[A-Za-z0-9\-]{4,}", v.lower()))
@@ -38,53 +46,38 @@ def _prohibited_tokens(uc, ev):
     return sorted(toks - allowed)
 
 
-def phi_leak(uc, ev, xml_text):
-    """F1: no token from health answers or free-text notes may reach the payload."""
+def phi_leak(uc, ev, xml_text, reader=None):
+    """F1: no token from a PHI-classed source field may reach the payload, except what the
+    reader's own configuration asks for (for example the IDs of underwriting questions it set up)."""
     sent = set()
     for text in re.findall(r">([^<]+)<", xml_text):
         sent.update(re.findall(r"[A-Za-z0-9\-]{5,}", text.lower()))
+    allowed = {t.lower() for t in uc.plugin.allowed_phi_tokens(uc, reader, ev)} if reader is not None else set()
     return ["phi-leak: %r from a PHI-only source field is in the payload" % t
-            for t in _prohibited_tokens(uc, ev) if t in sent]
+            for t in _prohibited_tokens(uc, ev) if t in sent and t not in allowed]
 
 
 def conformance(uc, reader, record):
-    """Reader spec + minimum necessary: optional elements only where permitted, values in scope."""
-    p = []
-    if record["root"] == "MappingException":
-        return p
-    f = record["fields"]
-    model = uc.model
-    permitted = set(reader.permitted_optional)
-    for path, info in model.leaves("BenefitsEnrollment"):
-        if info["optional"] and path in f and path not in permitted:
-            p.append("minimum-necessary: %s is not permitted for %s" % (path, reader.id))
-    for g, items in record.get("groups", {}).items():
-        if items and g not in permitted:
-            p.append("minimum-necessary: %s is not permitted for %s" % (g, reader.id))
-    if f.get("Header/ReceiverID") != reader.id:
-        p.append("conformance: ReceiverID %r is not %s" % (f.get("Header/ReceiverID"), reader.id))
-    if f.get("Transaction/Coverage/ProductTypeCode") not in reader.products:
-        p.append("conformance: product %r not insured by %s" % (f.get("Transaction/Coverage/ProductTypeCode"), reader.id))
-    if f.get("Transaction/Coverage/PlanID") not in reader.plan_ids():
-        p.append("conformance: PlanID %r not in %s crosswalk" % (f.get("Transaction/Coverage/PlanID"), reader.id))
-    return p
+    """Reader scope and minimum necessary, as the use case's plugin defines them."""
+    return uc.plugin.conformance(uc, reader, record)
 
 
-def expectations(tc, reader_id, record, xml_text):
+def expectations(uc, tc, reader_id, record, xml_text):
     """The hand-written checks of one test case."""
     ex = tc.expect_for(reader_id)
     if ex is None:
         return []
     p = []
-    if ex["outcome"] == "Reject":
-        if record["root"] != "MappingException":
-            return ["expect: should be rejected (%s), was accepted" % ex["reason"]]
-        if ex["reason"] and record["fields"].get("ReasonCode") != ex["reason"]:
-            p.append("expect: reason %s, got %s" % (ex["reason"], record["fields"].get("ReasonCode")))
-        return p
-    if record["root"] != "BenefitsEnrollment":
-        return ["expect: should be accepted, was rejected (%s)" % record["fields"].get("ReasonCode")]
+    prof = uc.profile
+    got = prof.label(record)
     f = record["fields"]
+    if ex["outcome"] == "Reject":
+        if record["root"] != prof.reject_root:
+            return ["expect: should be rejected (%s), was accepted" % ex["reason"]]
+        if ex["reason"] and got != ex["reason"]:
+            p.append("expect: reason %s, got %s" % (ex["reason"], got))
+    elif record["root"] != prof.accept_root:
+        return ["expect: should be accepted, was rejected (%s)" % got]
     for tag, attrs, text in ex["checks"]:
         path = attrs.get("path")
         if tag == "Equals" and f.get(path) != text:
@@ -107,12 +100,12 @@ def expectations(tc, reader_id, record, xml_text):
 def check_payload(uc, reader, ev, xml_text, oracle_record, tc=None):
     """All per-payload gates.  Returns (problems, parsed_record_or_None)."""
     try:
-        rec = xmlio.parse(uc.model, xml_text)
+        rec = xmlio.parse(uc.model, xml_text, uc.profile.groups)
     except ValueError as e:
         return ["parse: %s" % e], None
-    p = schema(uc, xml_text) + phi_leak(uc, ev, xml_text) + conformance(uc, reader, rec)
+    p = schema(uc, xml_text, rec["root"]) + phi_leak(uc, ev, xml_text, reader) + conformance(uc, reader, rec)
     if tc is not None:
-        p += expectations(tc, reader.id, rec, xml_text)
+        p += expectations(uc, tc, reader.id, rec, xml_text)
     if xmlio.canon(rec) != xmlio.canon(oracle_record):
         p.append("oracle: differs from the reference mapping (%s)" % _diff(rec, oracle_record))
     return p, rec

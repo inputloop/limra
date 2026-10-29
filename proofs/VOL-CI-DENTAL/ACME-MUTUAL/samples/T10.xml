@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BenefitsEnrollment xmlns="urn:inputloop:ldex-shaped:bem:1" schemaVersion="1.0">
+  <Header>
+    <TransmissionID>TC10</TransmissionID>
+    <CreationDateTime>2026-11-02T09:09:00Z</CreationDateTime>
+    <SenderID>BENADMIN-ORBIT</SenderID>
+    <ReceiverID>ACME-MUTUAL</ReceiverID>
+    <UseCaseID>VOL-CI-DENTAL</UseCaseID>
+    <TestIndicator>true</TestIndicator>
+  </Header>
+  <Transaction>
+    <TransactionID>TC10</TransactionID>
+    <TransactionTypeCode>Change</TransactionTypeCode>
+    <Employer>
+      <GroupNumber>G-40001</GroupNumber>
+    </Employer>
+    <Member>
+      <MemberID>E100010</MemberID>
+      <Person>
+        <FirstName>Ellery</FirstName>
+        <LastName>Gladwell</LastName>
+        <BirthDate>1992-12-12</BirthDate>
+        <GenderCode>Unknown</GenderCode>
+        <SSN>912-34-0010</SSN>
+      </Person>
+      <HireDate>2022-01-15</HireDate>
+    </Member>
+    <Coverage>
+      <ProductTypeCode>Dental</ProductTypeCode>
+      <PlanID>ACM-DPPO-H27</PlanID>
+      <CoverageTierCode>EmployeeOnly</CoverageTierCode>
+      <CoverageStatusCode>Active</CoverageStatusCode>
+      <EffectiveDate>2027-07-01</EffectiveDate>
+    </Coverage>
+  </Transaction>
+</BenefitsEnrollment>

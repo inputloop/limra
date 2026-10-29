@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp:TransmissionResponse xmlns:rsp="https://ldex.limra.com/schemas/LDExRSP">
+  <TransmissionGUID>RSP-TC17</TransmissionGUID>
+  <SourceTransmissionGUID>TC17</SourceTransmissionGUID>
+  <TransmissionStatusCode>Failure</TransmissionStatusCode>
+  <CreationDateTime>2026-11-02T09:16:00Z</CreationDateTime>
+  <TransactionDetail>
+    <ReferenceElement>CoverageID</ReferenceElement>
+    <ReferenceElementID>CV-TC17</ReferenceElementID>
+    <TransactionRemark>
+      <EntityCode>Coverage</EntityCode>
+      <EntityReferenceValue>CV-TC17</EntityReferenceValue>
+      <FieldName>BenefitPlanIdentifier</FieldName>
+      <RemarkStatusCode>Error</RemarkStatusCode>
+      <MessageTypeCode>Invalid</MessageTypeCode>
+      <MessageText>UnknownPlan</MessageText>
+    </TransactionRemark>
+  </TransactionDetail>
+</rsp:TransmissionResponse>

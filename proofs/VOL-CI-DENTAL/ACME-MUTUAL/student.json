@@ -243,182 +243,197 @@
   ]
  },
  "fields": {
-  "Header/CreationDateTime": {
-   "key": "received_at",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Header/ReceiverID": {
-   "kind": "const",
-   "value": "ACME-MUTUAL"
-  },
-  "Header/SenderID": {
-   "kind": "const",
-   "value": "BENADMIN-ORBIT"
-  },
-  "Header/TestIndicator": {
-   "kind": "const",
-   "value": "true"
-  },
-  "Header/TransmissionID": {
-   "key": "event_id",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Header/UseCaseID": {
-   "kind": "const",
-   "value": "VOL-CI-DENTAL"
-  },
-  "Transaction/Coverage/ApprovedAmount": {
-   "key": "amount",
-   "kind": "clip",
-   "presence": null,
-   "threshold": 20000
-  },
-  "Transaction/Coverage/CoverageStatusCode": {
-   "dl": {
-    "default": "Active",
-    "rules": [
-     {
-      "label": "Terminated",
-      "when": [
-       [
-        "missing:term",
-        false
-       ]
-      ]
-     },
-     {
-      "label": "PendingEOI",
-      "when": [
-       [
-        "gt:amount:000020000",
-        true
-       ]
-      ]
-     }
-    ]
+  "BenefitsEnrollment": {
+   "Header/CreationDateTime": {
+    "key": "received_at",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
    },
-   "kind": "dlist"
-  },
-  "Transaction/Coverage/CoverageTierCode": {
-   "key": "tier",
-   "kind": "codemap",
-   "presence": null,
-   "table": {
-    "EC": "EmployeeChildren",
-    "EE": "EmployeeOnly",
-    "ES": "EmployeeSpouse",
-    "FAM": "Family"
+   "Header/ReceiverID": {
+    "kind": "const",
+    "value": "ACME-MUTUAL"
+   },
+   "Header/SenderID": {
+    "kind": "const",
+    "value": "BENADMIN-ORBIT"
+   },
+   "Header/TestIndicator": {
+    "key": "synthetic",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Header/TransmissionID": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Header/UseCaseID": {
+    "kind": "const",
+    "value": "VOL-CI-DENTAL"
+   },
+   "Transaction/Coverage/ApprovedAmount": {
+    "key": "amount",
+    "kind": "clip",
+    "presence": null,
+    "threshold": 20000
+   },
+   "Transaction/Coverage/CoverageStatusCode": {
+    "dl": {
+     "default": "Active",
+     "rules": [
+      {
+       "label": "Terminated",
+       "when": [
+        [
+         "missing:term",
+         false
+        ]
+       ]
+      },
+      {
+       "label": "PendingEOI",
+       "when": [
+        [
+         "gt:amount:000020000",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    "kind": "dlist"
+   },
+   "Transaction/Coverage/CoverageTierCode": {
+    "key": "tier",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "EC": "EmployeeChildren",
+     "EE": "EmployeeOnly",
+     "ES": "EmployeeSpouse",
+     "FAM": "Family"
+    }
+   },
+   "Transaction/Coverage/EffectiveDate": {
+    "key": "eff",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Transaction/Coverage/ElectedAmount": {
+    "key": "amount",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Transaction/Coverage/PlanID": {
+    "key": "plan",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "CI-PLUS": "ACM-CI-PLS27",
+     "CI-STD": "ACM-CI-STD27",
+     "DEN-DHMO": "ACM-DHMO-27",
+     "DEN-PPO-HI": "ACM-DPPO-H27",
+     "DEN-PPO-LO": "ACM-DPPO-L27"
+    }
+   },
+   "Transaction/Coverage/ProductTypeCode": {
+    "key": "product",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "CI": "CriticalIllness",
+     "DEN": "Dental"
+    }
+   },
+   "Transaction/Coverage/TerminationDate": {
+    "key": "term",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Transaction/Employer/GroupNumber": {
+    "key": "group",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Transaction/Member/HireDate": {
+    "key": "hire_date",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Transaction/Member/MemberID": {
+    "key": "emp_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Transaction/Member/Person/BirthDate": {
+    "key": "dob",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Transaction/Member/Person/FirstName": {
+    "key": "first",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Transaction/Member/Person/GenderCode": {
+    "key": "sex",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "F": "Female",
+     "M": "Male",
+     "U": "Unknown"
+    }
+   },
+   "Transaction/Member/Person/LastName": {
+    "key": "last",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Transaction/Member/Person/SSN": {
+    "key": "ssn",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Transaction/TransactionID": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Transaction/TransactionTypeCode": {
+    "key": "event",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "CHG": "Change",
+     "NEW": "Add",
+     "TERM": "Termination"
+    }
    }
   },
-  "Transaction/Coverage/EffectiveDate": {
-   "key": "eff",
-   "kind": "map",
-   "presence": null,
-   "transform": "date"
-  },
-  "Transaction/Coverage/ElectedAmount": {
-   "key": "amount",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Transaction/Coverage/PlanID": {
-   "key": "plan",
-   "kind": "codemap",
-   "presence": null,
-   "table": {
-    "CI-PLUS": "ACM-CI-PLS27",
-    "CI-STD": "ACM-CI-STD27",
-    "DEN-DHMO": "ACM-DHMO-27",
-    "DEN-PPO-HI": "ACM-DPPO-H27",
-    "DEN-PPO-LO": "ACM-DPPO-L27"
-   }
-  },
-  "Transaction/Coverage/ProductTypeCode": {
-   "key": "product",
-   "kind": "codemap",
-   "presence": null,
-   "table": {
-    "CI": "CriticalIllness",
-    "DEN": "Dental"
-   }
-  },
-  "Transaction/Coverage/TerminationDate": {
-   "key": "term",
-   "kind": "map",
-   "presence": null,
-   "transform": "date"
-  },
-  "Transaction/Employer/GroupNumber": {
-   "key": "group",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Transaction/Member/HireDate": {
-   "key": "hire_date",
-   "kind": "map",
-   "presence": null,
-   "transform": "date"
-  },
-  "Transaction/Member/MemberID": {
-   "key": "emp_id",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Transaction/Member/Person/BirthDate": {
-   "key": "dob",
-   "kind": "map",
-   "presence": null,
-   "transform": "date"
-  },
-  "Transaction/Member/Person/FirstName": {
-   "key": "first",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Transaction/Member/Person/GenderCode": {
-   "key": "sex",
-   "kind": "codemap",
-   "presence": null,
-   "table": {
-    "F": "Female",
-    "M": "Male",
-    "U": "Unknown"
-   }
-  },
-  "Transaction/Member/Person/LastName": {
-   "key": "last",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Transaction/Member/Person/SSN": {
-   "key": "ssn",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Transaction/TransactionID": {
-   "key": "event_id",
-   "kind": "map",
-   "presence": null,
-   "transform": "identity"
-  },
-  "Transaction/TransactionTypeCode": {
-   "key": "event",
-   "kind": "codemap",
-   "presence": null,
-   "table": {
-    "CHG": "Change",
-    "NEW": "Add",
-    "TERM": "Termination"
+  "MappingException": {
+   "ReasonCode": {
+    "kind": "outcome"
+   },
+   "TransactionID": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
    }
   }
  },
@@ -445,7 +460,7 @@
      }
     },
     "Person/LastName": {
-     "key": "last",
+     "key": "^last",
      "kind": "map",
      "transform": "identity"
     },
@@ -475,7 +490,10 @@
       ]
      }
     ]
-   }
+   },
+   "row_ctx": null,
+   "row_presence": null,
+   "source": "dependents"
   }
  },
  "n_examples": 674,
@@ -647,5 +665,17 @@
    }
   ]
  },
- "version": 1
+ "reasons": [
+  "DependentOverAge",
+  "EffectiveBeforeHire",
+  "MissingRequired",
+  "TierDependentMismatch",
+  "UnknownPlan",
+  "UnsupportedProduct"
+ ],
+ "roots": [
+  "BenefitsEnrollment",
+  "MappingException"
+ ],
+ "version": 2
 }

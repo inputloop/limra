@@ -13,13 +13,13 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .dream import WEIGHTS_KEY, gguf_strings
-from .model import Model
+from .dream import USECASE_KEY, WEIGHTS_KEY, gguf_strings
+from .spec import UseCase
 from . import xmlio
 from .student import Student
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-XSD = os.environ.get("LDEXFORGE_XSD", os.path.join(HERE, "model", "ldex-shaped-bem.xsd"))
+DEFAULT_UC = os.path.join(HERE, "usecases", "vol-ci-dental", "usecase.xml")
 
 
 def parse_args(argv):
@@ -42,7 +42,8 @@ def main(argv=None):
         sys.stderr.write("not an ldexforge student: %s has no %s\n" % (o["-m"], WEIGHTS_KEY))
         sys.exit(2)
     student = Student.loads(meta[WEIGHTS_KEY])
-    model = Model(XSD)
+    uc_path = meta.get(USECASE_KEY) or os.environ.get("LDEXFORGE_USECASE") or DEFAULT_UC
+    uc = UseCase(uc_path if os.path.isabs(uc_path) else os.path.join(HERE, uc_path))
     alias, key = o.get("--alias", "student"), o.get("--api-key")
 
     class H(BaseHTTPRequestHandler):
@@ -71,7 +72,7 @@ def main(argv=None):
             msgs = [m for m in body.get("messages", []) if m.get("role") == "user"]
             try:
                 ev = json.loads(msgs[-1]["content"])
-                text = xmlio.build(model, student.predict(model, ev))
+                text = xmlio.build(uc.model, student.predict(uc.model, uc.profile, ev), uc.profile.groups)
             except (ValueError, IndexError, KeyError) as e:
                 text = "error: the last user message must be one source event as JSON (%s)" % e
             self._json(200, {"object": "chat.completion", "model": alias, "created": int(time.time()),

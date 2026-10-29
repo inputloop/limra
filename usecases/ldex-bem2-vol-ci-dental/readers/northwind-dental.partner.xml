@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trading-partner terms for NORTHWIND-DENTAL (see acme-mutual.partner.xml for what this file is). -->
+<PartnerTerms xmlns="urn:inputloop:ldex-forge:spec:1" id="NORTHWIND-DENTAL" bcm="northwind-dental.bcm.xml">
+  <Hipaa coveredEntity="true" entityType="HealthPlan" baaRef="BAA-NWD-ORBIT-2026-07" minimumNecessary="true"/>
+  <Transport protocol="SFTP" tlsMin="1.2" encryptionAtRest="AES-256" mfa="true" auditLog="true" auth="SSH-key"/>
+  <Retention days="14" disposal="crypto-erase"/>
+  <PlanCrosswalk>
+    <Plan sourceCode="DEN-PPO-HI" benefitPlanID="NWD-PPO-GOLD"/>
+    <Plan sourceCode="DEN-PPO-LO" benefitPlanID="NWD-PPO-SILVER"/>
+  </PlanCrosswalk>
+  <!-- Northwind identifies members by EmployeePartyID and agreed not to receive SSNs. -->
+  <Withhold>
+    <Path>Employer[]/Employee[]/EmployeeSocialSecurityNumber</Path>
+  </Withhold>
+</PartnerTerms>

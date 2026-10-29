@@ -21,5 +21,5 @@
  "tests": "20/20",
  "use_case": "VOL-CI-DENTAL",
  "verdict": "PASS",
- "weights_sha256": "cd3fde1c4f78828593ac2392bc5c506e13924cb3a1dc55b05066652777af03a0"
+ "weights_sha256": "c0173170380f29b325397372af689d8251769f83ef3a820d8911b62fb58269e8"
 }

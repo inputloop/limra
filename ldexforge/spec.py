@@ -1,9 +1,28 @@
 """Load a use case, its readers and its test cases from XML."""
+import importlib
 import json
 import os
 import xml.etree.ElementTree as ET
 
 from .model import Model
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def ldex_home():
+    """Where LIMRA's LDEx release packages are unpacked (never in git: see scripts/ldex_vendor.py)."""
+    return os.environ.get("LDEX_HOME", os.path.join(REPO, "vendor", "ldex"))
+
+
+def resolve(base_dir, href):
+    """'ldex:<release>/<file>' -> a file under LDEX_HOME; anything else is relative to the use case."""
+    if href.startswith("ldex:"):
+        p = os.path.join(ldex_home(), href[5:])
+        if not os.path.exists(p):
+            raise FileNotFoundError("%s is not unpacked; run scripts/ldex_vendor.py on the LDEx release "
+                                    "(free from limra.com/ldex_download), or set LDEX_HOME" % p)
+        return p
+    return os.path.join(base_dir, href)
 
 
 def _strip(root):
@@ -72,6 +91,21 @@ class TestCase:
                 "checks": base["checks"] + own["checks"]}
 
 
+class Profile:
+    """What a payload looks like for this use case: the roots, the reason path, the groups."""
+
+    def __init__(self, el):
+        el = el if el is not None else ET.Element("Output")
+        self.accept_root = el.get("acceptRoot", "BenefitsEnrollment")
+        self.reject_root = el.get("rejectRoot", "MappingException")
+        self.reason_path = el.get("reasonPath", "ReasonCode")
+        self.groups = {g.get("path"): g.get("source") for g in el.findall("Group")} or \
+            {"Transaction/Coverage/CoveredPerson[]": "dependents"}
+
+    def label(self, record):
+        return record["fields"].get(self.reason_path) if record["root"] == self.reject_root else "Accept"
+
+
 class UseCase:
     def __init__(self, path):
         self.path = os.path.abspath(path)
@@ -79,7 +113,10 @@ class UseCase:
         u = _load(self.path)
         self.id = u.get("id")
         self.title = u.findtext("Title")
-        self.model = Model(os.path.join(self.dir, u.get("model")))
+        hrefs = [m.get("href") for m in u.findall("Models/Model")] or [u.get("model")]
+        self.model = Model([resolve(self.dir, h) for h in hrefs])
+        self.profile = Profile(u.find("Output"))
+        self.plugin = importlib.import_module(u.get("plugin", "ldexforge.usecases.standin"))
         s = u.find("Sender")
         self.sender = dict(s.attrib)
         self.source_fields = {f.get("name"): dict(f.attrib) for f in u.findall("SourceFormat/Field")}
@@ -89,12 +126,14 @@ class UseCase:
         self.codemaps = {}
         for cm in u.findall("SourceCodeMap"):
             self.codemaps[cm.get("source")] = {m.get("from"): m.get("to") for m in cm.findall("Map")}
-        self.readers = [Reader(os.path.join(self.dir, r.get("ref"))) for r in u.findall("Readers/Reader")]
+        load_reader = getattr(self.plugin, "load_reader", Reader)
+        self.readers = [load_reader(resolve(self.dir, r.get("ref"))) for r in u.findall("Readers/Reader")]
         tc = _load(os.path.join(self.dir, u.find("TestCases").get("ref")))
         self.tests = [TestCase(e) for e in tc.findall("TestCase")]
         g = u.find("Gate")
         self.gate = {k: (float(v) if "." in v else int(v)) for k, v in g.attrib.items()}
         self.rules_text = [(r.tag, dict(r.attrib), (r.text or "").strip()) for r in u.find("Rules")]
+        self.config = {c.get("name"): c.get("value") for c in u.findall("Config/Set")}
 
     def reader(self, rid):
         for r in self.readers:

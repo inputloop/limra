@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp:TransmissionResponse xmlns:rsp="https://ldex.limra.com/schemas/LDExRSP">
+  <TransmissionGUID>RSP-TC19</TransmissionGUID>
+  <SourceTransmissionGUID>TC19</SourceTransmissionGUID>
+  <TransmissionStatusCode>Failure</TransmissionStatusCode>
+  <CreationDateTime>2026-11-02T09:18:00Z</CreationDateTime>
+  <TransactionDetail>
+    <ReferenceElement>CoverageID</ReferenceElement>
+    <ReferenceElementID>CV-TC19</ReferenceElementID>
+    <TransactionRemark>
+      <EntityCode>Employee</EntityCode>
+      <EntityReferenceValue>CV-TC19</EntityReferenceValue>
+      <FieldName>EmployeeBirthDate</FieldName>
+      <RemarkStatusCode>Error</RemarkStatusCode>
+      <MessageTypeCode>Missing</MessageTypeCode>
+      <MessageText>MissingRequired</MessageText>
+    </TransactionRemark>
+  </TransactionDetail>
+</rsp:TransmissionResponse>

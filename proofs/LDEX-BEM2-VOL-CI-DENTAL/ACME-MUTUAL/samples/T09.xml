@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bem:Transmission xmlns:bem="https://ldex.limra.com/schemas/LDExBEM">
+  <TransmissionGUID>TC09</TransmissionGUID>
+  <SenderName>Orbit Benefits</SenderName>
+  <SenderPlatformName>Orbit Enroll</SenderPlatformName>
+  <ReceiverName>Acme Mutual Life and Health</ReceiverName>
+  <CreationDateTime>2026-11-02T09:08:00Z</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <TransmissionTypeCode>ChangesOnly</TransmissionTypeCode>
+  <SchemaVersionIdentifier>2.0.2024.09.13</SchemaVersionIdentifier>
+  <Carrier>
+    <CarrierID>ACME-MUTUAL</CarrierID>
+    <CarrierName>Acme Mutual Life and Health</CarrierName>
+  </Carrier>
+  <Employer>
+    <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+    <CarrierMasterAgreementNumber>
+      <CarrierMasterAgreementNumberID>CMA-ACME-1</CarrierMasterAgreementNumberID>
+      <MasterAgreementNumber>ACM-MA-40001</MasterAgreementNumber>
+      <CarrierID>ACME-MUTUAL</CarrierID>
+    </CarrierMasterAgreementNumber>
+    <EmployerName>Orbitville Tooling Inc</EmployerName>
+    <Employee>
+      <EmployeePartyID>E100009</EmployeePartyID>
+      <EmployeeSocialSecurityNumber>912-34-0009</EmployeeSocialSecurityNumber>
+      <EmployeeName>
+        <FirstName>Corin</FirstName>
+        <LastName>Fennimore</LastName>
+      </EmployeeName>
+      <EmployeeGenderCode>Male</EmployeeGenderCode>
+      <EmployeeBirthDate>1977-10-30</EmployeeBirthDate>
+      <EmployeeMailingAddress>
+        <FirstLineAddress>19 Larch Lane</FirstLineAddress>
+        <CityName>Orbitville</CityName>
+        <StateProvinceCode>CT</StateProvinceCode>
+        <PostalCode>06109</PostalCode>
+      </EmployeeMailingAddress>
+      <EmploymentInformation>
+        <OriginalHireDate>2012-04-01</OriginalHireDate>
+        <EmploymentTypeCode>FullTime</EmploymentTypeCode>
+        <EmploymentStatusCode>Active</EmploymentStatusCode>
+      </EmploymentInformation>
+      <Event>
+        <EventID>TC09</EventID>
+        <EventTypeCode>Coverage</EventTypeCode>
+        <EventTypeReasonCode>Termination</EventTypeReasonCode>
+        <EventDate>2026-12-01</EventDate>
+      </Event>
+      <Dependent>
+        <DependentPartyID>D-TC09-1</DependentPartyID>
+        <DependentName>
+          <FirstName>Dacey</FirstName>
+          <LastName>Fennimore</LastName>
+        </DependentName>
+        <DependentRelationshipTypeCode>Spouse</DependentRelationshipTypeCode>
+        <DependentGenderCode>Female</DependentGenderCode>
+        <DependentBirthDate>1978-03-03</DependentBirthDate>
+      </Dependent>
+      <Coverage>
+        <CoverageID>CV-TC09</CoverageID>
+        <ProductTypeCode>Dental</ProductTypeCode>
+        <BenefitPlanIdentifier>ACM-DPPO-L27</BenefitPlanIdentifier>
+        <CoverageEffectiveDate>2026-01-01</CoverageEffectiveDate>
+        <CoverageTerminationDate>2026-12-31</CoverageTerminationDate>
+        <CoverageTierCode>EmployeeSpouse</CoverageTierCode>
+        <CarrierID>ACME-MUTUAL</CarrierID>
+        <CoverageInsured>
+          <InsuredPartyID>E100009</InsuredPartyID>
+          <PrimaryInsuredIndicator>true</PrimaryInsuredIndicator>
+          <InsuredCoverageEffectiveDate>2026-01-01</InsuredCoverageEffectiveDate>
+          <InsuredCoverageTerminationDate>2026-12-31</InsuredCoverageTerminationDate>
+        </CoverageInsured>
+        <CoverageInsured>
+          <InsuredPartyID>D-TC09-1</InsuredPartyID>
+          <PrimaryInsuredIndicator>false</PrimaryInsuredIndicator>
+          <InsuredCoverageEffectiveDate>2026-01-01</InsuredCoverageEffectiveDate>
+          <InsuredCoverageTerminationDate>2026-12-31</InsuredCoverageTerminationDate>
+        </CoverageInsured>
+        <CoverageEventID>TC09</CoverageEventID>
+      </Coverage>
+    </Employee>
+  </Employer>
+  <Audit>
+    <AuditID>AUD-TC09</AuditID>
+    <EmployerRecordQuantity>1</EmployerRecordQuantity>
+    <EmployeeRecordQuantity>1</EmployeeRecordQuantity>
+    <DependentRecordQuantity>1</DependentRecordQuantity>
+    <EventRecordQuantity>1</EventRecordQuantity>
+    <CoverageRecordQuantity>1</CoverageRecordQuantity>
+  </Audit>
+</bem:Transmission>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bem:Transmission xmlns:bem="https://ldex.limra.com/schemas/LDExBEM">
+  <TransmissionGUID>TC20</TransmissionGUID>
+  <SenderName>Orbit Benefits</SenderName>
+  <SenderPlatformName>Orbit Enroll</SenderPlatformName>
+  <ReceiverName>Acme Mutual Life and Health</ReceiverName>
+  <CreationDateTime>2026-11-02T09:19:00Z</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <TransmissionTypeCode>ChangesOnly</TransmissionTypeCode>
+  <SchemaVersionIdentifier>2.0.2024.09.13</SchemaVersionIdentifier>
+  <Carrier>
+    <CarrierID>ACME-MUTUAL</CarrierID>
+    <CarrierName>Acme Mutual Life and Health</CarrierName>
+  </Carrier>
+  <Employer>
+    <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+    <CarrierMasterAgreementNumber>
+      <CarrierMasterAgreementNumberID>CMA-ACME-1</CarrierMasterAgreementNumberID>
+      <MasterAgreementNumber>ACM-MA-40001</MasterAgreementNumber>
+      <CarrierID>ACME-MUTUAL</CarrierID>
+    </CarrierMasterAgreementNumber>
+    <EmployerName>Orbitville Tooling Inc</EmployerName>
+    <Employee>
+      <EmployeePartyID>E100020</EmployeePartyID>
+      <EmployeeSocialSecurityNumber>912-34-0020</EmployeeSocialSecurityNumber>
+      <EmployeeName>
+        <FirstName>Ulla</FirstName>
+        <LastName>Pennywhistle</LastName>
+      </EmployeeName>
+      <EmployeeGenderCode>Female</EmployeeGenderCode>
+      <EmployeeBirthDate>1980-01-31</EmployeeBirthDate>
+      <EmployeeMailingAddress>
+        <FirstLineAddress>30 Larch Lane</FirstLineAddress>
+        <CityName>Orbitville</CityName>
+        <StateProvinceCode>CT</StateProvinceCode>
+        <PostalCode>06120</PostalCode>
+      </EmployeeMailingAddress>
+      <EmploymentInformation>
+        <OriginalHireDate>2011-01-01</OriginalHireDate>
+        <EmploymentTypeCode>FullTime</EmploymentTypeCode>
+        <EmploymentStatusCode>Active</EmploymentStatusCode>
+      </EmploymentInformation>
+      <Event>
+        <EventID>TC20</EventID>
+        <EventTypeCode>Coverage</EventTypeCode>
+        <EventTypeReasonCode>CoverageChange</EventTypeReasonCode>
+        <EventDate>2026-12-01</EventDate>
+      </Event>
+      <Coverage>
+        <CoverageID>CV-TC20</CoverageID>
+        <ProductTypeCode>CriticalIllness</ProductTypeCode>
+        <BenefitPlanIdentifier>ACM-CI-STD27</BenefitPlanIdentifier>
+        <CoverageEffectiveDate>2027-04-01</CoverageEffectiveDate>
+        <CoverageTierCode>Employee</CoverageTierCode>
+        <BenefitAmount>20000</BenefitAmount>
+        <CarrierID>ACME-MUTUAL</CarrierID>
+        <ElectedCoverage>
+          <ElectedBenefitAmount>20001</ElectedBenefitAmount>
+        </ElectedCoverage>
+        <CoverageInsured>
+          <InsuredPartyID>E100020</InsuredPartyID>
+          <PrimaryInsuredIndicator>true</PrimaryInsuredIndicator>
+          <InsuredCoverageEffectiveDate>2027-04-01</InsuredCoverageEffectiveDate>
+        </CoverageInsured>
+        <CoverageEventID>TC20</CoverageEventID>
+      </Coverage>
+    </Employee>
+  </Employer>
+  <Audit>
+    <AuditID>AUD-TC20</AuditID>
+    <EmployerRecordQuantity>1</EmployerRecordQuantity>
+    <EmployeeRecordQuantity>1</EmployeeRecordQuantity>
+    <DependentRecordQuantity>0</DependentRecordQuantity>
+    <EventRecordQuantity>1</EventRecordQuantity>
+    <CoverageRecordQuantity>1</CoverageRecordQuantity>
+  </Audit>
+</bem:Transmission>

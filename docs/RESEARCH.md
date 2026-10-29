@@ -3,7 +3,15 @@
 Compiled 2026-10-29. Sources are at the end. Where a source could not be reached or sources
 disagree, this file says so. It is research notes, not legal advice.
 
+> **Updated 2026-10-29 after reading LIMRA's release packages.** Where the packages contradict this
+> file, they win; the corrections are in [`LDEX-STANDARD.md`](LDEX-STANDARD.md) §1 and are flagged below.
+
 ## 1. A correction first: LIMRA is not a healthcare data standard
+
+> **Correction from the packages:** LIMRA is not a healthcare body, but LDEx BEM 2.0 lists Medical
+> and Pharmacy among its products, and BEM 1.3 (2026) adds group medical, FSA, HSA and HRA. LDEx is a
+> workplace-benefits standard that does carry health-plan enrollment, and LIMRA's companion guide
+> expects HIPAA to apply. The table below understates LDEx's reach.
 
 **LIMRA** is the Life Insurance and Market Research Association, now LIMRA/LOMA: a trade and research
 association for life insurance, annuities, retirement and workplace benefits. It is not a
@@ -42,7 +50,8 @@ indemnity and specified-disease or critical illness coverage, are generally HIPA
   structure, order and code lists.
 - **Formats and delivery.** Payloads are XML or JSON (2.0 adds YAML), delivered as a structured file
   or over a REST API. A 2024 LIMRA deck describes Swagger 2.0 and OpenAPI 3.0 YAML wrapper files. A
-  third-party catalog says OpenAPI 3.1. That conflict is unresolved: check the package itself.
+  third-party catalog says OpenAPI 3.1. **Resolved by the packages:** both are right. The 1.x line
+  (1.3) ships Swagger 2.0 and OpenAPI 3.0; 2.0 ships OpenAPI 3.1.
 - **Element names.** The public 1.0 glossary at `ldex.limra.com` shows a `Coverage` complex type with
   elements such as `CoverageID` and `ProductTypeCode`. The full element list was not reachable from
   here.
@@ -51,7 +60,10 @@ indemnity and specified-disease or critical illness coverage, are generally HIPA
 - **Adoption.** A 2023 LIMRA–Ideon study found only about 8% of benefits carriers use APIs for most
   external connectivity, so file-based exchange still dominates.
 
-**Not verified here.** This sandbox's network policy blocks `limra.com` and `ldex.limra.com`, so the
+**Since resolved:** the user supplied the release packages (BEM 2.0 and 1.3, BCM 1.0, EOIS 1.1).
+The toolchain now runs on the official schemas; see `LDEX-STANDARD.md`. The original note follows.
+
+**Not verified here (original note).** This sandbox's network policy blocks `limra.com` and `ldex.limra.com`, so the
 official XSD, sample files and test plans could not be read. `model/ldex-shaped-bem.xsd` is a labelled
 stand-in built on the same principles. `docs/OFFICIAL-SWAP.md` explains how to replace it.
 

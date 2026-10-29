@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bem:Transmission xmlns:bem="https://ldex.limra.com/schemas/LDExBEM">
+  <TransmissionGUID>TC08</TransmissionGUID>
+  <SenderName>Orbit Benefits</SenderName>
+  <SenderPlatformName>Orbit Enroll</SenderPlatformName>
+  <ReceiverName>Acme Mutual Life and Health</ReceiverName>
+  <CreationDateTime>2026-11-02T09:07:00Z</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <TransmissionTypeCode>ChangesOnly</TransmissionTypeCode>
+  <SchemaVersionIdentifier>2.0.2024.09.13</SchemaVersionIdentifier>
+  <Carrier>
+    <CarrierID>ACME-MUTUAL</CarrierID>
+    <CarrierName>Acme Mutual Life and Health</CarrierName>
+  </Carrier>
+  <Employer>
+    <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+    <CarrierMasterAgreementNumber>
+      <CarrierMasterAgreementNumberID>CMA-ACME-1</CarrierMasterAgreementNumberID>
+      <MasterAgreementNumber>ACM-MA-40001</MasterAgreementNumber>
+      <CarrierID>ACME-MUTUAL</CarrierID>
+    </CarrierMasterAgreementNumber>
+    <EmployerName>Orbitville Tooling Inc</EmployerName>
+    <Employee>
+      <EmployeePartyID>E100008</EmployeePartyID>
+      <EmployeeSocialSecurityNumber>912-34-0008</EmployeeSocialSecurityNumber>
+      <EmployeeName>
+        <FirstName>Briar</FirstName>
+        <LastName>Elderbrook</LastName>
+      </EmployeeName>
+      <EmployeeGenderCode>Female</EmployeeGenderCode>
+      <EmployeeBirthDate>1988-02-02</EmployeeBirthDate>
+      <EmployeeMailingAddress>
+        <FirstLineAddress>18 Larch Lane</FirstLineAddress>
+        <CityName>Orbitville</CityName>
+        <StateProvinceCode>CT</StateProvinceCode>
+        <PostalCode>06108</PostalCode>
+      </EmployeeMailingAddress>
+      <EmploymentInformation>
+        <OriginalHireDate>2020-08-08</OriginalHireDate>
+        <EmploymentTypeCode>FullTime</EmploymentTypeCode>
+        <EmploymentStatusCode>Active</EmploymentStatusCode>
+      </EmploymentInformation>
+      <Event>
+        <EventID>TC08</EventID>
+        <EventTypeCode>Coverage</EventTypeCode>
+        <EventTypeReasonCode>NewHireEnrollment</EventTypeReasonCode>
+        <EventDate>2026-12-01</EventDate>
+      </Event>
+      <Coverage>
+        <CoverageID>CV-TC08</CoverageID>
+        <ProductTypeCode>Dental</ProductTypeCode>
+        <BenefitPlanIdentifier>ACM-DPPO-H27</BenefitPlanIdentifier>
+        <CoverageEffectiveDate>2027-01-01</CoverageEffectiveDate>
+        <CoverageTierCode>Employee</CoverageTierCode>
+        <CarrierID>ACME-MUTUAL</CarrierID>
+        <CoverageInsured>
+          <InsuredPartyID>E100008</InsuredPartyID>
+          <PrimaryInsuredIndicator>true</PrimaryInsuredIndicator>
+          <InsuredCoverageEffectiveDate>2027-01-01</InsuredCoverageEffectiveDate>
+        </CoverageInsured>
+        <CoverageEventID>TC08</CoverageEventID>
+      </Coverage>
+    </Employee>
+  </Employer>
+  <Audit>
+    <AuditID>AUD-TC08</AuditID>
+    <EmployerRecordQuantity>1</EmployerRecordQuantity>
+    <EmployeeRecordQuantity>1</EmployeeRecordQuantity>
+    <DependentRecordQuantity>0</DependentRecordQuantity>
+    <EventRecordQuantity>1</EventRecordQuantity>
+    <CoverageRecordQuantity>1</CoverageRecordQuantity>
+  </Audit>
+</bem:Transmission>

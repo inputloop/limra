@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BenefitsEnrollment xmlns="urn:inputloop:ldex-shaped:bem:1" schemaVersion="1.0">
+  <Header>
+    <TransmissionID>TC04</TransmissionID>
+    <CreationDateTime>2026-11-02T09:03:00Z</CreationDateTime>
+    <SenderID>BENADMIN-ORBIT</SenderID>
+    <ReceiverID>NORTHWIND-DENTAL</ReceiverID>
+    <UseCaseID>VOL-CI-DENTAL</UseCaseID>
+    <TestIndicator>true</TestIndicator>
+  </Header>
+  <Transaction>
+    <TransactionID>TC04</TransactionID>
+    <TransactionTypeCode>Add</TransactionTypeCode>
+    <Employer>
+      <GroupNumber>G-40002</GroupNumber>
+    </Employer>
+    <Member>
+      <MemberID>E100004</MemberID>
+      <Person>
+        <FirstName>Linden</FirstName>
+        <LastName>Ashgrove</LastName>
+        <BirthDate>1990-05-27</BirthDate>
+        <GenderCode>Male</GenderCode>
+      </Person>
+      <HireDate>2018-03-01</HireDate>
+    </Member>
+    <Coverage>
+      <ProductTypeCode>Dental</ProductTypeCode>
+      <PlanID>NWD-PPO-SILVER</PlanID>
+      <CoverageTierCode>EmployeeChildren</CoverageTierCode>
+      <CoverageStatusCode>Active</CoverageStatusCode>
+      <EffectiveDate>2027-01-01</EffectiveDate>
+      <CoveredPerson>
+        <RelationshipCode>Child</RelationshipCode>
+        <Person>
+          <FirstName>Lark</FirstName>
+          <LastName>Ashgrove</LastName>
+          <BirthDate>2019-10-10</BirthDate>
+          <GenderCode>Unknown</GenderCode>
+        </Person>
+      </CoveredPerson>
+    </Coverage>
+  </Transaction>
+</BenefitsEnrollment>

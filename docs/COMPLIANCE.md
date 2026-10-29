@@ -10,7 +10,10 @@ training and signed BAAs.
 
 | Obligation | Cite | Mechanism | Evidence |
 |---|---|---|---|
-| LDEx structure, element order, code lists | LDEx BEM (stand-in) | Every payload is built from the XSD's own order and validated by `xmllint --schema` | F3; `payload_problems.xsd` in every ledger entry |
+| LDEx structure, element order, code lists | LDEx BEM 2.0 / RSP 2.0 (official use case); stand-in XSD otherwise | Every payload is built from the XSD's own order and validated by `xmllint --schema` against LIMRA's schema | F3; `payload_problems.xsd` in every ledger entry |
+| The schema gate is the real one | LDEx release packages | Accepts LIMRA's 2.0 reference instances, rejects all 69 defective 2.0-package samples | F12 |
+| LDEx companion-guide security: SFTP or HTTPS with CA certificates, authenticated, PHI encrypted at rest, OAuth 2.0 + JWT for REST, transmission logs | LDEx BEM 2.0 companion guide 1.2, 2.3 | Partner terms declare transport, auth and encryption; the preflight fails without them; the ledger is the transmission log for the build | Preflight; F10 |
+| Health answers under LDEx's "send everything available" | LDEx BEM 2.0 guiding principles vs 164.502(b) | Only answers to questions in the plan's BCM `BenefitPlanQuestionID`, as `AnswerIndicator`; never detail; partner `Withhold` list | F1, F2; T07 |
 | Reader companion-guide rules (products, plan crosswalk, age limits, guaranteed issue) | Trading-partner agreement | Reader spec XML; `gates.conformance`; hand-written test cases per reader | tests 20/20 per reader; F2 |
 | Minimum necessary | 164.502(b), 164.514(d) | Optional elements are sent only if the reader's `PermittedOptional` lists them. PHI-only source fields (`health_answers`, `notes`) never reach a payload | F1, F2; test cases T07, T08; T01 for SSN by reader |
 | No PHI in training data | 164.502(a), 164.514(b) | Synthetic people only: pooled names, SSNs in 900–999, `synthetic: true` | F5 |
