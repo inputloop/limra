@@ -54,6 +54,8 @@ class Reader:
         self.retention = dict(p.find("Retention").attrib)
         self.crosswalk = {x.get("sourceCode"): x.get("benefitPlanID") for x in p.findall("PlanCrosswalk/Plan")}
         self.withhold = [x.text.strip() for x in p.findall("Withhold/Path")]
+        b = p.find("Batch")
+        self.max_employees = int(b.get("maxEmployees")) if b is not None else None
         b = _strip(ET.parse(self.bcm_path).getroot())
         gp = b.find("GroupProfile")
         self.carrier_id = gp.findtext("Carrier/CarrierID")
@@ -444,3 +446,105 @@ def reference_artifacts(uc):
     good = [os.path.join(base, "5. Schemas", f) for f in ("LDExBEM_2.0.2024.09.13.xml", "LDExRSP_2.0.2024.09.13.xml")]
     bad = sorted(glob.glob(os.path.join(base, "4. Samples", "**", "*.xml"), recursive=True))
     return good, bad
+
+
+# ---------------------------------------------------------------- batch files
+def batch_integrity(uc, reader, top):
+    """Whole-file checks a receiver makes: unique IDs, every CoverageEventID resolves to an Event of
+    the same employee (CE.1 #2), every insured is that employee or one of their dependents with one
+    primary per coverage (CE.1 #9), and the file is addressed to this reader."""
+    p = []
+    if top.findtext("ReceiverName") != reader.carrier_name:
+        p.append("batch: ReceiverName %r is not %s" % (top.findtext("ReceiverName"), reader.carrier_name))
+    covs = set()
+    for er in top.findall("Employer"):
+        emps = set()
+        for e in er.findall("Employee"):
+            eid = e.findtext("EmployeePartyID")
+            if eid in emps:
+                p.append("batch: employee %s appears twice under one employer" % eid)
+            emps.add(eid)
+            events = [x.findtext("EventID") for x in e.findall("Event")]
+            if len(events) != len(set(events)):
+                p.append("batch: duplicate EventID for employee %s" % eid)
+            deps = [d.findtext("DependentPartyID") for d in e.findall("Dependent")]
+            if len(deps) != len(set(deps)):
+                p.append("batch: duplicate DependentPartyID for employee %s" % eid)
+            people = {eid} | set(deps)
+            for c in e.findall("Coverage"):
+                cid = c.findtext("CoverageID")
+                if cid in covs:
+                    p.append("batch: CoverageID %s appears twice" % cid)
+                covs.add(cid)
+                for ref in c.findall("CoverageEventID"):
+                    if ref.text not in events:
+                        p.append("batch: coverage %s points at event %s, not in this employee (CE.1 #2)" % (cid, ref.text))
+                ins = c.findall("CoverageInsured")
+                if sum(1 for i in ins if i.findtext("PrimaryInsuredIndicator") == "true") != 1:
+                    p.append("batch: coverage %s does not have exactly one primary insured (CE.1 #9)" % cid)
+                for i in ins:
+                    if i.findtext("InsuredPartyID") not in people:
+                        p.append("batch: coverage %s insures %s, who is not this employee or a dependent"
+                                 % (cid, i.findtext("InsuredPartyID")))
+    return p
+
+
+def extract(uc, xml_text, coverage_id):
+    """One coverage back out of a batch file, as a per-event record (its employee, its event, all of
+    the employee's dependents).  Header fields are the batch's, not the event's."""
+    top = ET.fromstring(xml_text.strip().encode("utf-8"))
+    for er in list(top.findall("Employer")):
+        hit = None
+        for e in list(er.findall("Employee")):
+            c = next((c for c in e.findall("Coverage") if c.findtext("CoverageID") == coverage_id), None)
+            if c is None:
+                er.remove(e)
+                continue
+            ev = c.findtext("CoverageEventID")
+            for x in list(e.findall("Coverage")):
+                if x is not c:
+                    e.remove(x)
+            for x in list(e.findall("Event")):
+                if x.findtext("EventID") != ev:
+                    e.remove(x)
+            hit = e
+        if hit is None:
+            top.remove(er)
+    from .. import xmlio
+    return xmlio.parse(uc.model, ET.tostring(top, encoding="unicode"), uc.profile.groups)
+
+
+def coverage_view(uc, rec):
+    """The parts of a per-event record a batch must carry unchanged: employee, event, coverage."""
+    keep = {k: v for k, v in rec["fields"].items() if k.startswith(E) or k.startswith("Employer[]/")
+            or k.startswith("Carrier[]/")}
+    groups = {k: v for k, v in rec.get("groups", {}).items() if k != G_DEP}
+    return keep, groups
+
+
+def batch_events(seed, n_employees, prefix="BT"):
+    """A period of enrollment activity: many employees, several coverages each, then changes and
+    terminations of some of them (same CoverageID: the later record must win in a batch)."""
+    rng = random.Random(seed)
+    day1, day2 = [], []
+    for i in range(n_employees):
+        base = random_event(rng, i, prefix + "A", fault_rate=0.15)
+        day1.append(base)
+        if base.get("emp_id") and rng.random() < 0.5:          # a second product for the same person
+            extra = copy.deepcopy(base)
+            other = "CI" if base["product"] != "CI" else "DEN"
+            extra.update(event_id="%sB%05d" % (prefix, i), product=other, plan=rng.choice(PLANS[other]),
+                         coverage_id="C%07d" % rng.randint(1, 9999999))
+            extra.pop("amount", None)
+            extra.pop("health_answers", None)
+            if other == "CI":
+                extra["amount"] = rng.choice(AMOUNTS)
+            day1.append(extra)
+        if base.get("emp_id") and rng.random() < 0.3:          # later: terminate the first coverage
+            t = copy.deepcopy(base)
+            eff = mdy(t["eff"]) if t.get("eff") else dt.date(2027, 1, 1)
+            t.update(event_id="%sT%05d" % (prefix, i), event="TERM",
+                     term=_mdy(eff + dt.timedelta(days=rng.randint(30, 300))),
+                     event_date=_mdy(eff + dt.timedelta(days=rng.randint(1, 20))))
+            day2.append(t)
+    return day1, day2

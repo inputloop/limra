@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Acme Mutual's group configuration for Quillton Foundry, administered by Beacon HR, as an official
+  LDEx BCM 1.0 transmission (carrier to technology partner).  Fictional.
+-->
+<bcm:Transmission xmlns:bcm="https://ldex.limra.com/schemas/LDExBCM">
+  <TransmissionGUID>5c2a0e7d-91b4-4c55-8d0e-beacon000001</TransmissionGUID>
+  <SenderName>Acme Mutual Life and Health</SenderName>
+  <ReceiverName>Beacon HR</ReceiverName>
+  <CreationDateTime>2026-10-01T12:00:00</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <SchemaVersionIdentifier>1.0.2025.08.18</SchemaVersionIdentifier>
+  <GroupProfile>
+    <Carrier>
+      <CarrierID>ACME-MUTUAL</CarrierID>
+      <CarrierIdentifier>ACME</CarrierIdentifier>
+      <CarrierName>Acme Mutual Life and Health</CarrierName>
+    </Carrier>
+    <CarrierMasterAgreementNumber>
+      <AgreementNumberID>CMA-ACME-QF</AgreementNumberID>
+      <MasterAgreementNumber>ACM-MA-51200</MasterAgreementNumber>
+      <CarrierID>ACME-MUTUAL</CarrierID>
+    </CarrierMasterAgreementNumber>
+    <Employer>
+      <EmployerPartyID>ER-QUILLTON</EmployerPartyID>
+      <EmployerName>Quillton Foundry LLC</EmployerName>
+      <EmployerSitusState>MA</EmployerSitusState>
+    </Employer>
+    <GroupConfiguration>
+      <GroupEffectiveDate>2026-01-01</GroupEffectiveDate>
+      <IncludesEligibilityManagement>false</IncludesEligibilityManagement>
+      <BenefitClass>
+        <BenefitClassID>BC-ALL</BenefitClassID>
+        <BenefitClassName>All eligible employees</BenefitClassName>
+      </BenefitClass>
+      <BenefitPlan>
+        <BenefitPlanID>ACM-CI-QF27</BenefitPlanID>
+        <BenefitPlanIdentifier>ACM-CI-QF27</BenefitPlanIdentifier>
+        <BenefitPlanName>Critical Illness, Quillton Foundry</BenefitPlanName>
+        <BenefitPlanType>CriticalIllness</BenefitPlanType>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <ProposedInsuredLimits>
+          <RelationshipType>Employee</RelationshipType>
+          <IssueLimits>
+            <GIAmount>15000</GIAmount>
+          </IssueLimits>
+        </ProposedInsuredLimits>
+        <RateSchedule>
+          <RateScheduleID>RS-CI-QF</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-CI-QF-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>0.92</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+      <BenefitPlan>
+        <BenefitPlanID>ACM-CI-QFP27</BenefitPlanID>
+        <BenefitPlanIdentifier>ACM-CI-QFP27</BenefitPlanIdentifier>
+        <BenefitPlanName>Critical Illness Plus, Quillton Foundry</BenefitPlanName>
+        <BenefitPlanType>CriticalIllness</BenefitPlanType>
+        <BenefitPlanTierOption>Employee</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeSpouse</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeChildren</BenefitPlanTierOption>
+        <BenefitPlanTierOption>EmployeeFamily</BenefitPlanTierOption>
+        <ProposedInsuredLimits>
+          <RelationshipType>Employee</RelationshipType>
+          <IssueLimits>
+            <GIAmount>25000</GIAmount>
+          </IssueLimits>
+        </ProposedInsuredLimits>
+        <RateSchedule>
+          <RateScheduleID>RS-CI-QFP</RateScheduleID>
+          <RateEffectiveDate>2026-01-01</RateEffectiveDate>
+          <Rate><RateID>R-CI-QFP-E</RateID><CoverageTierCode>Employee</CoverageTierCode><RateAmount>1.20</RateAmount></Rate>
+        </RateSchedule>
+      </BenefitPlan>
+      <Offer>
+        <OfferID>OFFER-ACME-QF-2027</OfferID>
+        <OfferBenefitPlanID>ACM-CI-QF27</OfferBenefitPlanID>
+        <OfferBenefitPlanID>ACM-CI-QFP27</OfferBenefitPlanID>
+      </Offer>
+    </GroupConfiguration>
+  </GroupProfile>
+</bcm:Transmission>

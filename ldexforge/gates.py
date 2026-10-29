@@ -5,14 +5,22 @@ from . import xmlio
 from .model import xsd_validate
 from .synth import FIRST, LAST
 
+# what counts as one token of a PHI-only field: 4+ characters, dots and dashes kept, so short
+# clinical strings such as ICD-10 codes ("E66.01") and "A1C" values are caught, not split away
+TOKEN = re.compile(r"[a-z0-9][a-z0-9.\-]{3,}")
+
 
 def schema(uc, xml_text, root=None):
     """XSD validation against the schema that declares the payload's root."""
-    if root is None:
+    if root is None:              # read the root tag only: schema validity must not depend on the profile
+        import xml.etree.ElementTree as ET
         try:
-            root = xmlio.parse(uc.model, xml_text, uc.profile.groups)["root"]
-        except ValueError as e:
-            return ["xsd: %s" % e]
+            tag = ET.fromstring(xml_text.strip().encode("utf-8")).tag
+        except ET.ParseError as e:
+            return ["xsd: not XML: %s" % e]
+        root = next((r for r in uc.model.roots if tag == "{%s}%s" % (uc.model.schema_of(r).namespace, r)), None)
+        if root is None:
+            return ["xsd: no schema in this model declares root %s" % tag]
     ok, msg = xsd_validate(uc.model.schema_of(root).xsd_path, xml_text)
     lines = [l for l in msg.splitlines() if "validates" not in l and "fails to validate" not in l]
     return [] if ok else ["xsd: " + (lines[0] if lines else "invalid")]
@@ -24,16 +32,16 @@ def _prohibited_tokens(uc, ev):
     allowed = {v.lower() for vals in uc.model.enums.values() for v in vals}
     for k, v in ev.items():
         if k not in uc.prohibited and isinstance(v, str):
-            allowed.update(re.findall(r"[A-Za-z0-9\-]{4,}", v.lower()))
+            allowed.update(TOKEN.findall(v.lower()))
     for d in ev.get("dependents") or []:
         for v in d.values():
             if isinstance(v, str):
-                allowed.update(re.findall(r"[A-Za-z0-9\-]{4,}", v.lower()))
+                allowed.update(TOKEN.findall(v.lower()))
     toks = set()
 
     def walk(v):
         if isinstance(v, str):
-            toks.update(t for t in re.findall(r"[A-Za-z0-9\-]{5,}", v.lower()))
+            toks.update(TOKEN.findall(v.lower()))
         elif isinstance(v, dict):
             for x in v.values():
                 walk(x)
@@ -51,7 +59,7 @@ def phi_leak(uc, ev, xml_text, reader=None):
     reader's own configuration asks for (for example the IDs of underwriting questions it set up)."""
     sent = set()
     for text in re.findall(r">([^<]+)<", xml_text):
-        sent.update(re.findall(r"[A-Za-z0-9\-]{5,}", text.lower()))
+        sent.update(TOKEN.findall(text.lower()))
     allowed = {t.lower() for t in uc.plugin.allowed_phi_tokens(uc, reader, ev)} if reader is not None else set()
     return ["phi-leak: %r from a PHI-only source field is in the payload" % t
             for t in _prohibited_tokens(uc, ev) if t in sent and t not in allowed]
@@ -144,7 +152,7 @@ def synthetic_hygiene(events):
 
 
 def _who(ev):
-    return (ev.get("first"), ev.get("last"), ev.get("dob"), ev.get("emp_id"))
+    return (ev.get("first"), ev.get("last"), ev.get("dob"), ev.get("emp_id"), ev.get("ssn"))
 
 
 def leakage(train, held, label):

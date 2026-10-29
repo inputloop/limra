@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Modeled test cases for LDEX-EOIS-CI.  Written by hand from usecase.xml, the groups' BCM and the partner terms,
+  independently of the oracle.  limra= names the LDEx EOIS 1.1 test plan case (4.TestPlans) exercised.
+  All people are synthetic: names from ldexforge/synth.py pools, SSNs in the never-issued 9xx area.
+-->
+<TestCases xmlns="urn:inputloop:ldex-forge:spec:1" useCase="LDEX-EOIS-CI">
+
+  <TestCase id="E01" category="decision-approved" limra="EI-1.1 #3">
+    <Description>Full approval: the elected amount is approved and becomes the total.</Description>
+    <Event><![CDATA[{"event_id": "EC01", "created_at": "2027-02-02T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200001", "ssn": "912-55-0001", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC01", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "APPROVED", "app_status": "COMPLETED", "decided_amount": 30000, "decision_date": "02/01/2027", "uw_notes": "BMI 41", "medical_codes": ["E66.01"], "insureds": [{"id": "E200001", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCode">Approved</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingApprovedBenefitAmount">30000</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount">30000</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusCode">Completed</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionEffectiveDate">2027-02-01</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitAmount">20000</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount">30000</Equals>
+      <Equals path="Employer[]/Employee[]/EmployeeName/FirstName">Avery</Equals>
+      <Equals path="SchemaVersionIdentifier">1.1.2022.12.31</Equals>
+      <Equals path="ReceiverName">Orbit Benefits</Equals>
+      <Equals path="Employer[]/MasterAgreementNumber">ACM-MA-40001</Equals>
+      <NotContains>E66.01</NotContains>
+      <NotContains>BMI</NotContains>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E02" category="decision-partial" limra="EI-1.2 #3">
+    <Description>Partial approval: part of the request is approved.</Description>
+    <Event><![CDATA[{"event_id": "EC02", "created_at": "2027-02-03T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200002", "ssn": "912-55-0002", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC02", "plan": "ACM-CI-PLS27", "tier": "EE", "approved_amount": 20000, "elected_amount": 40000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "PARTIAL", "app_status": "COMPLETED", "decided_amount": 25000, "decision_date": "02/02/2027", "insureds": [{"id": "E200002", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCode">Approved</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingApprovedBenefitAmount">25000</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount">25000</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier">ACM-CI-PLS27</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E03" category="decision-declined" limra="EI-1.3 #3">
+    <Description>Decline: no approved amount; the in-force amount stands; the reasons stay home.</Description>
+    <Event><![CDATA[{"event_id": "EC03", "created_at": "2027-02-04T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200003", "ssn": "912-55-0003", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC03", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "DECLINED", "app_status": "COMPLETED", "decision_date": "02/03/2027", "uw_notes": "two cardiac stents 2023", "medical_codes": ["I25.10", "Z95.5"], "insureds": [{"id": "E200003", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCode">Declined</Equals>
+      <Absent path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingApprovedBenefitAmount"/>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount">20000</Equals>
+      <NotContains>stents</NotContains>
+      <NotContains>I25.10</NotContains>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E04" category="decision-closed-withdrawn" limra="EI-1.4 #3">
+    <Description>Closed because the applicant withdrew.</Description>
+    <Event><![CDATA[{"event_id": "EC04", "created_at": "2027-02-05T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200004", "ssn": "912-55-0004", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC04", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "CLOSED_WITHDRAWN", "app_status": "COMPLETED", "decision_date": "02/04/2027", "insureds": [{"id": "E200004", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCode">Closed</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionReasonCode">ClosedByWithdrawal</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount">20000</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E05" category="decision-closed-carrier" limra="EI-1.4 #3">
+    <Description>Closed by the carrier.</Description>
+    <Event><![CDATA[{"event_id": "EC05", "created_at": "2027-02-06T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200005", "ssn": "912-55-0005", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC05", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "PAPER", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "CLOSED_CARRIER", "app_status": "COMPLETED", "decision_date": "02/05/2027", "insureds": [{"id": "E200005", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionReasonCode">ClosedByCarrier</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/EvidenceChannelCode">Paper</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E06" category="status-not-started" limra="EI-2.1 #3">
+    <Description>Status push: application not started.</Description>
+    <Event><![CDATA[{"event_id": "EC06", "created_at": "2027-02-07T10:00:00Z", "kind": "STATUS", "employer_id": "ER-ORBITVILLE", "emp_id": "E200006", "ssn": "912-55-0006", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC06", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "app_status": "NOT_STARTED", "insureds": [{"id": "E200006", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusCode">NotStarted</Equals>
+      <Absent path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCode"/>
+      <Absent path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusReasonCode"/>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusDateTime">2027-01-20T08:30:00Z</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E07" category="status-not-submitted" limra="EI-2.2 #3">
+    <Description>Status push: started but not submitted, incomplete.</Description>
+    <Event><![CDATA[{"event_id": "EC07", "created_at": "2027-02-08T10:00:00Z", "kind": "STATUS", "employer_id": "ER-ORBITVILLE", "emp_id": "E200007", "ssn": "912-55-0007", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC07", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "app_status": "NOT_SUBMITTED", "status_reason": "INCOMPLETE", "insureds": [{"id": "E200007", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusCode">NotSubmitted</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusReasonCode">IncompleteSubmission</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E08" category="status-pending" limra="EI-2.3 #3">
+    <Description>Status push: submitted, the carrier is reviewing.</Description>
+    <Event><![CDATA[{"event_id": "EC08", "created_at": "2027-02-09T10:00:00Z", "kind": "STATUS", "employer_id": "ER-ORBITVILLE", "emp_id": "E200008", "ssn": "912-55-0008", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC08", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "app_status": "PENDING", "status_reason": "REVIEWING", "insureds": [{"id": "E200008", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusCode">Pending</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusReasonCode">CarrierIsReviewing</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E09" category="status-completed" limra="EI-2.4 #3">
+    <Description>Status push: completed, decision not yet made.</Description>
+    <Event><![CDATA[{"event_id": "EC09", "created_at": "2027-02-10T10:00:00Z", "kind": "STATUS", "employer_id": "ER-ORBITVILLE", "emp_id": "E200009", "ssn": "912-55-0009", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC09", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "app_status": "COMPLETED", "insureds": [{"id": "E200009", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusCode">Completed</Equals>
+      <Absent path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount"/>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E10" category="reject-employer" limra="EI-1.1 #5">
+    <Description>No employer: the administrator cannot place the record.</Description>
+    <Event><![CDATA[{"event_id": "EC10", "created_at": "2027-02-11T10:00:00Z", "kind": "DECISION", "employer_id": "", "emp_id": "E200010", "ssn": "912-55-0010", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC10", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "APPROVED", "app_status": "COMPLETED", "decided_amount": 30000, "decision_date": "02/01/2027", "insureds": [{"id": "E200010", "primary": true}]}]]></Event>
+    <Expect outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E11" category="reject-applicant" limra="EI-1.1 #6">
+    <Description>No employee identifier.</Description>
+    <Event><![CDATA[{"event_id": "EC11", "created_at": "2027-02-12T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "", "ssn": "912-55-0011", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC11", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "APPROVED", "app_status": "COMPLETED", "decided_amount": 30000, "decision_date": "02/01/2027", "insureds": [{"id": "", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="ApplicantNotIdentified">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employee</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployeePartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">SSNorEmployeeIdentifierRequired</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E12" category="reject-coverage" limra="EI-1.1 #7">
+    <Description>No coverage identifier.</Description>
+    <Event><![CDATA[{"event_id": "EC12", "created_at": "2027-02-13T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200012", "ssn": "912-55-0012", "first": "Avery", "last": "Quillfeather", "coverage_id": "", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "APPROVED", "app_status": "COMPLETED", "decided_amount": 30000, "decision_date": "02/01/2027", "insureds": [{"id": "E200012", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="CoverageNotIdentified">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">CoverageID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">MissingCoverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E13" category="reject-unknown-coverage" limra="EI-3.1 #3">
+    <Description>A plan the group's BCM does not have: no record.</Description>
+    <Event><![CDATA[{"event_id": "EC13", "created_at": "2027-02-14T10:00:00Z", "kind": "STATUS", "employer_id": "ER-ORBITVILLE", "emp_id": "E200013", "ssn": "912-55-0013", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC13", "plan": "ACM-CI-ELITE27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "app_status": "PENDING", "status_reason": "REVIEWING", "insureds": [{"id": "E200013", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="UnknownCoverage">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Coverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">BenefitPlanIdentifier</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">UnknownCoverageOrApplicant</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E14" category="reject-nothing-pended" limra="EI-1.1 #8">
+    <Description>Elected equals in force: there was nothing to underwrite.</Description>
+    <Event><![CDATA[{"event_id": "EC14", "created_at": "2027-02-15T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200014", "ssn": "912-55-0014", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC14", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 20000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "APPROVED", "app_status": "COMPLETED", "decided_amount": 20000, "decision_date": "02/01/2027", "insureds": [{"id": "E200014", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="NothingPended">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">ElectedCoverage</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">ElectedBenefitAmount</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidBenefitAmount</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E15" category="reject-partial-amount" limra="EI-1.2">
+    <Description>A partial approval for the full amount is not partial.</Description>
+    <Event><![CDATA[{"event_id": "EC15", "created_at": "2027-02-16T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200015", "ssn": "912-55-0015", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC15", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "PARTIAL", "app_status": "COMPLETED", "decided_amount": 30000, "decision_date": "02/02/2027", "insureds": [{"id": "E200015", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="BadPartialAmount">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">UnderwritingStatus</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">UnderwritingApprovedBenefitAmount</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidBenefitAmount</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E16" category="reject-missing-decision">
+    <Description>A decision record without the decision.</Description>
+    <Event><![CDATA[{"event_id": "EC16", "created_at": "2027-02-17T10:00:00Z", "kind": "DECISION", "employer_id": "ER-ORBITVILLE", "emp_id": "E200016", "ssn": "912-55-0016", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC16", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "", "app_status": "COMPLETED", "decision_date": "02/02/2027", "insureds": [{"id": "E200016", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="MissingDecision">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">UnderwritingStatus</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">UnderwritingDecisionCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">MissingUnderwritingDecisionCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E17" category="reject-missing-status" limra="EI-2.1">
+    <Description>A status push without a status.</Description>
+    <Event><![CDATA[{"event_id": "EC17", "created_at": "2027-02-18T10:00:00Z", "kind": "STATUS", "employer_id": "ER-ORBITVILLE", "emp_id": "E200017", "ssn": "912-55-0017", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC17", "plan": "ACM-CI-STD27", "tier": "EE", "approved_amount": 20000, "elected_amount": 30000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "app_status": "", "insureds": [{"id": "E200017", "primary": true}]}]]></Event>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="MissingStatus">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">UnderwritingStatus</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">ApplicationStatusCode</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">MissingApplicationStatus</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+    <Expect reader="BEACON-HR" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E18" category="beacon-approved" limra="EI-1.1 #3">
+    <Description>Quillton Foundry is Beacon's group: approved, with no SSN and no names sent.</Description>
+    <Event><![CDATA[{"event_id": "EC18", "created_at": "2027-02-19T10:00:00Z", "kind": "DECISION", "employer_id": "ER-QUILLTON", "emp_id": "E200018", "ssn": "912-55-0018", "first": "Rowan", "last": "Marrowby", "coverage_id": "CV-EC18", "plan": "ACM-CI-QF27", "tier": "EE", "approved_amount": 15000, "elected_amount": 25000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "APPROVED", "app_status": "COMPLETED", "decided_amount": 25000, "decision_date": "02/06/2027", "insureds": [{"id": "E200018", "primary": true}]}]]></Event>
+    <Expect reader="BEACON-HR" outcome="Accept">
+      <Equals path="ReceiverName">Beacon HR</Equals>
+      <Equals path="Employer[]/MasterAgreementNumber">ACM-MA-51200</Equals>
+      <Absent path="Employer[]/Employee[]/EmployeeSocialSecurityNumber"/>
+      <Absent path="Employer[]/Employee[]/EmployeeName/FirstName"/>
+      <Absent path="Employer[]/Employee[]/EmployeeName/LastName"/>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount">25000</Equals>
+      <NotContains>Marrowby</NotContains>
+    </Expect>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E19" category="spouse-coverage" limra="EI-1.2 #3">
+    <Description>Family coverage partially approved: dependents and insureds travel, ages do not matter here.</Description>
+    <Event><![CDATA[{"event_id": "EC19", "created_at": "2027-02-20T10:00:00Z", "kind": "DECISION", "employer_id": "ER-QUILLTON", "emp_id": "E200019", "ssn": "912-55-0019", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC19", "plan": "ACM-CI-QFP27", "tier": "FAM", "approved_amount": 25000, "elected_amount": 50000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [{"id": "D-EC19-1", "rel": "SP", "first": "Sage", "last": "Quillfeather", "dob": "05/05/1980"}, {"id": "D-EC19-2", "rel": "CH", "first": "Wren", "last": "Quillfeather", "dob": "06/06/2015"}], "synthetic": true, "decision": "PARTIAL", "app_status": "COMPLETED", "decided_amount": 35000, "decision_date": "02/07/2027", "insureds": [{"id": "E200019", "primary": true}, {"id": "D-EC19-1", "primary": false}, {"id": "D-EC19-2", "primary": false}]}]]></Event>
+    <Expect reader="BEACON-HR" outcome="Accept">
+      <GroupCount path="Employer[]/Employee[]/Dependent[]">2</GroupCount>
+      <ItemEquals path="Employer[]/Employee[]/Dependent[]" index="0" field="DependentRelationshipTypeCode">Spouse</ItemEquals>
+      <ItemEquals path="Employer[]/Employee[]/Dependent[]" index="1" field="DependentBirthDate">2015-06-06</ItemEquals>
+      <GroupCount path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]">3</GroupCount>
+      <ItemEquals path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]" index="2" field="InsuredPartyID">D-EC19-2</ItemEquals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/CoverageTierCode">EmployeeFamily</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCoverageTierCode">EmployeeFamily</Equals>
+      <Equals path="Audit/DependentRecordQuantity">2</Equals>
+    </Expect>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="E20" category="beacon-declined" limra="EI-1.3 #3">
+    <Description>A Beacon decline: the in-force 15,000 stands, nothing medical leaves.</Description>
+    <Event><![CDATA[{"event_id": "EC20", "created_at": "2027-02-21T10:00:00Z", "kind": "DECISION", "employer_id": "ER-QUILLTON", "emp_id": "E200020", "ssn": "912-55-0020", "first": "Avery", "last": "Quillfeather", "coverage_id": "CV-EC20", "plan": "ACM-CI-QF27", "tier": "EE", "approved_amount": 15000, "elected_amount": 20000, "channel": "WEB", "status_at": "2027-01-20T08:30:00Z", "dependents": [], "synthetic": true, "decision": "DECLINED", "app_status": "COMPLETED", "decision_date": "02/08/2027", "uw_notes": "on dialysis", "medical_codes": ["N18.6"], "insureds": [{"id": "E200020", "primary": true}]}]]></Event>
+    <Expect reader="BEACON-HR" outcome="Accept">
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCode">Declined</Equals>
+      <Equals path="Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount">15000</Equals>
+      <NotContains>dialysis</NotContains>
+      <NotContains>N18.6</NotContains>
+    </Expect>
+    <Expect reader="ORBIT-BENEFITS" outcome="Reject" reason="EmployerNotFound">
+      <Equals path="TransmissionStatusCode">Failure</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/EntityCode">Employer</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/FieldName">EmployerPartyID</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/MessageTypeCode">InvalidMasterAgreementNumber</Equals>
+      <Equals path="TransactionDetail[]/TransactionRemark[]/RemarkStatusCode">Error</Equals>
+    </Expect>
+  </TestCase>
+</TestCases>

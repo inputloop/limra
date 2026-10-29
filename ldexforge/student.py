@@ -66,6 +66,13 @@ def features(ev, ctx):
         x = ev.get(k)
         for t in ths:
             f["gt:%s:%09d" % (k, t)] = isinstance(x, (int, float)) and x > t
+    nums = sorted(ctx["numeric"])
+    for i, a in enumerate(nums):             # one source number against another
+        for b in nums[i + 1:]:
+            x, y = ev.get(a), ev.get(b)
+            ok = isinstance(x, (int, float)) and isinstance(y, (int, float))
+            f["le:%s:%s" % (a, b)] = ok and x <= y
+            f["ge:%s:%s" % (a, b)] = ok and x >= y
     return f
 
 
@@ -259,8 +266,34 @@ def learn_field(pairs, keys, feats_rows=None):
         return cands[0][2]
     if feats_rows is not None:
         rows = [feats_rows[i] for i, (s, t) in enumerate(pairs) if t is not None]
+        sw = _learn_switch(present, rows, keys)
+        if sw is not None:
+            return sw
         return {"kind": "dlist", "dl": learn_decision_list(rows, [t for _, t in present])}
     return {"kind": "unexplained"}
+
+
+def _learn_switch(present, rows, keys):
+    """A value copied from one of several source keys, the key chosen by a decision list over
+    event features (for example: the total after a decision is the decided amount when approved
+    and the prior amount when declined).  None unless every example is explained."""
+    fn = TRANSFORMS["identity"]
+    explain = []
+    for s, t in present:
+        ks = [k for k in keys if fn(s.get(k)) == t]
+        if not ks:
+            return None
+        explain.append(ks)
+    cand = sorted({k for ks in explain for k in ks}, key=lambda k: (-sum(k in ks for ks in explain), k))
+    if len(cand) < 2:
+        return None
+    labels = [next(k for k in cand if k in ks) for ks in explain]   # the most widely shared key first
+    if len(set(labels)) < 2:
+        return None
+    dl = learn_decision_list(rows, labels)
+    if any(apply_list(dl, r) != l for r, l in zip(rows, labels)):
+        return None
+    return {"kind": "switch", "dl": dl}
 
 
 def eval_field(spec, src, feats=None, label=None):
@@ -283,6 +316,8 @@ def eval_field(spec, src, feats=None, label=None):
         return spec["value"]
     if k == "dlist":
         return apply_list(spec["dl"], feats or {})
+    if k == "switch":
+        return TRANSFORMS["identity"](src.get(apply_list(spec["dl"], feats or {})))
     if k == "outcome":
         return label
     return None
@@ -359,7 +394,7 @@ class Student:
                     continue
                 pairs = [(e, r["fields"].get(path)) for e, r in exs]
                 spec = learn_field(pairs, keys, frows)
-                if spec["kind"] in ("map", "affix", "clip", "codemap", "count"):
+                if spec["kind"] in ("map", "affix", "clip", "codemap", "count", "switch"):
                     spec["presence"] = self._presence(pairs, frows, spec)
                 specs[path] = spec
             fields[root] = specs
@@ -376,7 +411,7 @@ class Student:
     def _presence(pairs, frows, spec):
         rows, labels = [], []
         for i, (s, t) in enumerate(pairs):
-            if eval_field(spec, s) is not None:
+            if eval_field(spec, s, frows[i]) is not None:
                 rows.append(frows[i])
                 labels.append(t is not None)
         if all(labels):

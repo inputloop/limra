@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Trading-partner terms for ORBIT-BENEFITS as a receiver of LDEx EOI Status from Acme Mutual.  The
+  group setup is Acme's official LDEx BCM for Orbitville (the same document the enrollment use case
+  reads).  Fictional.
+-->
+<PartnerTerms xmlns="urn:inputloop:ldex-forge:spec:1" id="ORBIT-BENEFITS"
+              bcm="../../ldex-bem2-vol-ci-dental/readers/acme-mutual.bcm.xml">
+  <Hipaa coveredEntity="false" entityType="BusinessAssociate" baaRef="BAA-ACME-ORBIT-2026-01" minimumNecessary="true"/>
+  <Transport protocol="HTTPS-REST" tlsMin="1.2" encryptionAtRest="AES-256" mfa="true" auditLog="true" auth="OAuth2-ClientCredentials-JWT"/>
+  <Batch maxEmployees="50"/>
+  <Retention days="30" disposal="crypto-erase"/>
+  <Withhold/>
+</PartnerTerms>

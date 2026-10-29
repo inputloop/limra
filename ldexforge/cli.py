@@ -86,6 +86,18 @@ def cmd_eval_dream(a):
     ok = res["tests_passed"] == res["tests_total"] and res["holdout_rate"] >= uc.gate["holdoutPassRate"] \
         and not any(res["payload_problems"].values())
     print("verdict: %s (via DreamReader model %s)" % ("PASS" if ok else "FAIL", a.model))
+    if a.report:
+        os.makedirs(os.path.dirname(os.path.abspath(a.report)), exist_ok=True)
+        fails = {}
+        for t in res["tests"]:
+            if not t["ok"]:
+                fails[t["id"]] = t["problems"][:3]
+        with open(a.report, "w", encoding="utf-8") as f:
+            json.dump({"use_case": uc.id, "reader": r.id, "model": a.model, "verdict": "PASS" if ok else "FAIL",
+                       "tests": "%d/%d" % (res["tests_passed"], res["tests_total"]), "test_failures": fails,
+                       "holdout_n": len(holdout), "holdout_rate": res["holdout_rate"],
+                       "holdout_failures_sample": res["holdout"]["fail"][:10],
+                       "payload_problems": res["payload_problems"]}, f, indent=1, sort_keys=True)
     return 0 if ok else 1
 
 
@@ -101,6 +113,13 @@ def cmd_export(a):
     return 0
 
 
+def cmd_install_gguf(a):
+    from .dream import install_gguf
+    path, digest = install_gguf(a.models, a.name, a.gguf)
+    print("installed %s -> sha256:%s" % (a.name, digest))
+    return 0
+
+
 def cmd_compliance(a):
     from .compliance import audit
     uc = _uc(a)
@@ -109,6 +128,60 @@ def cmd_compliance(a):
         print(p)
     print("compliance preflight: %s" % ("PASS" if not any(p.startswith("FAIL") for p in problems) else "FAIL"))
     return 1 if any(p.startswith("FAIL") for p in problems) else 0
+
+
+def cmd_batch(a):
+    """Map a JSONL file of source events and write LDEx batch file(s) plus one LDEx Response."""
+    from . import batch
+    from .student import Student
+    uc = _uc(a)
+    r = uc.reader(a.reader)
+    student = None
+    if a.student:
+        with open(a.student) as f:
+            student = Student.loads(f.read())
+    with open(a.events) as f:
+        events = [json.loads(l) for l in f if l.strip()]
+    recs = [forge.predict(uc, student, e) if student else forge.map_event(uc, r, e) for e in events]
+    acc = [x for x in recs if x["root"] == uc.profile.accept_root]
+    rej = [x for x in recs if x["root"] == uc.profile.reject_root]
+    os.makedirs(a.out, exist_ok=True)
+    files = batch.assemble(uc, acc, a.type, max_employees=None if a.no_split else r.max_employees)
+    problems = []
+    for i, x in enumerate(files, 1):
+        problems += batch.check_file(uc, r, x)
+        with open(os.path.join(a.out, "transmission-%d.xml" % i), "w", encoding="utf-8") as f:
+            f.write(x)
+    guid = batch._parse(uc.model, files[0])[0].findtext(uc.batch.header["guid"]) if files else "NONE"
+    created = max(e.get("received_at", "") for e in events) if events else ""
+    rsp, status, total = batch.response(uc, rej, guid, len(acc), created)
+    with open(os.path.join(a.out, "response.xml"), "w", encoding="utf-8") as f:
+        f.write(rsp)
+    print("%d events: %d accepted in %d file(s), %d rejected; response status %s" % (
+        total, len(acc), len(files), len(rej), status))
+    for p in problems:
+        print("PROBLEM " + p)
+    return 1 if problems else 0
+
+
+def cmd_prove_batch(a):
+    from . import batchproof
+    from .student import Student
+    uc = _uc(a)
+    rc = 0
+    for r in uc.readers:
+        if a.reader and r.id != a.reader:
+            continue
+        with open(os.path.join(a.proofs, uc.id, r.id, "student.json")) as f:
+            s = Student.loads(f.read())
+        out = batchproof.prove_batch(uc, r, s, os.path.join(a.proofs, uc.id, r.id, "batch"))
+        print("== %s batch: %s (%d accepted, %d rejected events)" % (r.id, out["verdict"], out["accepted"], out["rejected"]))
+        for k, v in out["checks"].items():
+            print("    %-42s %s" % (k, "pass" if v else "FAIL"))
+        for k, v in sorted(out["notes"].items()):
+            print("    %s: %s" % (k, v))
+        rc |= out["verdict"] != "PASS"
+    return rc
 
 
 def cmd_verify_ledger(a):
@@ -138,11 +211,17 @@ def main(argv=None):
     p.add_argument("--name", required=True, help="e.g. ldex-acme:v1")
     p.add_argument("student")
     p.set_defaults(fn=cmd_install)
+    p = sub.add_parser("install-gguf")
+    p.add_argument("--models", required=True)
+    p.add_argument("--name", required=True)
+    p.add_argument("gguf")
+    p.set_defaults(fn=cmd_install_gguf)
     p = sub.add_parser("eval-dream")
     p.add_argument("--reader", required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--dreamreader", default="http://127.0.0.1:11435")
     p.add_argument("--holdout", type=int, default=100)
+    p.add_argument("--report", help="write the scores as JSON here")
     p.set_defaults(fn=cmd_eval_dream)
     p = sub.add_parser("export-sft")
     p.add_argument("--reader", required=True)
@@ -152,6 +231,18 @@ def main(argv=None):
     p = sub.add_parser("compliance")
     p.add_argument("--host", default="127.0.0.1", help="the address DreamReader binds to")
     p.set_defaults(fn=cmd_compliance)
+    p = sub.add_parser("batch")
+    p.add_argument("--reader", required=True)
+    p.add_argument("--student", help="a trained student.json (default: the oracle)")
+    p.add_argument("--type", default="ChangesOnly", choices=["ChangesOnly", "ActivesOnly", "FullFile"])
+    p.add_argument("--no-split", action="store_true", help="ignore the partner's maxEmployees")
+    p.add_argument("--out", required=True)
+    p.add_argument("events", help="JSONL, one source event per line")
+    p.set_defaults(fn=cmd_batch)
+    p = sub.add_parser("prove-batch")
+    p.add_argument("--reader")
+    p.add_argument("--proofs", default="proofs")
+    p.set_defaults(fn=cmd_prove_batch)
     p = sub.add_parser("verify-ledger")
     p.add_argument("ledger")
     p.set_defaults(fn=cmd_verify_ledger)

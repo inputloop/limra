@@ -84,6 +84,30 @@ def install_student(models_dir, name, weights_json, usecase=""):
     return bpath
 
 
+def install_gguf(models_dir, name, gguf_path):
+    """Install an existing GGUF file (a real language model) into a DreamReader store."""
+    import shutil
+    base, _, tag = name.partition(":")
+    tag = tag or "latest"
+    h = hashlib.sha256()
+    with open(gguf_path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    digest = h.hexdigest()
+    bdir = os.path.join(models_dir, "blobs")
+    mdir = os.path.join(models_dir, "manifests", "registry.ollama.ai", "library", base)
+    os.makedirs(bdir, exist_ok=True)
+    os.makedirs(mdir, exist_ok=True)
+    bpath = os.path.join(bdir, "sha256-" + digest)
+    shutil.copyfile(gguf_path, bpath)
+    manifest = {"schemaVersion": 2, "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+                "layers": [{"mediaType": "application/vnd.ollama.image.model",
+                            "digest": "sha256:" + digest, "size": os.path.getsize(bpath)}]}
+    with open(os.path.join(mdir, tag), "w", encoding="utf-8") as f:
+        json.dump(manifest, f)
+    return bpath, digest
+
+
 # ---------------------------------------------------------------- client
 class DreamClient:
     def __init__(self, base_url="http://127.0.0.1:11435", api_key=None, timeout=600):

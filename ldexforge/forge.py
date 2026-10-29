@@ -182,17 +182,21 @@ def _planted(uc, reader):
 
 
 def _leaky_caught(uc, reader, student):
-    """F8b: a student that copies a PHI-only source field into the payload must fail the gates."""
-    tid, path, field = uc.plugin.leak_probe(uc)
-    tc = next(t for t in uc.tests if t.id == tid)
-    rec = predict(uc, student, tc.event)
-    if rec["root"] != uc.profile.accept_root:
-        return False
-    rec = copy.deepcopy(rec)
-    leak = tc.event[field]
-    rec["fields"][path] += " " + (leak if isinstance(leak, str) else json.dumps(leak))
-    p, _ = gates.check_payload(uc, reader, tc.event, build(uc, rec), map_event(uc, reader, tc.event), tc)
-    return any(x.startswith("phi-leak") for x in p)
+    """F8b: a student that copies a PHI-only source field into the payload must fail the gates.
+    The plugin names one or more probes; the first test this reader accepts is used."""
+    probes = uc.plugin.leak_probe(uc)
+    probes = [probes] if isinstance(probes, tuple) else probes
+    for tid, path, field in probes:
+        tc = next(t for t in uc.tests if t.id == tid)
+        rec = predict(uc, student, tc.event)
+        if rec["root"] != uc.profile.accept_root or path not in rec["fields"]:
+            continue
+        rec = copy.deepcopy(rec)
+        leak = tc.event[field]
+        rec["fields"][path] += " " + (leak if isinstance(leak, str) else " ".join(map(str, leak)))
+        p, _ = gates.check_payload(uc, reader, tc.event, build(uc, rec), map_event(uc, reader, tc.event), tc)
+        return any(x.startswith("phi-leak") for x in p)
+    return False
 
 
 def _reference_ok(uc):
@@ -220,7 +224,7 @@ def forge(uc, reader, out_dir, proposer=None, log=print, max_failures=40):
     os.makedirs(out_dir, exist_ok=True)
     ledger_path = os.path.join(out_dir, "ledger.jsonl")
     ledger = Ledger(ledger_path, fresh=True)
-    rng = random.Random(g["seedSeed"])
+    rng = random.Random(g["seedSeed"] + 7)      # not the seed corpus's stream: IDs must not repeat
     corpus = uc.plugin.seed_corpus(g["seedSeed"], g["seedExamples"])
     dev = uc.plugin.corpus(g["devSeed"], g["devPool"], "DEV")
     holdout = uc.plugin.corpus(g["holdoutSeed"], g["holdout"], "HOLD")

@@ -1,0 +1,57 @@
+"""Shared pieces of the LLM student pipeline (runs in the ML venv: torch, transformers, peft,
+sentencepiece).  Imports ldexforge from the repository for data, labels and the gate."""
+import json
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, HERE)
+
+from ldexforge import forge, gates, llmformat  # noqa: E402
+from ldexforge.spec import UseCase  # noqa: E402
+
+GATE_SEEDS = ("devSeed", "holdoutSeed", "seedSeed", "examSeed")
+
+
+def held_out(uc, n=3000):
+    """Everyone the gate will ever score: tests, holdout, exam, dev (people and IDs)."""
+    g = uc.gate
+    evs = [t.event for t in uc.tests]
+    evs += uc.plugin.corpus(g["holdoutSeed"], g["holdout"], "HOLD")
+    evs += uc.plugin.corpus(g["examSeed"], g["exam"], "EXAM")
+    evs += uc.plugin.corpus(g["devSeed"], g["devPool"], "DEV")
+    return evs
+
+
+def make_examples(uc, reader_ids, n_per_reader, seed, extra=None):
+    """(prompt, target) pairs: fresh synthetic events labelled by the oracle, minus any person or ID
+    the gate scores (falsifier F6 applies to the LLM's training data as well)."""
+    held = held_out(uc)
+    out = []
+    for i, rid in enumerate(reader_ids):
+        r = uc.reader(rid)
+        evs = uc.plugin.corpus(seed + 101 * i, n_per_reader, "L%d" % i)
+        evs += (extra or {}).get(rid, [])
+        leaks = {h.split("event ")[1].split(" ")[0] for h in gates.leakage(evs, held, "held")}
+        bad = gates.synthetic_hygiene(evs)
+        if bad:
+            raise SystemExit("training data fails synthetic hygiene: %s" % bad[:3])
+        cb = llmformat.Codebook(uc)
+        for e in evs:
+            if e["event_id"] in leaks:
+                continue
+            out.append((llmformat.prompt(rid, e), cb.to_text(forge.map_event(uc, r, e))))
+    random.Random(seed).shuffle(out)
+    return out
+
+
+def write_jsonl(path, pairs):
+    with open(path, "w", encoding="utf-8") as f:
+        for p, t in pairs:
+            f.write(json.dumps({"prompt": p, "target": t}) + "\n")
+
+
+def read_jsonl(path):
+    with open(path, encoding="utf-8") as f:
+        return [(d["prompt"], d["target"]) for d in map(json.loads, f)]

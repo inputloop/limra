@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Trading-partner terms for BEACON-HR as a receiver of LDEx EOI Status from Acme Mutual.  Beacon
+  matches members by EmployeePartyID only and agreed to receive no SSNs and no names.  Fictional.
+-->
+<PartnerTerms xmlns="urn:inputloop:ldex-forge:spec:1" id="BEACON-HR" bcm="acme-beacon.bcm.xml">
+  <Hipaa coveredEntity="false" entityType="BusinessAssociate" baaRef="BAA-ACME-BEACON-2026-03" minimumNecessary="true"/>
+  <Transport protocol="SFTP" tlsMin="1.2" encryptionAtRest="AES-256" mfa="true" auditLog="true" auth="SSH-key"/>
+  <Batch maxEmployees="20"/>
+  <Retention days="14" disposal="crypto-erase"/>
+  <Withhold>
+    <Path>Employer[]/Employee[]/EmployeeSocialSecurityNumber</Path>
+    <Path>Employer[]/Employee[]/EmployeeName/FirstName</Path>
+    <Path>Employer[]/Employee[]/EmployeeName/LastName</Path>
+  </Withhold>
+</PartnerTerms>

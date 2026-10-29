@@ -10,6 +10,8 @@
   <!-- LDEx BEM 2.0 companion guide 1.2: SFTP or HTTPS, CA-issued SHA-256 RSA certificates, authenticated,
        PHI files encrypted at rest (FIPS 140-2 AES-256 recommended); REST with OAuth 2.0 client credentials + JWT. -->
   <Transport protocol="HTTPS-REST" tlsMin="1.2" encryptionAtRest="AES-256" mfa="true" auditLog="true" auth="OAuth2-ClientCredentials-JWT"/>
+  <!-- Largest file this partner accepts (LDEx REST answers 413 when a payload has too many employees). -->
+  <Batch maxEmployees="50"/>
   <Retention days="30" disposal="crypto-erase"/>
   <!-- Implementation Coding Supplement: the sender's plan codes to this carrier's BenefitPlanID. -->
   <PlanCrosswalk>

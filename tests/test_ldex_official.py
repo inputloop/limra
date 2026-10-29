@@ -76,3 +76,111 @@ class Official(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+UCE = os.path.join(HERE, "usecases/ldex-eois-ci/usecase.xml")
+
+
+@unittest.skipUnless(HAVE, "LDEx packages not unpacked under LDEX_HOME")
+class Batching(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.uc = UseCase(UCX)
+        cls.r = cls.uc.reader("ACME-MUTUAL")
+
+    def records(self, n=30):
+        day1, day2 = self.uc.plugin.batch_events(77, n)
+        recs = [forge.map_event(self.uc, self.r, e) for e in day1]
+        return [x for x in recs if x["root"] == "Transmission"], [x for x in recs if x["root"] != "Transmission"], day2
+
+    def test_one_valid_file_with_correct_audit(self):
+        from ldexforge import batch
+        acc, _, _ = self.records()
+        files = batch.assemble(self.uc, acc, "ChangesOnly", created="2026-12-15T00:00:00Z")
+        self.assertEqual(len(files), 1)
+        self.assertEqual(batch.check_file(self.uc, self.r, files[0]), [])
+        self.assertIn("<CoverageRecordQuantity>%d</CoverageRecordQuantity>" % len(acc), files[0])
+
+    def test_round_trip_and_split(self):
+        from ldexforge import batch
+        acc, _, _ = self.records()
+        whole = batch.assemble(self.uc, acc, created="2026-12-15T00:00:00Z")[0]
+        for rec in acc:
+            cid = rec["fields"]["Employer[]/Employee[]/Coverage[]/CoverageID"]
+            got = batch.extract(self.uc, whole, cid)
+            self.assertEqual(self.uc.plugin.coverage_view(self.uc, got), self.uc.plugin.coverage_view(self.uc, rec))
+        parts = batch.assemble(self.uc, acc, created="2026-12-15T00:00:00Z", max_employees=5)
+        self.assertGreater(len(parts), 1)
+        for p in parts:
+            self.assertEqual(batch.check_file(self.uc, self.r, p), [])
+
+    def test_broken_file_is_caught(self):
+        from ldexforge import batch
+        acc, _, _ = self.records()
+        whole = batch.assemble(self.uc, acc, created="2026-12-15T00:00:00Z")[0]
+        self.assertTrue(batch.check_file(self.uc, self.r, whole.replace("<CoverageEventID>", "<CoverageEventID>X", 1)))
+
+    def test_snapshots_report_terminations_once(self):
+        from ldexforge import batch
+        acc, _, day2 = self.records(60)
+        book = batch.EnrollmentBook(self.uc)
+        book.apply(acc)
+        book.apply([forge.map_event(self.uc, self.r, e) for e in day2 if forge.map_event(self.uc, self.r, e)["root"] == "Transmission"])
+        first = book.snapshot("FullFile")
+        second = book.snapshot("FullFile")
+        term = "Employer[]/Employee[]/Coverage[]/CoverageTerminationDate"
+        self.assertTrue(any(term in r["fields"] for r in first))
+        self.assertFalse(any(term in r["fields"] for r in second))
+        self.assertFalse(any(term in r["fields"] for r in book.snapshot("ActivesOnly")))
+
+
+@unittest.skipUnless(HAVE, "LDEx packages not unpacked under LDEX_HOME")
+class EOIStatus(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.uc = UseCase(UCE)
+        cls.t = {x.id: x for x in cls.uc.tests}
+
+    def test_oracle_matches_hand_written_tests(self):
+        for r in self.uc.readers:
+            for tc in self.uc.tests:
+                if tc.expect_for(r.id) is None:
+                    continue
+                rec = forge.map_event(self.uc, r, tc.event)
+                p, _ = gates.check_payload(self.uc, r, tc.event, forge.build(self.uc, rec), rec, tc)
+                self.assertEqual(p, [], "%s %s" % (r.id, tc.id))
+
+    def test_rejections_use_limra_error_codes(self):
+        rec = forge.map_event(self.uc, self.uc.reader("ORBIT-BENEFITS"), self.t["E14"].event)
+        self.assertEqual(rec["fields"]["TransactionDetail[]/TransactionRemark[]/MessageTypeCode"], "InvalidBenefitAmount")
+        codes = self.uc.model.enums["BusinessErrorCategory"]
+        from ldexforge.usecases.ldex_eois import REMARK
+        self.assertTrue(all(m in codes for _, _, m in REMARK.values()))
+
+    def test_beacon_gets_no_names_or_ssn(self):
+        rec = forge.map_event(self.uc, self.uc.reader("BEACON-HR"), self.t["E18"].event)
+        self.assertNotIn("Employer[]/Employee[]/EmployeeSocialSecurityNumber", rec["fields"])
+        self.assertNotIn("Employer[]/Employee[]/EmployeeName/LastName", rec["fields"])
+
+    def test_schema_gate_agrees_with_limra_artifacts(self):
+        self.assertTrue(forge._reference_ok(self.uc))
+
+
+@unittest.skipUnless(HAVE, "LDEx packages not unpacked under LDEX_HOME")
+class LLMFormat(unittest.TestCase):
+    def test_round_trip(self):
+        from ldexforge import llmformat
+        for path in (UCX, UCE):
+            uc = UseCase(path)
+            cb = llmformat.Codebook(uc)
+            for e in uc.plugin.corpus(5, 200, "F"):
+                for r in uc.readers:
+                    rec = forge.map_event(uc, r, e)
+                    self.assertEqual(xmlio.canon(cb.from_text(cb.to_text(rec))), xmlio.canon(rec))
+
+    def test_malformed_model_output_is_refused(self):
+        from ldexforge import llmformat
+        cb = llmformat.Codebook(UseCase(UCX))
+        for bad in ("", "X\nf1=a", "A\nf99999=a", "A\ng9:d1=x"):
+            with self.assertRaises(ValueError):
+                cb.from_text(bad)

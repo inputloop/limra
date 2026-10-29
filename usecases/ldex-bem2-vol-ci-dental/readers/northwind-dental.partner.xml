@@ -3,6 +3,8 @@
 <PartnerTerms xmlns="urn:inputloop:ldex-forge:spec:1" id="NORTHWIND-DENTAL" bcm="northwind-dental.bcm.xml">
   <Hipaa coveredEntity="true" entityType="HealthPlan" baaRef="BAA-NWD-ORBIT-2026-07" minimumNecessary="true"/>
   <Transport protocol="SFTP" tlsMin="1.2" encryptionAtRest="AES-256" mfa="true" auditLog="true" auth="SSH-key"/>
+  <!-- Largest file this partner accepts (LDEx REST answers 413 when a payload has too many employees). -->
+  <Batch maxEmployees="25"/>
   <Retention days="14" disposal="crypto-erase"/>
   <PlanCrosswalk>
     <Plan sourceCode="DEN-PPO-HI" benefitPlanID="NWD-PPO-GOLD"/>

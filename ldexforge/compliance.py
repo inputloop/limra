@@ -19,9 +19,9 @@ def audit(uc, dreamreader_host="127.0.0.1", api_key_set=False):
           "45 CFR 164.502(b), 164.514(d)")
     for r in uc.readers:
         h, t, ret = r.hipaa, r.transport, r.retention
-        if h.get("coveredEntity") == "true":
+        if h.get("coveredEntity") == "true" or h.get("entityType") == "BusinessAssociate":
             check(bool(h.get("baaRef")), "%s: business associate agreement on file" % r.id,
-                  "45 CFR 164.502(e), 164.504(e)")
+                  "45 CFR 164.502(e), 164.504(e), 164.314(a)")
         check(h.get("minimumNecessary") == "true", "%s: minimum necessary applied" % r.id, "45 CFR 164.502(b)")
         try:
             tls = float(t.get("tlsMin", "0"))

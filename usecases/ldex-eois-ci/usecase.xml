@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Evidence of insurability status for voluntary critical illness, carrier to benefits administrators,
+  on the official LIMRA LDEx EOIS 1.1 standard.  The return path of LDEX-BEM2-VOL-CI-DENTAL: elections
+  above guaranteed issue went out pended; this reports what underwriting did with them.
+  Needs LIMRA's release packages under LDEX_HOME (scripts/ldex_vendor.py).  Everything here is fictional.
+-->
+<UseCase xmlns="urn:inputloop:ldex-forge:spec:1" id="LDEX-EOIS-CI" plugin="ldexforge.usecases.ldex_eois"
+         standard="LDEx EOIS 1.1.2022.12.31 + LDEx RSP 1.3.2022.12.31; groups in LDEx BCM 1.0.2025.08.18">
+  <Title>Evidence of insurability decisions and application status for critical illness, carrier to benefits administrators</Title>
+  <Industry>Employer-sponsored group and voluntary benefits (US)</Industry>
+  <Narrative>
+    Acme Mutual (fictional carrier) underwrites critical illness elections that exceeded guaranteed issue.
+    For each change in an application's status, and for each final decision, it sends one LDEx EOIS 1.1
+    Transmission to the benefits administrator of that employer group.  Each administrator is described by
+    the LDEx BCM group configuration Acme sent it.  A record that breaks a rule is not sent; it is
+    reported as an LDEx RSP 1.3 TransmissionResponse whose remark uses LIMRA's own entity and error codes.
+    Underwriting notes, medical codes and decline detail never leave the carrier.
+  </Narrative>
+
+  <Sender id="ACME-MUTUAL" name="Acme Mutual Life and Health" platform="Acme Underwriting Desk"
+          role="Carrier" hipaaRole="CoveredEntity"/>
+
+  <Models>
+    <Model href="ldex:LDExEvidenceOfInsurabilityStatus_1.1.2022.12.31/5. StructuredFiles/LDExEOIS_1.1.2022.12.31.xsd"/>
+    <Model href="ldex:LDExEvidenceOfInsurabilityStatus_1.1.2022.12.31/5. StructuredFiles/LDExRSP_1.3.2022.12.31.xsd"/>
+  </Models>
+
+  <Output acceptRoot="Transmission" rejectRoot="TransmissionResponse"
+          reasonPath="TransactionDetail[]/TransactionRemark[]/MessageText">
+    <Group path="Employer[]/Employee[]/Dependent[]" source="dependents"/>
+    <Group path="Employer[]/Employee[]/Coverage[]/CoverageInsured[]" source="insureds"/>
+  </Output>
+
+  <Batch employees="Employer[]/Employee[]" coverageId="Employer[]/Employee[]/Coverage[]/CoverageID">
+    <Key path="Employer[]" by="EmployerPartyID" policy="merge"/>
+    <Key path="Employer[]/Employee[]" by="EmployeePartyID" policy="merge"/>
+    <Key path="Employer[]/Employee[]/Dependent[]" by="DependentPartyID" policy="replace"/>
+    <Key path="Employer[]/Employee[]/Coverage[]" by="CoverageID" policy="replace"/>
+    <Header role="guid" path="TransmissionGUID"/>
+    <Header role="created" path="CreationDateTime"/>
+    <Header role="audit_id" path="Audit/AuditID"/>
+    <Audit path="Audit/EmployerRecordQuantity" counts="Employer[]"/>
+    <Audit path="Audit/EmployeeRecordQuantity" counts="Employer[]/Employee[]"/>
+    <Audit path="Audit/DependentRecordQuantity" counts="Employer[]/Employee[]/Dependent[]"/>
+    <Audit path="Audit/CoverageRecordQuantity" counts="Employer[]/Employee[]/Coverage[]"/>
+    <Audit path="Audit/UnderwritingStatusRecordQuantity" counts="Employer[]/Employee[]/Coverage[]/UnderwritingStatus"/>
+    <Response guid="TransmissionGUID" status="TransmissionStatusCode" created="CreationDateTime">
+      <Append path="TransactionDetail[]"/>
+    </Response>
+  </Batch>
+
+  <!-- The carrier's underwriting record for one pended coverage. -->
+  <SourceFormat type="json">
+    <Field name="event_id" class="identifier"/>
+    <Field name="created_at" class="operational" format="ISO-8601 date-time"/>
+    <Field name="kind" class="code" values="DECISION STATUS"/>
+    <Field name="employer_id" class="identifier"/>
+    <Field name="emp_id" class="identifier"/>
+    <Field name="ssn" class="PII-sensitive"/>
+    <Field name="first" class="PII"/>
+    <Field name="last" class="PII"/>
+    <Field name="coverage_id" class="identifier"/>
+    <Field name="plan" class="code" format="the carrier's BenefitPlanID"/>
+    <Field name="tier" class="code" values="EE ES EC FAM"/>
+    <Field name="approved_amount" class="coverage" format="in-force amount before the decision (usually GI)"/>
+    <Field name="elected_amount" class="coverage" format="amount requested"/>
+    <Field name="decided_amount" class="coverage" format="amount underwriting approved (APPROVED, PARTIAL)"/>
+    <Field name="decision" class="code" values="APPROVED PARTIAL DECLINED CLOSED_CARRIER CLOSED_WITHDRAWN"/>
+    <Field name="decision_date" class="coverage" format="MM/DD/YYYY"/>
+    <Field name="app_status" class="code" values="NOT_STARTED NOT_SUBMITTED PENDING COMPLETED"/>
+    <Field name="status_reason" class="code" values="REVIEWING INCOMPLETE WAITING"/>
+    <Field name="status_at" class="operational" format="ISO-8601 date-time"/>
+    <Field name="channel" class="code" values="WEB PAPER"/>
+    <Field name="dependents" class="PII" format="list of {id, rel SP|CH, first, last, dob}"/>
+    <Field name="insureds" class="coverage" format="list of {id, primary}"/>
+    <Field name="uw_notes" class="PHI-free-text" flowsTo="nowhere"/>
+    <Field name="medical_codes" class="PHI-health" flowsTo="nowhere"/>
+    <Field name="synthetic" class="hygiene" format="must be true in any training or test corpus"/>
+  </SourceFormat>
+
+  <SourceCodeMap target="CoverageTierCode" source="tier">
+    <Map from="EE" to="Employee"/><Map from="ES" to="EmployeeSpouse"/>
+    <Map from="EC" to="EmployeeChildren"/><Map from="FAM" to="EmployeeFamily"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="UnderwritingDecisionCode" source="decision">
+    <Map from="APPROVED" to="Approved"/><Map from="PARTIAL" to="Approved"/><Map from="DECLINED" to="Declined"/>
+    <Map from="CLOSED_CARRIER" to="Closed"/><Map from="CLOSED_WITHDRAWN" to="Closed"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="UnderwritingDecisionReasonCode" source="closed_reason">
+    <Map from="CLOSED_CARRIER" to="ClosedByCarrier"/><Map from="CLOSED_WITHDRAWN" to="ClosedByWithdrawal"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="ApplicationStatusCode" source="app_status">
+    <Map from="NOT_STARTED" to="NotStarted"/><Map from="NOT_SUBMITTED" to="NotSubmitted"/>
+    <Map from="PENDING" to="Pending"/><Map from="COMPLETED" to="Completed"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="ApplicationStatusReasonCode" source="status_reason">
+    <Map from="REVIEWING" to="CarrierIsReviewing"/><Map from="INCOMPLETE" to="IncompleteSubmission"/>
+    <Map from="WAITING" to="WaitingOnApplicantAction"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="EvidenceChannelCode" source="channel"><Map from="WEB" to="Web"/><Map from="PAPER" to="Paper"/></SourceCodeMap>
+  <SourceCodeMap target="DependentRelationshipTypeCode" source="rel"><Map from="SP" to="Spouse"/><Map from="CH" to="Child"/></SourceCodeMap>
+
+  <Rules>
+    <Reject reason="EmployerNotFound">employer missing or not administered by this reader [EI #5]; RSP InvalidMasterAgreementNumber</Reject>
+    <Reject reason="ApplicantNotIdentified">no EmployeePartyID [EI #6]; RSP SSNorEmployeeIdentifierRequired</Reject>
+    <Reject reason="CoverageNotIdentified">no CoverageID [EI #7]; RSP MissingCoverage</Reject>
+    <Reject reason="UnknownCoverage">plan not in the group's BCM [EI-3.1]; RSP UnknownCoverageOrApplicant</Reject>
+    <Reject reason="MissingDecision">a decision record without a decision; RSP MissingUnderwritingDecisionCode</Reject>
+    <Reject reason="MissingStatus">a status record without a status; RSP MissingApplicationStatus</Reject>
+    <Reject reason="NothingPended">elected amount not above the in-force amount [EI-1.x #8]; RSP InvalidBenefitAmount</Reject>
+    <Reject reason="BadPartialAmount">a partial approval not strictly between in-force and elected; RSP InvalidBenefitAmount</Reject>
+    <Accept>Approved and partial: UnderwritingApprovedBenefitAmount and TotalBenefitAmount are the decided amount [EI-1.1, EI-1.2]</Accept>
+    <Accept>Declined and closed: no approved amount; TotalBenefitAmount stays the in-force amount [EI-1.3, EI-1.4]</Accept>
+    <Accept>Status pushes carry ApplicationStatusCode and, when known, ApplicationStatusReasonCode [EI-2.1 to EI-2.4]</Accept>
+    <Privacy>Underwriting notes, medical codes and decline detail never leave the carrier (45 CFR 164.502(b))</Privacy>
+    <Privacy>Elements in the partner terms' Withhold list are never sent</Privacy>
+  </Rules>
+
+  <Readers>
+    <Reader ref="readers/orbit-benefits.partner.xml"/>
+    <Reader ref="readers/beacon-hr.partner.xml"/>
+  </Readers>
+  <TestCases ref="testcases.xml"/>
+
+  <Gate seedExamples="6" devPool="300" holdout="300" holdoutPassRate="1.0" cleanDevBatches="3"
+        exam="2000" examPassRate="0.995" maxIterations="30" variantsPerFailure="4"
+        devSeed="1101" holdoutSeed="2202" seedSeed="3303" examSeed="4404"/>
+</UseCase>

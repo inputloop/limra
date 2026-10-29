@@ -24,7 +24,7 @@ SRC=${DREAMREADER_SRC:-"$HERE/../dreamreader/go"}
   echo; } >> "$LOG"
 
 step "unit tests" python3 -m unittest discover -s tests
-for UCX in usecases/vol-ci-dental/usecase.xml usecases/ldex-bem2-vol-ci-dental/usecase.xml; do
+for UCX in usecases/vol-ci-dental/usecase.xml usecases/ldex-bem2-vol-ci-dental/usecase.xml usecases/ldex-eois-ci/usecase.xml; do
   if ! python3 -c 'import sys;from ldexforge.spec import UseCase;UseCase(sys.argv[1])' "$UCX" >/dev/null 2>&1; then
     skip "$UCX: cannot load it ($(python3 -c 'import sys;from ldexforge.spec import UseCase;UseCase(sys.argv[1])' "$UCX" 2>&1 | tail -n 1))"
     continue
@@ -39,8 +39,18 @@ for UCX in usecases/vol-ci-dental/usecase.xml usecases/ldex-bem2-vol-ci-dental/u
     step "$UCID: export SFT chat data for an LLM student: $r" python3 -m ldexforge --usecase "$UCX" export-sft --reader "$r" --corpus "${d}corpus.jsonl" --out "build/$UCID-$r.sft.jsonl"
     head -n 2 "build/$UCID-$r.sft.jsonl" > "${d}sft-sample.jsonl"
   done
+  if grep -q '<Batch ' "$UCX"; then
+    step "$UCID: batch files (merge, audit, integrity, round trip, split, response, snapshots)" python3 -m ldexforge --usecase "$UCX" prove-batch --proofs proofs
+  fi
   if command -v go >/dev/null 2>&1 && [ -f "$SRC/dreamreader.go" ]; then
     step "$UCID: serve the trained students through DreamReader and gate them over its API" env DREAMREADER_SRC="$SRC" sh scripts/prove-dreamreader.sh "$UCX" proofs
+    LLMDIR=${LLM_DIR:-build/llm}/$UCID
+    if [ -x build/llm-venv/bin/python ] && ls "$LLMDIR"/merged-* >/dev/null 2>&1 && \
+       [ "$(python3 -c 'import sys,os;from ldexforge.spec import UseCase;u=UseCase(sys.argv[1]);print(int(any(os.path.isdir(os.path.join(sys.argv[2],"merged-"+r.id)) for r in u.readers)))' "$UCX" "$LLMDIR")" = 1 ]; then
+      step "$UCID: LLM students as GGUF through DreamReader (llama.cpp), gated" env DREAMREADER_SRC="$SRC" sh scripts/llm/prove-llm.sh "$UCX" "$LLMDIR" "${LLM_HOLDOUT:-300}"
+    else
+      skip "$UCID: no trained LLM students for this use case in $LLMDIR (scripts/llm/train.py)"
+    fi
   else
     skip "$UCID: DreamReader run needs go and dreamreader.go (set DREAMREADER_SRC; looked in $SRC)"
   fi

@@ -34,6 +34,33 @@
     <Group path="Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[]" source="health_answers"/>
   </Output>
 
+  <!-- Batch files (scripts and `ldexforge batch`): how per-event payloads fold into one Transmission.
+       merge: same ID, combine children; replace: same ID, the later record wins (BEM guide 2.2). -->
+  <Batch employees="Employer[]/Employee[]"
+         coverageId="Employer[]/Employee[]/Coverage[]/CoverageID"
+         termination="Employer[]/Employee[]/Coverage[]/CoverageTerminationDate">
+    <Key path="Carrier[]" by="CarrierID" policy="replace"/>
+    <Key path="Employer[]" by="EmployerPartyID" policy="merge"/>
+    <Key path="Employer[]/CarrierMasterAgreementNumber[]" by="CarrierMasterAgreementNumberID" policy="replace"/>
+    <Key path="Employer[]/Employee[]" by="EmployeePartyID" policy="merge"/>
+    <Key path="Employer[]/Employee[]/Event[]" by="EventID" policy="replace"/>
+    <Key path="Employer[]/Employee[]/Dependent[]" by="DependentPartyID" policy="replace"/>
+    <Key path="Employer[]/Employee[]/Coverage[]" by="CoverageID" policy="replace"/>
+    <Header role="guid" path="TransmissionGUID"/>
+    <Header role="created" path="CreationDateTime"/>
+    <Header role="type" path="TransmissionTypeCode"/>
+    <Header role="audit_id" path="Audit/AuditID"/>
+    <Audit path="Audit/EmployerRecordQuantity" counts="Employer[]"/>
+    <Audit path="Audit/EmployeeRecordQuantity" counts="Employer[]/Employee[]"/>
+    <Audit path="Audit/DependentRecordQuantity" counts="Employer[]/Employee[]/Dependent[]"/>
+    <Audit path="Audit/EventRecordQuantity" counts="Employer[]/Employee[]/Event[]"/>
+    <Audit path="Audit/CoverageRecordQuantity" counts="Employer[]/Employee[]/Coverage[]"/>
+    <Response guid="TransmissionGUID" source="SourceTransmissionGUID" status="TransmissionStatusCode"
+              created="CreationDateTime">
+      <Append path="TransactionDetail[]"/>
+    </Response>
+  </Batch>
+
   <!-- The sender's native event, one JSON object per election. -->
   <SourceFormat type="json">
     <Field name="event_id" class="identifier"/>

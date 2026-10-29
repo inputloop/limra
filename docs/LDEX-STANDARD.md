@@ -122,7 +122,7 @@ error through RSP. Cases this toolchain covers, as cited in its `testcases.xml`:
 | BEM 2.0.2024.09.13 | **0 of 55** BEM; 0 of 14 RSP | All 55 samples are in the **1.x namespace**. After repairing namespace and typos, 34/55 validate against **1.3** but only 7/55 against 2.0: they are 1.x content. Per file: a stray `">` after the root tag (49), the XML Schema instance namespace written `http://www.w3.org/2024/XMLSchema-instance` (19), CountryCode `USA` where the list is ISO alpha-2 (21), 1.x-only `WorkHoursQuantity`/`WorkHoursFrequencyCode` (40). All 14 RSP samples are 1.x and lack 2.0's required `SourceTransmissionGUID`. |
 | BEM 1.3.2026.08.19 | **0 of 55** BEM; 14 of 14 RSP | The reverse: 1.3 content stamped with the **2.0 namespace** in all 55, `schemaLocation` naming `LDExBEM_1.3.2024.11.15.xsd` (54). `ProductionProductionCode` for `TestProductionCode` (55), stray `">` (48), bad XSI namespace (19). After mechanical repair, 47/55 validate against 1.3; the rest have bad atomic values or invalid base64 PDFs. A Word lock file (`~$ExBEMCompanionGuide_1.3.2024.11.15.docx`) is in the package. |
 | BCM 1.0.2025.08.18 | **5 of 5** | Clean. |
-| EOIS 1.1.2022.12.31 | **4 of 13** | Seven use `DependentIdentifier`, which the schema does not define; one file is truncated mid-tag; one is an RSP document in a 1.x namespace. |
+| EOIS 1.1.2022.12.31 | **5 of 13** EI samples; 14 of 14 response samples | Seven use `DependentIdentifier`, which the schema does not define; one file is truncated mid-tag. (Corrected: an earlier version of this file said 4 of 13. `EI-3.1-…-Response.xml` is an RSP 1.3 document and is valid against the RSP schema shipped with EOIS.) |
 | Reference instances (`5. Schemas/*.xml`) | **all valid** | The machine-generated instances are the only clean BEM 2.0 examples in the bundle. |
 
 What this means in practice:
@@ -137,7 +137,29 @@ What this means in practice:
 - **Worth reporting.** These defects are worth sending to LIMRA through the channel the companion
   guide gives for "ambiguities, inconsistencies, inaccuracies".
 
-## 7. License
+## 7. EOI Status (EOIS 1.1) and RSP 1.3
+
+EOIS is the carrier-to-administrator return path:
+
+- **What it carries.** `Transmission` → `Employer[]` (`EmployerPartyID`, `MasterAgreementNumber`) →
+  `Employee[]` → `Dependent[]` and `Coverage[]`. Each coverage carries `BenefitAmount` (in force),
+  `ElectedCoverage` (the request) and `UnderwritingStatus`.
+- **`UnderwritingStatus`.** `UnderwritingDecisionCode` is Approved, Declined or Closed, with a
+  `ClosedByCarrier` or `ClosedByWithdrawal` reason. It also carries the approved and total amounts,
+  `ApplicationStatusCode` (NotStarted, NotSubmitted, Pending, Completed) with its reason, and
+  `EvidenceChannelCode`.
+- **Transmission type.** `TransmissionTypeCode` allows `ChangesOnly` only.
+- **Test plans.** EI-1.1 to 1.4 cover decisions (full, partial, decline, closed). EI-2.1 to 2.4 cover
+  status pushes. EI-3.1 to 3.5 cover status requests. Each lists error cases: no or invalid
+  `EmployerPartyID` (#5), no `EmployeePartyID` or SSN (#6), no `CoverageID` (#7), and for decisions
+  `ElectedBenefitAmount` equal to `BenefitAmount` (#8: nothing was pended).
+- **The RSP 1.3 shipped with EOIS code-lists the remark.** `EntityCode` draws on 45 LDEx entities and
+  `MessageTypeCode` on 50 business error categories, for example `SSNorEmployeeIdentifierRequired`,
+  `UnknownCoverageOrApplicant`, `InvalidBenefitAmount`, `MissingUnderwritingDecisionCode` and
+  `CoverageExceedsGILimit`. RSP 2.0 left both as free strings. The EOIS use case uses the 1.3 code
+  lists, so its rejections speak LIMRA's own error vocabulary.
+
+## 8. License
 
 The Grant of License, identical in all four packages apart from dates, says:
 

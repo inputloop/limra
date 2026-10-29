@@ -134,6 +134,8 @@ class UseCase:
         self.gate = {k: (float(v) if "." in v else int(v)) for k, v in g.attrib.items()}
         self.rules_text = [(r.tag, dict(r.attrib), (r.text or "").strip()) for r in u.find("Rules")]
         self.config = {c.get("name"): c.get("value") for c in u.findall("Config/Set")}
+        from .batch import BatchSpec
+        self.batch = BatchSpec(u.find("Batch"))
 
     def reader(self, rid):
         for r in self.readers:
