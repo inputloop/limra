@@ -2,12 +2,12 @@ ldexforge proof run
 python: Python 3.13.17
 xmllint: xmllint: using libxml version 20914
 go: go version go1.24.7 linux/amd64
-commit: none
+commit: 037806f
 
 ### unit tests
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 1.641s
+Ran 15 tests in 1.119s
 
 OK
 PASS unit tests
@@ -131,8 +131,8 @@ PASS export SFT chat data for an LLM student: NORTHWIND-DENTAL
 
 ### serve the trained students through DreamReader and gate them over its API
 dreamreader: dreamreader (dreamReader, Go working copy) 1.5.4+corwin.6
-installed ldex-acme:v1 -> /tmp/tmp.LSxN9DelNv/home/.dreamreader/models/blobs/sha256-bf4d9493debef655f430113df2891523fddbb85581b7646e062549fb8a22b09d
-installed ldex-northwind:v1 -> /tmp/tmp.LSxN9DelNv/home/.dreamreader/models/blobs/sha256-9d53707f58ec47899091d0b45d3ec2fe2ffcd4fb9d7ef931d52c0d2cc2f232f8
+installed ldex-acme:v1 -> /tmp/tmp.vntcAodehg/home/.dreamreader/models/blobs/sha256-bf4d9493debef655f430113df2891523fddbb85581b7646e062549fb8a22b09d
+installed ldex-northwind:v1 -> /tmp/tmp.vntcAodehg/home/.dreamreader/models/blobs/sha256-9d53707f58ec47899091d0b45d3ec2fe2ffcd4fb9d7ef931d52c0d2cc2f232f8
 health: {"models_loaded":null,"service":"dreamreader","status":"ok","version":"1.5.4"}
 models: ldex-acme:v1 ldex-northwind:v1
 == one request through DreamReader (test case T06, critical illness over guaranteed issue)
