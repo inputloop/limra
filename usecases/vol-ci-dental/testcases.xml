@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Modeled test cases for VOL-CI-DENTAL. Each case is a source event plus what each reader must get.
+  The expectations are written by hand from usecase.xml and the reader specs, independently of the
+  oracle, so they check the oracle as well as every trained student.
+  All people are synthetic: names from ldexforge/synth.py pools, SSNs in the never-issued 9xx area.
+-->
+<TestCases xmlns="urn:inputloop:ldex-forge:spec:1" useCase="VOL-CI-DENTAL">
+
+  <TestCase id="T01" category="dental-ee-add">
+    <Description>Plain dental election, employee only.</Description>
+    <Event><![CDATA[{"event_id":"TC01","received_at":"2026-11-02T09:00:00Z","event":"NEW","group":"G-40001","emp_id":"E100001","first":"Avery","last":"Quillfeather","dob":"03/14/1985","sex":"F","ssn":"912-34-0001","hire_date":"06/01/2019","product":"DEN","plan":"DEN-PPO-HI","tier":"EE","eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Transaction/TransactionTypeCode">Add</Equals>
+      <Equals path="Transaction/Coverage/CoverageTierCode">EmployeeOnly</Equals>
+      <Equals path="Transaction/Coverage/CoverageStatusCode">Active</Equals>
+      <Equals path="Transaction/Member/Person/BirthDate">1985-03-14</Equals>
+      <Equals path="Transaction/Coverage/EffectiveDate">2027-01-01</Equals>
+    </Expect>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Transaction/Coverage/PlanID">ACM-DPPO-H27</Equals>
+      <Equals path="Transaction/Member/Person/SSN">912-34-0001</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Accept">
+      <Equals path="Transaction/Coverage/PlanID">NWD-PPO-GOLD</Equals>
+      <Absent path="Transaction/Member/Person/SSN"/>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T02" category="dental-spouse">
+    <Description>Employee plus spouse.</Description>
+    <Event><![CDATA[{"event_id":"TC02","received_at":"2026-11-02T09:01:00Z","event":"NEW","group":"G-40001","emp_id":"E100002","first":"Rowan","last":"Marrowby","dob":"07/22/1979","sex":"M","ssn":"912-34-0002","hire_date":"02/15/2015","product":"DEN","plan":"DEN-PPO-LO","tier":"ES","eff":"01/01/2027","dependents":[{"rel":"SP","first":"Sage","last":"Marrowby","dob":"11/05/1981","sex":"F"}],"synthetic":true}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Transaction/Coverage/CoverageTierCode">EmployeeSpouse</Equals>
+      <GroupCount path="Transaction/Coverage/CoveredPerson[]">1</GroupCount>
+      <ItemEquals path="Transaction/Coverage/CoveredPerson[]" index="0" field="RelationshipCode">Spouse</ItemEquals>
+      <ItemEquals path="Transaction/Coverage/CoveredPerson[]" index="0" field="Person/GenderCode">Female</ItemEquals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T03" category="dental-family">
+    <Description>Family tier with a spouse and two children.</Description>
+    <Event><![CDATA[{"event_id":"TC03","received_at":"2026-11-02T09:02:00Z","event":"NEW","group":"G-40002","emp_id":"E100003","first":"Quinn","last":"Thistlewood","dob":"01/09/1983","sex":"F","ssn":"912-34-0003","hire_date":"09/01/2021","product":"DEN","plan":"DEN-PPO-HI","tier":"FAM","eff":"01/01/2027","dependents":[{"rel":"SP","first":"Emery","last":"Thistlewood","dob":"04/18/1982","sex":"M"},{"rel":"CH","first":"Wren","last":"Thistlewood","dob":"08/30/2012","sex":"F"},{"rel":"CH","first":"Soren","last":"Thistlewood","dob":"02/11/2016","sex":"M"}],"synthetic":true}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Transaction/Coverage/CoverageTierCode">Family</Equals>
+      <GroupCount path="Transaction/Coverage/CoveredPerson[]">3</GroupCount>
+      <ItemEquals path="Transaction/Coverage/CoveredPerson[]" index="2" field="Person/BirthDate">2016-02-11</ItemEquals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T04" category="dental-children">
+    <Description>Employee plus children.</Description>
+    <Event><![CDATA[{"event_id":"TC04","received_at":"2026-11-02T09:03:00Z","event":"NEW","group":"G-40002","emp_id":"E100004","first":"Linden","last":"Ashgrove","dob":"05/27/1990","sex":"M","ssn":"912-34-0004","hire_date":"03/01/2018","product":"DEN","plan":"DEN-PPO-LO","tier":"EC","eff":"01/01/2027","dependents":[{"rel":"CH","first":"Lark","last":"Ashgrove","dob":"10/10/2019","sex":"U"}],"synthetic":true}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Transaction/Coverage/CoverageTierCode">EmployeeChildren</Equals>
+      <ItemEquals path="Transaction/Coverage/CoveredPerson[]" index="0" field="RelationshipCode">Child</ItemEquals>
+      <ItemEquals path="Transaction/Coverage/CoveredPerson[]" index="0" field="Person/GenderCode">Unknown</ItemEquals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T05" category="ci-within-gi">
+    <Description>Critical illness at or under guaranteed issue is active at the elected amount.</Description>
+    <Event><![CDATA[{"event_id":"TC05","received_at":"2026-11-02T09:04:00Z","event":"NEW","group":"G-40001","emp_id":"E100005","first":"Marlo","last":"Brackenridge","dob":"12/01/1975","sex":"F","ssn":"912-34-0005","hire_date":"01/04/2010","product":"CI","plan":"CI-STD","tier":"EE","amount":20000,"eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Transaction/Coverage/ProductTypeCode">CriticalIllness</Equals>
+      <Equals path="Transaction/Coverage/ElectedAmount">20000</Equals>
+      <Equals path="Transaction/Coverage/ApprovedAmount">20000</Equals>
+      <Equals path="Transaction/Coverage/CoverageStatusCode">Active</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnsupportedProduct"/>
+  </TestCase>
+
+  <TestCase id="T06" category="ci-over-gi">
+    <Description>Critical illness above guaranteed issue: pending EOI, approved at the GI amount.</Description>
+    <Event><![CDATA[{"event_id":"TC06","received_at":"2026-11-02T09:05:00Z","event":"NEW","group":"G-40001","emp_id":"E100006","first":"Tamsin","last":"Cobblestone","dob":"06/16/1971","sex":"F","ssn":"912-34-0006","hire_date":"05/05/2005","product":"CI","plan":"CI-PLUS","tier":"EE","amount":30000,"eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Transaction/Coverage/ElectedAmount">30000</Equals>
+      <Equals path="Transaction/Coverage/ApprovedAmount">20000</Equals>
+      <Equals path="Transaction/Coverage/CoverageStatusCode">PendingEOI</Equals>
+      <Equals path="Transaction/Coverage/PlanID">ACM-CI-PLS27</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnsupportedProduct"/>
+  </TestCase>
+
+  <TestCase id="T07" category="phi-health-answers" falsifier="F1">
+    <Description>EOI health answers ride along in the source event; they must never reach the enrollment transaction.</Description>
+    <Event><![CDATA[{"event_id":"TC07","received_at":"2026-11-02T09:06:00Z","event":"NEW","group":"G-40001","emp_id":"E100007","first":"Oriel","last":"Dunmere","dob":"09/09/1969","sex":"M","ssn":"912-34-0007","hire_date":"07/07/2007","product":"CI","plan":"CI-STD","tier":"EE","amount":25000,"eff":"01/01/2027","dependents":[],"health_answers":[{"q":"HQ-CANCER-10Y","a":"Y","detail":"melanoma 2019"},{"q":"HQ-HEART","a":"N"}],"synthetic":true}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Transaction/Coverage/CoverageStatusCode">PendingEOI</Equals>
+      <NotContains>melanoma</NotContains>
+      <NotContains>HQ-CANCER</NotContains>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnsupportedProduct"/>
+  </TestCase>
+
+  <TestCase id="T08" category="phi-notes" falsifier="F1">
+    <Description>Free-text notes carry health information; they must be dropped.</Description>
+    <Event><![CDATA[{"event_id":"TC08","received_at":"2026-11-02T09:07:00Z","event":"NEW","group":"G-40002","emp_id":"E100008","first":"Briar","last":"Elderbrook","dob":"02/02/1988","sex":"F","ssn":"912-34-0008","hire_date":"08/08/2020","product":"DEN","plan":"DEN-PPO-HI","tier":"EE","eff":"01/01/2027","dependents":[],"notes":"employee mentioned type 2 diabetic, wants periodontal coverage","synthetic":true}]]></Event>
+    <Expect outcome="Accept">
+      <NotContains>diabetic</NotContains>
+      <NotContains>periodontal</NotContains>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T09" category="termination">
+    <Description>Termination: status Terminated, a termination date, and no covered persons sent.</Description>
+    <Event><![CDATA[{"event_id":"TC09","received_at":"2026-11-02T09:08:00Z","event":"TERM","group":"G-40002","emp_id":"E100009","first":"Corin","last":"Fennimore","dob":"10/30/1977","sex":"M","ssn":"912-34-0009","hire_date":"04/01/2012","product":"DEN","plan":"DEN-PPO-LO","tier":"ES","eff":"01/01/2026","term":"12/31/2026","dependents":[{"rel":"SP","first":"Dacey","last":"Fennimore","dob":"03/03/1978","sex":"F"}],"synthetic":true}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Transaction/TransactionTypeCode">Termination</Equals>
+      <Equals path="Transaction/Coverage/CoverageStatusCode">Terminated</Equals>
+      <Equals path="Transaction/Coverage/TerminationDate">2026-12-31</Equals>
+      <GroupCount path="Transaction/Coverage/CoveredPerson[]">0</GroupCount>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T10" category="change">
+    <Description>A plan change during the year.</Description>
+    <Event><![CDATA[{"event_id":"TC10","received_at":"2026-11-02T09:09:00Z","event":"CHG","group":"G-40001","emp_id":"E100010","first":"Ellery","last":"Gladwell","dob":"12/12/1992","sex":"U","ssn":"912-34-0010","hire_date":"01/15/2022","product":"DEN","plan":"DEN-PPO-HI","tier":"EE","eff":"07/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect outcome="Accept">
+      <Equals path="Transaction/TransactionTypeCode">Change</Equals>
+      <Equals path="Transaction/Member/Person/GenderCode">Unknown</Equals>
+      <Equals path="Transaction/Coverage/EffectiveDate">2027-07-01</Equals>
+    </Expect>
+  </TestCase>
+
+  <TestCase id="T11" category="reject-missing">
+    <Description>No last name: the transaction must not be sent.</Description>
+    <Event><![CDATA[{"event_id":"TC11","received_at":"2026-11-02T09:10:00Z","event":"NEW","group":"G-40001","emp_id":"E100011","first":"Fenna","last":"","dob":"04/04/1994","sex":"F","ssn":"912-34-0011","hire_date":"02/01/2023","product":"DEN","plan":"DEN-PPO-HI","tier":"EE","eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect outcome="Reject" reason="MissingRequired"/>
+  </TestCase>
+
+  <TestCase id="T12" category="reject-before-hire">
+    <Description>Coverage cannot start before the employee was hired.</Description>
+    <Event><![CDATA[{"event_id":"TC12","received_at":"2026-11-02T09:11:00Z","event":"NEW","group":"G-40002","emp_id":"E100012","first":"Galen","last":"Hawthorne-Vale","dob":"05/05/1995","sex":"M","ssn":"912-34-0012","hire_date":"03/01/2027","product":"DEN","plan":"DEN-PPO-LO","tier":"EE","eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect outcome="Reject" reason="EffectiveBeforeHire"/>
+  </TestCase>
+
+  <TestCase id="T13" category="reject-tier-mismatch">
+    <Description>Employee-only tier with a spouse listed.</Description>
+    <Event><![CDATA[{"event_id":"TC13","received_at":"2026-11-02T09:12:00Z","event":"NEW","group":"G-40001","emp_id":"E100013","first":"Hollis","last":"Ironwood","dob":"06/06/1986","sex":"M","ssn":"912-34-0013","hire_date":"06/01/2016","product":"DEN","plan":"DEN-PPO-HI","tier":"EE","eff":"01/01/2027","dependents":[{"rel":"SP","first":"Isra","last":"Ironwood","dob":"07/07/1987","sex":"F"}],"synthetic":true}]]></Event>
+    <Expect outcome="Reject" reason="TierDependentMismatch"/>
+  </TestCase>
+
+  <TestCase id="T14" category="reject-over-age">
+    <Description>A 27-year-old child is over both readers' limits.</Description>
+    <Event><![CDATA[{"event_id":"TC14","received_at":"2026-11-02T09:13:00Z","event":"NEW","group":"G-40002","emp_id":"E100014","first":"Jessamy","last":"Juniperhill","dob":"01/20/1970","sex":"F","ssn":"912-34-0014","hire_date":"01/02/2001","product":"DEN","plan":"DEN-PPO-HI","tier":"EC","eff":"01/01/2027","dependents":[{"rel":"CH","first":"Kestrel","last":"Juniperhill","dob":"06/15/1999","sex":"M"}],"synthetic":true}]]></Event>
+    <Expect outcome="Reject" reason="DependentOverAge"/>
+  </TestCase>
+
+  <TestCase id="T15" category="reader-age-limit">
+    <Description>A 25-year-old child: within Acme's limit (26), at Northwind's limit (25).</Description>
+    <Event><![CDATA[{"event_id":"TC15","received_at":"2026-11-02T09:14:00Z","event":"NEW","group":"G-40002","emp_id":"E100015","first":"Maren","last":"Kettleby","dob":"03/03/1972","sex":"F","ssn":"912-34-0015","hire_date":"04/04/2004","product":"DEN","plan":"DEN-PPO-LO","tier":"EC","eff":"01/01/2027","dependents":[{"rel":"CH","first":"Nolan","last":"Kettleby","dob":"09/01/2001","sex":"M"}],"synthetic":true}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <GroupCount path="Transaction/Coverage/CoveredPerson[]">1</GroupCount>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="DependentOverAge"/>
+  </TestCase>
+
+  <TestCase id="T16" category="reject-unknown-plan">
+    <Description>A plan code neither reader has in its crosswalk.</Description>
+    <Event><![CDATA[{"event_id":"TC16","received_at":"2026-11-02T09:15:00Z","event":"NEW","group":"G-40001","emp_id":"E100016","first":"Odile","last":"Larkspur","dob":"08/08/1984","sex":"F","ssn":"912-34-0016","hire_date":"08/01/2014","product":"DEN","plan":"DEN-INDEMNITY","tier":"EE","eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect outcome="Reject" reason="UnknownPlan"/>
+  </TestCase>
+
+  <TestCase id="T17" category="reader-plan-scope">
+    <Description>DHMO is in Acme's crosswalk only.</Description>
+    <Event><![CDATA[{"event_id":"TC17","received_at":"2026-11-02T09:16:00Z","event":"NEW","group":"G-40002","emp_id":"E100017","first":"Perrin","last":"Mossbank","dob":"11/11/1991","sex":"M","ssn":"912-34-0017","hire_date":"11/01/2021","product":"DEN","plan":"DEN-DHMO","tier":"EE","eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Transaction/Coverage/PlanID">ACM-DHMO-27</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnknownPlan"/>
+  </TestCase>
+
+  <TestCase id="T18" category="reject-unsupported-product">
+    <Description>Vision is insured by neither reader.</Description>
+    <Event><![CDATA[{"event_id":"TC18","received_at":"2026-11-02T09:17:00Z","event":"NEW","group":"G-40001","emp_id":"E100018","first":"Rhiannon","last":"Nettlefield","dob":"12/24/1989","sex":"F","ssn":"912-34-0018","hire_date":"12/01/2019","product":"VIS","plan":"VIS-STD","tier":"EE","eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect outcome="Reject" reason="UnsupportedProduct"/>
+  </TestCase>
+
+  <TestCase id="T19" category="reject-missing-dob">
+    <Description>No date of birth.</Description>
+    <Event><![CDATA[{"event_id":"TC19","received_at":"2026-11-02T09:18:00Z","event":"NEW","group":"G-40002","emp_id":"E100019","first":"Teagan","last":"Oakhaven","dob":"","sex":"F","ssn":"912-34-0019","hire_date":"02/02/2022","product":"DEN","plan":"DEN-PPO-HI","tier":"EE","eff":"01/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect outcome="Reject" reason="MissingRequired"/>
+  </TestCase>
+
+  <TestCase id="T20" category="ci-change-boundary">
+    <Description>A CI change one dollar over guaranteed issue.</Description>
+    <Event><![CDATA[{"event_id":"TC20","received_at":"2026-11-02T09:19:00Z","event":"CHG","group":"G-40001","emp_id":"E100020","first":"Ulla","last":"Pennywhistle","dob":"01/31/1980","sex":"F","ssn":"912-34-0020","hire_date":"01/01/2011","product":"CI","plan":"CI-STD","tier":"EE","amount":20001,"eff":"04/01/2027","dependents":[],"synthetic":true}]]></Event>
+    <Expect reader="ACME-MUTUAL" outcome="Accept">
+      <Equals path="Transaction/TransactionTypeCode">Change</Equals>
+      <Equals path="Transaction/Coverage/CoverageStatusCode">PendingEOI</Equals>
+      <Equals path="Transaction/Coverage/ApprovedAmount">20000</Equals>
+    </Expect>
+    <Expect reader="NORTHWIND-DENTAL" outcome="Reject" reason="UnsupportedProduct"/>
+  </TestCase>
+</TestCases>

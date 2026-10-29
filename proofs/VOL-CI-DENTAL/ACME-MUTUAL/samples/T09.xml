@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BenefitsEnrollment xmlns="urn:inputloop:ldex-shaped:bem:1" schemaVersion="1.0">
+  <Header>
+    <TransmissionID>TC09</TransmissionID>
+    <CreationDateTime>2026-11-02T09:08:00Z</CreationDateTime>
+    <SenderID>BENADMIN-ORBIT</SenderID>
+    <ReceiverID>ACME-MUTUAL</ReceiverID>
+    <UseCaseID>VOL-CI-DENTAL</UseCaseID>
+    <TestIndicator>true</TestIndicator>
+  </Header>
+  <Transaction>
+    <TransactionID>TC09</TransactionID>
+    <TransactionTypeCode>Termination</TransactionTypeCode>
+    <Employer>
+      <GroupNumber>G-40002</GroupNumber>
+    </Employer>
+    <Member>
+      <MemberID>E100009</MemberID>
+      <Person>
+        <FirstName>Corin</FirstName>
+        <LastName>Fennimore</LastName>
+        <BirthDate>1977-10-30</BirthDate>
+        <GenderCode>Male</GenderCode>
+        <SSN>912-34-0009</SSN>
+      </Person>
+      <HireDate>2012-04-01</HireDate>
+    </Member>
+    <Coverage>
+      <ProductTypeCode>Dental</ProductTypeCode>
+      <PlanID>ACM-DPPO-L27</PlanID>
+      <CoverageTierCode>EmployeeSpouse</CoverageTierCode>
+      <CoverageStatusCode>Terminated</CoverageStatusCode>
+      <EffectiveDate>2026-01-01</EffectiveDate>
+      <TerminationDate>2026-12-31</TerminationDate>
+    </Coverage>
+  </Transaction>
+</BenefitsEnrollment>

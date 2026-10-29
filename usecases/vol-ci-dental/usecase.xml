@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A made-up but realistic business use case, stated in XML against the LDEx-shaped model.
+  Every party, plan, group and person here is fictional.
+-->
+<UseCase xmlns="urn:inputloop:ldex-forge:spec:1" id="VOL-CI-DENTAL" model="../../model/ldex-shaped-bem.xsd"
+         standard="LDEx-shaped Benefits Enrollment Management 1.0 (stand-in for LIMRA LDEx BEM)">
+  <Title>Voluntary dental and critical illness enrollment, benefits administration platform to carriers</Title>
+  <Industry>Employer-sponsored group and voluntary benefits (US)</Industry>
+  <Narrative>
+    Orbit Benefits (a fictional benefits administration platform) runs open and life-event enrollment
+    for employer groups. For each election, change or termination it must send one LDEx transaction to
+    the carrier that insures the product. Dental, and critical illness when sold as specified-disease
+    coverage, are HIPAA health plans, so the carrier is a covered entity and Orbit is its business
+    associate. Enrollment data is PHI. Critical illness above the guaranteed-issue amount needs
+    evidence of insurability; the health answers collected for EOI go only to the carrier's EOI
+    underwriting channel, never in the enrollment transaction.
+  </Narrative>
+
+  <Sender id="BENADMIN-ORBIT" role="BenefitsAdministrationPlatform" hipaaRole="BusinessAssociate"/>
+
+  <!-- The sender's native event, one JSON object per election. -->
+  <SourceFormat type="json">
+    <Field name="event_id" class="identifier"/>
+    <Field name="received_at" class="operational" format="ISO-8601 date-time"/>
+    <Field name="event" class="code" values="NEW CHG TERM"/>
+    <Field name="group" class="identifier"/>
+    <Field name="emp_id" class="identifier" required="true"/>
+    <Field name="first" class="PII" required="true"/>
+    <Field name="last" class="PII" required="true"/>
+    <Field name="dob" class="PII" format="MM/DD/YYYY" required="true"/>
+    <Field name="sex" class="PII" values="F M U"/>
+    <Field name="ssn" class="PII-sensitive"/>
+    <Field name="hire_date" class="employment" format="MM/DD/YYYY"/>
+    <Field name="product" class="code" values="DEN CI VIS"/>
+    <Field name="plan" class="code"/>
+    <Field name="tier" class="code" values="EE ES EC FAM"/>
+    <Field name="amount" class="coverage" format="integer USD, CI only"/>
+    <Field name="eff" class="coverage" format="MM/DD/YYYY" required="true"/>
+    <Field name="term" class="coverage" format="MM/DD/YYYY"/>
+    <Field name="dependents" class="PII" format="list of {rel SP|CH, first, last, dob, sex}"/>
+    <Field name="health_answers" class="PHI-health" flowsTo="EOI-underwriting-only"/>
+    <Field name="notes" class="PHI-free-text" flowsTo="nowhere"/>
+    <Field name="synthetic" class="hygiene" format="must be true in any training or test corpus"/>
+  </SourceFormat>
+
+  <!-- The sender's codes, translated to the model's code lists. Readers never see sender codes. -->
+  <SourceCodeMap target="Transaction/TransactionTypeCode" source="event">
+    <Map from="NEW" to="Add"/><Map from="CHG" to="Change"/><Map from="TERM" to="Termination"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="Transaction/Coverage/ProductTypeCode" source="product">
+    <Map from="DEN" to="Dental"/><Map from="CI" to="CriticalIllness"/><Map from="VIS" to="Vision"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="Transaction/Coverage/CoverageTierCode" source="tier">
+    <Map from="EE" to="EmployeeOnly"/><Map from="ES" to="EmployeeSpouse"/>
+    <Map from="EC" to="EmployeeChildren"/><Map from="FAM" to="Family"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="GenderCode" source="sex">
+    <Map from="F" to="Female"/><Map from="M" to="Male"/><Map from="U" to="Unknown"/>
+  </SourceCodeMap>
+  <SourceCodeMap target="RelationshipCode" source="rel">
+    <Map from="SP" to="Spouse"/><Map from="CH" to="Child"/>
+  </SourceCodeMap>
+
+  <!-- Business rules, in precedence order. Readers supply the parameters. -->
+  <Rules>
+    <Reject reason="MissingRequired">any SourceFormat field marked required is empty</Reject>
+    <Reject reason="UnsupportedProduct">the reader does not insure the product</Reject>
+    <Reject reason="UnknownPlan">the plan is not in the reader's plan crosswalk</Reject>
+    <Reject reason="EffectiveBeforeHire">eff is earlier than hire_date</Reject>
+    <Reject reason="TierDependentMismatch">EE has no dependents; ES exactly a spouse; EC children only; FAM a spouse and a child</Reject>
+    <Reject reason="DependentOverAge">a child's age on eff is at or above the reader's childAgeLimit</Reject>
+    <Status code="Terminated">event is TERM; TerminationDate is term; no CoveredPerson is sent</Status>
+    <Status code="PendingEOI">amount above the reader's guaranteedIssue; ApprovedAmount is the guaranteed-issue amount</Status>
+    <Status code="Active">otherwise; ApprovedAmount equals ElectedAmount</Status>
+    <Privacy>health_answers and notes never appear in any transaction (minimum necessary, 45 CFR 164.502(b))</Privacy>
+    <Privacy>SSN is sent only to readers whose spec permits it</Privacy>
+  </Rules>
+
+  <Readers>
+    <Reader ref="readers/acme-mutual.reader.xml"/>
+    <Reader ref="readers/northwind-dental.reader.xml"/>
+  </Readers>
+  <TestCases ref="testcases.xml"/>
+
+  <!--
+    The build passes only when: every test case passes; the holdout passes at holdoutPassRate;
+    cleanDevBatches fresh dev batches in a row come back with zero errors for the unchanged
+    student (stopping rule: 3 x 300 clean events puts the error rate under 0.34% at 95%
+    confidence, rule of three); and every falsifier passes, including a final exam of `exam`
+    never-seen events at examPassRate.
+  -->
+  <Gate seedExamples="6" devPool="300" holdout="300" holdoutPassRate="1.0" cleanDevBatches="3"
+        exam="2000" examPassRate="0.995" maxIterations="30" variantsPerFailure="4"
+        devSeed="1101" holdoutSeed="2202" seedSeed="3303" examSeed="4404"/>
+</UseCase>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BenefitsEnrollment xmlns="urn:inputloop:ldex-shaped:bem:1" schemaVersion="1.0">
+  <Header>
+    <TransmissionID>TC06</TransmissionID>
+    <CreationDateTime>2026-11-02T09:05:00Z</CreationDateTime>
+    <SenderID>BENADMIN-ORBIT</SenderID>
+    <ReceiverID>ACME-MUTUAL</ReceiverID>
+    <UseCaseID>VOL-CI-DENTAL</UseCaseID>
+    <TestIndicator>true</TestIndicator>
+  </Header>
+  <Transaction>
+    <TransactionID>TC06</TransactionID>
+    <TransactionTypeCode>Add</TransactionTypeCode>
+    <Employer>
+      <GroupNumber>G-40001</GroupNumber>
+    </Employer>
+    <Member>
+      <MemberID>E100006</MemberID>
+      <Person>
+        <FirstName>Tamsin</FirstName>
+        <LastName>Cobblestone</LastName>
+        <BirthDate>1971-06-16</BirthDate>
+        <GenderCode>Female</GenderCode>
+        <SSN>912-34-0006</SSN>
+      </Person>
+      <HireDate>2005-05-05</HireDate>
+    </Member>
+    <Coverage>
+      <ProductTypeCode>CriticalIllness</ProductTypeCode>
+      <PlanID>ACM-CI-PLS27</PlanID>
+      <CoverageTierCode>EmployeeOnly</CoverageTierCode>
+      <ElectedAmount>30000</ElectedAmount>
+      <ApprovedAmount>20000</ApprovedAmount>
+      <CoverageStatusCode>PendingEOI</CoverageStatusCode>
+      <EffectiveDate>2027-01-01</EffectiveDate>
+    </Coverage>
+  </Transaction>
+</BenefitsEnrollment>

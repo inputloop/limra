@@ -1,0 +1,25 @@
+{
+ "corpus_size": 806,
+ "exam_rate": 1.0,
+ "falsifiers": {
+  "F1-no-phi-leak": true,
+  "F10-audit-ledger-intact": true,
+  "F11-final-exam-on-never-seen-events": true,
+  "F2-minimum-necessary": true,
+  "F3-schema-valid": true,
+  "F4-oracle-matches-hand-written-tests": true,
+  "F5-training-data-synthetic-only": true,
+  "F6-no-train-test-leakage": true,
+  "F7-gates-catch-planted-defects": true,
+  "F8a-untrained-student-fails-gate": true,
+  "F8b-leaky-student-is-caught": true,
+  "F9-training-is-reproducible": true
+ },
+ "holdout_rate": 1.0,
+ "iterations": 14,
+ "reader": "NORTHWIND-DENTAL",
+ "tests": "20/20",
+ "use_case": "VOL-CI-DENTAL",
+ "verdict": "PASS",
+ "weights_sha256": "f979a566e409e9103e03132e7ee02ef2a378be8a768fa24bc55491d3ca84f671"
+}

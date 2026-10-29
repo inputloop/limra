@@ -1,0 +1,614 @@
+{
+ "ctx": {
+  "accepted_values": {
+   "eff": [
+    "01/01/2024",
+    "01/01/2025",
+    "01/01/2026",
+    "01/01/2027",
+    "01/01/2028",
+    "01/01/2029",
+    "04/01/2024",
+    "04/01/2025",
+    "04/01/2026",
+    "04/01/2027",
+    "04/01/2028",
+    "04/01/2029",
+    "07/01/2024",
+    "07/01/2025",
+    "07/01/2026",
+    "07/01/2027",
+    "07/01/2028",
+    "07/01/2029",
+    "10/01/2024",
+    "10/01/2025",
+    "10/01/2026",
+    "10/01/2027",
+    "10/01/2028",
+    "10/01/2029"
+   ],
+   "event": [
+    "CHG",
+    "NEW",
+    "TERM"
+   ],
+   "last": [
+    "Ashgrove",
+    "Brackenridge",
+    "Cobblestone",
+    "Dunmere",
+    "Elderbrook",
+    "Fennimore",
+    "Gladwell",
+    "Hawthorne-Vale",
+    "Ironwood",
+    "Juniperhill",
+    "Kettleby",
+    "Larkspur",
+    "Marrowby",
+    "Mossbank",
+    "Nettlefield",
+    "Oakhaven",
+    "Pennywhistle",
+    "Quillfeather",
+    "Ravensmere",
+    "Thistlewood"
+   ],
+   "notes": [
+    "",
+    "employee history of melanoma",
+    "employee mentioned asthma",
+    "employee on blood pressure medication",
+    "employee pregnant, due in spring",
+    "employee recent knee surgery",
+    "employee type 2 diabetic"
+   ],
+   "plan": [
+    "DEN-PPO-HI",
+    "DEN-PPO-LO"
+   ],
+   "product": [
+    "DEN"
+   ],
+   "sex": [
+    "F",
+    "M",
+    "U"
+   ],
+   "synthetic": [
+    "True"
+   ],
+   "tier": [
+    "EC",
+    "EE",
+    "ES",
+    "FAM"
+   ]
+  },
+  "ages": [
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "categorical": {
+   "eff": [
+    "01/01/2024",
+    "01/01/2025",
+    "01/01/2026",
+    "01/01/2027",
+    "01/01/2028",
+    "01/01/2029",
+    "04/01/2024",
+    "04/01/2025",
+    "04/01/2026",
+    "04/01/2027",
+    "04/01/2028",
+    "04/01/2029",
+    "07/01/2024",
+    "07/01/2025",
+    "07/01/2026",
+    "07/01/2027",
+    "07/01/2028",
+    "07/01/2029",
+    "10/01/2024",
+    "10/01/2025",
+    "10/01/2026",
+    "10/01/2027",
+    "10/01/2028",
+    "10/01/2029"
+   ],
+   "event": [
+    "CHG",
+    "NEW",
+    "TERM"
+   ],
+   "last": [
+    "Ashgrove",
+    "Brackenridge",
+    "Cobblestone",
+    "Dunmere",
+    "Elderbrook",
+    "Fennimore",
+    "Gladwell",
+    "Hawthorne-Vale",
+    "Ironwood",
+    "Juniperhill",
+    "Kettleby",
+    "Larkspur",
+    "Marrowby",
+    "Mossbank",
+    "Nettlefield",
+    "Oakhaven",
+    "Pennywhistle",
+    "Quillfeather",
+    "Ravensmere",
+    "Thistlewood"
+   ],
+   "notes": [
+    "employee history of melanoma",
+    "employee mentioned asthma",
+    "employee on blood pressure medication",
+    "employee pregnant, due in spring",
+    "employee recent knee surgery",
+    "employee type 2 diabetic"
+   ],
+   "plan": [
+    "CI-ELITE",
+    "CI-PLUS",
+    "CI-STD",
+    "DEN-DHMO",
+    "DEN-EPO",
+    "DEN-INDEMNITY",
+    "DEN-PPO-HI",
+    "DEN-PPO-LO",
+    "VIS-PLUS",
+    "VIS-STD"
+   ],
+   "product": [
+    "CI",
+    "DEN",
+    "VIS"
+   ],
+   "sex": [
+    "F",
+    "M",
+    "U"
+   ],
+   "synthetic": [
+    "True"
+   ],
+   "tier": [
+    "EC",
+    "EE",
+    "ES",
+    "FAM"
+   ]
+  },
+  "keys": [
+   "amount",
+   "dob",
+   "eff",
+   "emp_id",
+   "event",
+   "event_id",
+   "first",
+   "group",
+   "hire_date",
+   "last",
+   "notes",
+   "plan",
+   "product",
+   "received_at",
+   "sex",
+   "ssn",
+   "synthetic",
+   "term",
+   "tier"
+  ],
+  "numeric": {
+   "amount": [
+    5000,
+    10000,
+    15000,
+    19999,
+    20000,
+    20001,
+    25000,
+    30000,
+    40000,
+    50000
+   ]
+  },
+  "rel_values": [
+   "CH",
+   "SP"
+  ]
+ },
+ "fields": {
+  "Header/CreationDateTime": {
+   "key": "received_at",
+   "kind": "map",
+   "presence": null,
+   "transform": "identity"
+  },
+  "Header/ReceiverID": {
+   "kind": "const",
+   "value": "NORTHWIND-DENTAL"
+  },
+  "Header/SenderID": {
+   "kind": "const",
+   "value": "BENADMIN-ORBIT"
+  },
+  "Header/TestIndicator": {
+   "kind": "const",
+   "value": "true"
+  },
+  "Header/TransmissionID": {
+   "key": "event_id",
+   "kind": "map",
+   "presence": null,
+   "transform": "identity"
+  },
+  "Header/UseCaseID": {
+   "kind": "const",
+   "value": "VOL-CI-DENTAL"
+  },
+  "Transaction/Coverage/ApprovedAmount": {
+   "kind": "never"
+  },
+  "Transaction/Coverage/CoverageStatusCode": {
+   "key": "event",
+   "kind": "codemap",
+   "presence": null,
+   "table": {
+    "CHG": "Active",
+    "NEW": "Active",
+    "TERM": "Terminated"
+   }
+  },
+  "Transaction/Coverage/CoverageTierCode": {
+   "key": "tier",
+   "kind": "codemap",
+   "presence": null,
+   "table": {
+    "EC": "EmployeeChildren",
+    "EE": "EmployeeOnly",
+    "ES": "EmployeeSpouse",
+    "FAM": "Family"
+   }
+  },
+  "Transaction/Coverage/EffectiveDate": {
+   "key": "eff",
+   "kind": "map",
+   "presence": null,
+   "transform": "date"
+  },
+  "Transaction/Coverage/ElectedAmount": {
+   "kind": "never"
+  },
+  "Transaction/Coverage/PlanID": {
+   "key": "plan",
+   "kind": "codemap",
+   "presence": null,
+   "table": {
+    "DEN-PPO-HI": "NWD-PPO-GOLD",
+    "DEN-PPO-LO": "NWD-PPO-SILVER"
+   }
+  },
+  "Transaction/Coverage/ProductTypeCode": {
+   "kind": "const",
+   "value": "Dental"
+  },
+  "Transaction/Coverage/TerminationDate": {
+   "key": "term",
+   "kind": "map",
+   "presence": null,
+   "transform": "date"
+  },
+  "Transaction/Employer/GroupNumber": {
+   "key": "group",
+   "kind": "map",
+   "presence": null,
+   "transform": "identity"
+  },
+  "Transaction/Member/HireDate": {
+   "key": "hire_date",
+   "kind": "map",
+   "presence": null,
+   "transform": "date"
+  },
+  "Transaction/Member/MemberID": {
+   "key": "emp_id",
+   "kind": "map",
+   "presence": null,
+   "transform": "identity"
+  },
+  "Transaction/Member/Person/BirthDate": {
+   "key": "dob",
+   "kind": "map",
+   "presence": null,
+   "transform": "date"
+  },
+  "Transaction/Member/Person/FirstName": {
+   "key": "first",
+   "kind": "map",
+   "presence": null,
+   "transform": "identity"
+  },
+  "Transaction/Member/Person/GenderCode": {
+   "key": "sex",
+   "kind": "codemap",
+   "presence": null,
+   "table": {
+    "F": "Female",
+    "M": "Male",
+    "U": "Unknown"
+   }
+  },
+  "Transaction/Member/Person/LastName": {
+   "key": "last",
+   "kind": "map",
+   "presence": null,
+   "transform": "identity"
+  },
+  "Transaction/Member/Person/SSN": {
+   "kind": "never"
+  },
+  "Transaction/TransactionID": {
+   "key": "event_id",
+   "kind": "map",
+   "presence": null,
+   "transform": "identity"
+  },
+  "Transaction/TransactionTypeCode": {
+   "key": "event",
+   "kind": "codemap",
+   "presence": null,
+   "table": {
+    "CHG": "Change",
+    "NEW": "Add",
+    "TERM": "Termination"
+   }
+  }
+ },
+ "groups": {
+  "Transaction/Coverage/CoveredPerson[]": {
+   "items": {
+    "Person/BirthDate": {
+     "key": "dob",
+     "kind": "map",
+     "transform": "date"
+    },
+    "Person/FirstName": {
+     "key": "first",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "Person/GenderCode": {
+     "key": "sex",
+     "kind": "codemap",
+     "table": {
+      "F": "Female",
+      "M": "Male",
+      "U": "Unknown"
+     }
+    },
+    "Person/LastName": {
+     "key": "last",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "Person/SSN": {
+     "kind": "never"
+    },
+    "RelationshipCode": {
+     "key": "rel",
+     "kind": "codemap",
+     "table": {
+      "CH": "Child",
+      "SP": "Spouse"
+     }
+    }
+   },
+   "kind": "items",
+   "presence": {
+    "default": true,
+    "rules": [
+     {
+      "label": false,
+      "when": [
+       [
+        "missing:term",
+        false
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "n_examples": 806,
+ "outcome": {
+  "default": "Accept",
+  "rules": [
+   {
+    "label": "EffectiveBeforeHire",
+    "when": [
+     [
+      "eff_before_hire",
+      true
+     ],
+     [
+      "unseen:plan",
+      false
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:first",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:last",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:dob",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:emp_id",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingRequired",
+    "when": [
+     [
+      "missing:eff",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "UnsupportedProduct",
+    "when": [
+     [
+      "unseen:product",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "UnknownPlan",
+    "when": [
+     [
+      "unseen:plan",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "has_dependents",
+      true
+     ],
+     [
+      "tier=EE",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "has_rel=CH",
+      true
+     ],
+     [
+      "tier=ES",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "has_dependents",
+      false
+     ],
+     [
+      "tier=EE",
+      false
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "age_ge:SP:14",
+      true
+     ],
+     [
+      "tier=EC",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "age_ge:SP:14",
+      false
+     ],
+     [
+      "tier=FAM",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "TierDependentMismatch",
+    "when": [
+     [
+      "has_rel=CH",
+      false
+     ],
+     [
+      "tier=FAM",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "DependentOverAge",
+    "when": [
+     [
+      "age_ge:CH:25",
+      true
+     ]
+    ]
+   }
+  ]
+ },
+ "version": 1
+}

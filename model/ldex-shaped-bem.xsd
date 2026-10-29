@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ldex-shaped-bem.xsd: an LDEx-SHAPED stand-in for LIMRA's LDEx Benefits Enrollment
+  Management (BEM) standard.
+
+  THIS IS NOT THE OFFICIAL LIMRA SCHEMA. LIMRA publishes the LDEx XSDs (generated from its
+  UML model) behind a free account at limra.com/LDEx. This file follows the same ideas:
+  a header, transactions, a member who is a person, coverages with a product type, tier,
+  plan and status, and covered dependents. It lets the toolchain run end to end without
+  licensed material. docs/OFFICIAL-SWAP.md says how to put the real XSD in its place.
+
+  One transaction per payload (one REST call per source event). Element order inside each
+  xs:sequence is the canonical emit order the toolchain uses.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:inputloop:ldex-shaped:bem:1"
+           targetNamespace="urn:inputloop:ldex-shaped:bem:1"
+           elementFormDefault="qualified">
+
+  <xs:element name="BenefitsEnrollment" type="BenefitsEnrollmentType"/>
+  <xs:element name="MappingException" type="MappingExceptionType"/>
+
+  <xs:complexType name="BenefitsEnrollmentType">
+    <xs:sequence>
+      <xs:element name="Header" type="HeaderType"/>
+      <xs:element name="Transaction" type="TransactionType"/>
+    </xs:sequence>
+    <xs:attribute name="schemaVersion" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="HeaderType">
+    <xs:sequence>
+      <xs:element name="TransmissionID" type="IDType"/>
+      <xs:element name="CreationDateTime" type="xs:dateTime"/>
+      <xs:element name="SenderID" type="IDType"/>
+      <xs:element name="ReceiverID" type="IDType"/>
+      <xs:element name="UseCaseID" type="IDType"/>
+      <xs:element name="TestIndicator" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="TransactionType">
+    <xs:sequence>
+      <xs:element name="TransactionID" type="IDType"/>
+      <xs:element name="TransactionTypeCode" type="TransactionTypeCodeType"/>
+      <xs:element name="Employer" type="EmployerType"/>
+      <xs:element name="Member" type="MemberType"/>
+      <xs:element name="Coverage" type="CoverageType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="EmployerType">
+    <xs:sequence>
+      <xs:element name="GroupNumber" type="IDType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MemberType">
+    <xs:sequence>
+      <xs:element name="MemberID" type="IDType"/>
+      <xs:element name="Person" type="PersonType"/>
+      <xs:element name="HireDate" type="xs:date"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PersonType">
+    <xs:sequence>
+      <xs:element name="FirstName" type="NameType"/>
+      <xs:element name="LastName" type="NameType"/>
+      <xs:element name="BirthDate" type="xs:date"/>
+      <xs:element name="GenderCode" type="GenderCodeType"/>
+      <xs:element name="SSN" type="SSNType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CoverageType">
+    <xs:sequence>
+      <xs:element name="ProductTypeCode" type="ProductTypeCodeType"/>
+      <xs:element name="PlanID" type="IDType"/>
+      <xs:element name="CoverageTierCode" type="CoverageTierCodeType"/>
+      <xs:element name="ElectedAmount" type="xs:nonNegativeInteger" minOccurs="0"/>
+      <xs:element name="ApprovedAmount" type="xs:nonNegativeInteger" minOccurs="0"/>
+      <xs:element name="CoverageStatusCode" type="CoverageStatusCodeType"/>
+      <xs:element name="EffectiveDate" type="xs:date"/>
+      <xs:element name="TerminationDate" type="xs:date" minOccurs="0"/>
+      <xs:element name="CoveredPerson" type="CoveredPersonType" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CoveredPersonType">
+    <xs:sequence>
+      <xs:element name="RelationshipCode" type="RelationshipCodeType"/>
+      <xs:element name="Person" type="PersonType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MappingExceptionType">
+    <xs:sequence>
+      <xs:element name="TransactionID" type="IDType"/>
+      <xs:element name="ReasonCode" type="ReasonCodeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- ===== simple types and code lists ===== -->
+  <xs:simpleType name="IDType">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z0-9\-]{1,40}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="NameType">
+    <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="60"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="SSNType">
+    <xs:restriction base="xs:string"><xs:pattern value="\d{3}-\d{2}-\d{4}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="TransactionTypeCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Add"/><xs:enumeration value="Change"/><xs:enumeration value="Termination"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="GenderCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Female"/><xs:enumeration value="Male"/><xs:enumeration value="Unknown"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ProductTypeCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Dental"/><xs:enumeration value="CriticalIllness"/>
+      <xs:enumeration value="Vision"/><xs:enumeration value="HospitalIndemnity"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="CoverageTierCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EmployeeOnly"/><xs:enumeration value="EmployeeSpouse"/>
+      <xs:enumeration value="EmployeeChildren"/><xs:enumeration value="Family"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="CoverageStatusCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Active"/><xs:enumeration value="PendingEOI"/><xs:enumeration value="Terminated"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="RelationshipCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Spouse"/><xs:enumeration value="Child"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ReasonCodeType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="MissingRequired"/><xs:enumeration value="UnsupportedProduct"/>
+      <xs:enumeration value="UnknownPlan"/><xs:enumeration value="EffectiveBeforeHire"/>
+      <xs:enumeration value="TierDependentMismatch"/><xs:enumeration value="DependentOverAge"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

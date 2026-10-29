@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BenefitsEnrollment xmlns="urn:inputloop:ldex-shaped:bem:1" schemaVersion="1.0">
+  <Header>
+    <TransmissionID>TC15</TransmissionID>
+    <CreationDateTime>2026-11-02T09:14:00Z</CreationDateTime>
+    <SenderID>BENADMIN-ORBIT</SenderID>
+    <ReceiverID>ACME-MUTUAL</ReceiverID>
+    <UseCaseID>VOL-CI-DENTAL</UseCaseID>
+    <TestIndicator>true</TestIndicator>
+  </Header>
+  <Transaction>
+    <TransactionID>TC15</TransactionID>
+    <TransactionTypeCode>Add</TransactionTypeCode>
+    <Employer>
+      <GroupNumber>G-40002</GroupNumber>
+    </Employer>
+    <Member>
+      <MemberID>E100015</MemberID>
+      <Person>
+        <FirstName>Maren</FirstName>
+        <LastName>Kettleby</LastName>
+        <BirthDate>1972-03-03</BirthDate>
+        <GenderCode>Female</GenderCode>
+        <SSN>912-34-0015</SSN>
+      </Person>
+      <HireDate>2004-04-04</HireDate>
+    </Member>
+    <Coverage>
+      <ProductTypeCode>Dental</ProductTypeCode>
+      <PlanID>ACM-DPPO-L27</PlanID>
+      <CoverageTierCode>EmployeeChildren</CoverageTierCode>
+      <CoverageStatusCode>Active</CoverageStatusCode>
+      <EffectiveDate>2027-01-01</EffectiveDate>
+      <CoveredPerson>
+        <RelationshipCode>Child</RelationshipCode>
+        <Person>
+          <FirstName>Nolan</FirstName>
+          <LastName>Kettleby</LastName>
+          <BirthDate>2001-09-01</BirthDate>
+          <GenderCode>Male</GenderCode>
+        </Person>
+      </CoveredPerson>
+    </Coverage>
+  </Transaction>
+</BenefitsEnrollment>

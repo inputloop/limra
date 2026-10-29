@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A second reader with different rules: dental only, no SSN, a lower child age limit. Fictional. -->
+<ReaderSpec xmlns="urn:inputloop:ldex-forge:spec:1" id="NORTHWIND-DENTAL" name="Northwind Dental Plan (fictional)">
+  <Hipaa coveredEntity="true" entityType="HealthPlan" baaRef="BAA-NWD-ORBIT-2026-07" minimumNecessary="true"/>
+  <Transport protocol="SFTP" tlsMin="1.2" encryptionAtRest="AES-256" mfa="true" auditLog="true"/>
+  <Retention days="14" disposal="crypto-erase"/>
+  <Products>
+    <Product code="Dental">
+      <Plan sourceCode="DEN-PPO-HI" planId="NWD-PPO-GOLD"/>
+      <Plan sourceCode="DEN-PPO-LO" planId="NWD-PPO-SILVER"/>
+    </Product>
+  </Products>
+  <Dependents childAgeLimit="25"/>
+  <PermittedOptional>
+    <Path>Transaction/Coverage/TerminationDate</Path>
+    <Path>Transaction/Coverage/CoveredPerson[]</Path>
+  </PermittedOptional>
+</ReaderSpec>

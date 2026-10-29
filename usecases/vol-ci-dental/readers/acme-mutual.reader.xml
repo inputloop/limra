@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A reader is a party that receives the payload. Its spec is a companion guide in XML. Fictional. -->
+<ReaderSpec xmlns="urn:inputloop:ldex-forge:spec:1" id="ACME-MUTUAL" name="Acme Mutual Life and Health (fictional)">
+  <Hipaa coveredEntity="true" entityType="HealthPlan" baaRef="BAA-ACME-ORBIT-2026-01" minimumNecessary="true"/>
+  <Transport protocol="HTTPS-REST" tlsMin="1.2" encryptionAtRest="AES-256" mfa="true" auditLog="true"/>
+  <Retention days="30" disposal="crypto-erase"/>
+  <Products>
+    <Product code="Dental">
+      <Plan sourceCode="DEN-PPO-HI" planId="ACM-DPPO-H27"/>
+      <Plan sourceCode="DEN-PPO-LO" planId="ACM-DPPO-L27"/>
+      <Plan sourceCode="DEN-DHMO" planId="ACM-DHMO-27"/>
+    </Product>
+    <Product code="CriticalIllness" guaranteedIssue="20000">
+      <Plan sourceCode="CI-STD" planId="ACM-CI-STD27"/>
+      <Plan sourceCode="CI-PLUS" planId="ACM-CI-PLS27"/>
+    </Product>
+  </Products>
+  <Dependents childAgeLimit="26"/>
+  <!-- Optional model elements this reader accepts. Anything optional and not listed is withheld. -->
+  <PermittedOptional>
+    <Path>Transaction/Member/Person/SSN</Path>
+    <Path>Transaction/Coverage/ElectedAmount</Path>
+    <Path>Transaction/Coverage/ApprovedAmount</Path>
+    <Path>Transaction/Coverage/TerminationDate</Path>
+    <Path>Transaction/Coverage/CoveredPerson[]</Path>
+  </PermittedOptional>
+</ReaderSpec>
