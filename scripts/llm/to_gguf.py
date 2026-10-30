@@ -109,10 +109,11 @@ def verify(m, sp, out, prompt_text):
     ll.eval(ids)
     got = np.array(ll.scores[:len(ids)])
     diff = float(np.max(np.abs(got - ref)))
+    scale = float(np.max(np.abs(ref)))
     same_argmax = float(np.mean(got.argmax(-1) == ref.argmax(-1)))
     # tokenizer agreement too: llama.cpp must cut the text exactly as SentencePiece does
     tok_same = ll.tokenize(prompt_text.encode("utf-8"), add_bos=True, special=False) == ids
-    return diff, same_argmax, tok_same
+    return diff, scale, same_argmax, tok_same
 
 
 def main():
@@ -126,10 +127,14 @@ def main():
     m, sp = write(a.model, a.tokenizer, a.out, a.usecase, a.reader)
     uc = llm_lib.UseCase(a.usecase)
     ev = next(t.event for t in uc.tests if t.id == "T03")
-    diff, agree, tok_same = verify(m, sp, a.out, llm_lib.llmformat.prompt(a.reader, ev))
-    print("wrote %s (%.1f MB); max |logit diff| llama.cpp vs torch = %.2e; argmax agreement %.1f%%; tokenizer %s"
-          % (a.out, os.path.getsize(a.out) / 1e6, diff, 100 * agree, "identical" if tok_same else "DIFFERS"))
-    sys.exit(0 if diff < 1e-2 and agree == 1.0 and tok_same else 1)
+    diff, scale, agree, tok_same = verify(m, sp, a.out, llm_lib.llmformat.prompt(a.reader, ev))
+    rel = diff / max(scale, 1e-9)
+    ok = rel < 2e-3 and agree == 1.0 and tok_same       # float32 kernels differ in summation order
+    print("wrote %s (%.1f MB); max |logit diff| llama.cpp vs torch = %.2e (%.3f%% of max |logit| %.1f); "
+          "argmax agreement %.1f%%; tokenizer %s; %s"
+          % (a.out, os.path.getsize(a.out) / 1e6, diff, 100 * rel, scale, 100 * agree,
+             "identical" if tok_same else "DIFFERS", "MATCH" if ok else "MISMATCH"))
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

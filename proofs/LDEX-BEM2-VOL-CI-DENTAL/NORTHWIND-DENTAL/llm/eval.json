@@ -1,0 +1,171 @@
+{
+ "holdout_failures_sample": [
+  {
+   "event_id": "HOLD00000",
+   "problems": [
+    "oracle: differs from the reference mapping (CreationDateTime: '2025-12-10T11:11:00Z' vs '2025-11-19T12:18:00Z'; SourceTransmissionGUID: 'L001111' vs 'HOLD00000'; TransactionDetail[]/ReferenceElementID: 'C1117101' vs 'C3546265')"
+   ]
+  },
+  {
+   "event_id": "HOLD00001",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00002",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00003",
+   "problems": [
+    "oracle: differs from the reference mapping (CreationDateTime: '2026-08-04T00:08:00Z' vs '2026-03-03T22:06:00Z'; SourceTransmissionGUID: 'L000111' vs 'HOLD00003'; TransactionDetail[]/ReferenceElementID: 'C1107111' vs 'C0620778')"
+   ]
+  },
+  {
+   "event_id": "HOLD00004",
+   "problems": [
+    "oracle: differs from the reference mapping (CreationDateTime: '2025-12-05T01:18:00Z' vs '2025-11-30T00:14:00Z'; SourceTransmissionGUID: 'L000111' vs 'HOLD00004'; TransactionDetail[]/ReferenceElementID: 'C1161701' vs 'C0804057')"
+   ]
+  },
+  {
+   "event_id": "HOLD00005",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00006",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00007",
+   "problems": [
+    "oracle: differs from the reference mapping (CreationDateTime: '2027-08-05T00:08:00Z' vs '2027-06-02T01:57:00Z'; SourceTransmissionGUID: 'L000811' vs 'HOLD00007'; TransactionDetail[]/ReferenceElementID: 'C1101711' vs 'C8212408')"
+   ]
+  },
+  {
+   "event_id": "HOLD00008",
+   "problems": [
+    "oracle: differs from the reference mapping (CreationDateTime: '2026-08-05T00:08:00Z' vs '2026-09-06T22:49:00Z'; SourceTransmissionGUID: 'L000111' vs 'HOLD00008'; TransactionDetail[]/ReferenceElementID: 'C1140711' vs 'C6159051')"
+   ]
+  },
+  {
+   "event_id": "HOLD00009",
+   "problems": [
+    "oracle: differs from the reference mapping (CreationDateTime: '2025-05-05T00:08:00Z' vs '2026-12-23T13:57:00Z'; SourceTransmissionGUID: 'L000111' vs 'HOLD00009'; TransactionDetail[]/ReferenceElementID: 'C7107111' vs 'C7165133')"
+   ]
+  }
+ ],
+ "holdout_n": 100,
+ "holdout_rate": 0.0,
+ "model": "ldex-bem2-vol-ci-dental-llm-northwind-dental:v1",
+ "payload_problems": {
+  "conformance": 0,
+  "minimum-necessary": 0,
+  "phi-leak": 0,
+  "xsd": 0
+ },
+ "reader": "NORTHWIND-DENTAL",
+ "test_failures": {
+  "T01": [
+   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T02": [
+   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T03": [
+   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T04": [
+   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T05": [
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-05T00:08:00Z' vs '2026-11-02T09:04:00Z'; SourceTransmissionGUID: 'L000111' vs 'TC05'; TransactionDetail[]/ReferenceElementID: 'C7171002' vs 'CV-TC05')"
+  ],
+  "T06": [
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-05T00:08:00Z' vs '2026-11-02T09:05:00Z'; SourceTransmissionGUID: 'L000111' vs 'TC06'; TransactionDetail[]/ReferenceElementID: 'C7181713' vs 'CV-TC06')"
+  ],
+  "T07": [
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-05T00:08:00Z' vs '2026-11-02T09:06:00Z'; SourceTransmissionGUID: 'L000113' vs 'TC07'; TransactionDetail[]/ReferenceElementID: 'C7181713' vs 'CV-TC07')"
+  ],
+  "T08": [
+   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T09": [
+   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T10": [
+   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T11": [
+   "expect: reason MissingRequired, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Employee', got 'Coverage'",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'LastName', got 'ProductTypeCode'"
+  ],
+  "T12": [
+   "expect: reason EffectiveBeforeHire, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'CoverageEffectiveDate', got 'ProductTypeCode'",
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-05T00:18:00Z' vs '2026-11-02T09:11:00Z'; SourceTransmissionGUID: 'L000113' vs 'TC12'; TransactionDetail[]/ReferenceElementID: 'C7107113' vs 'CV-TC12')"
+  ],
+  "T13": [
+   "expect: reason TierDependentMismatch, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'CoverageTierCode', got 'ProductTypeCode'",
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-20T00:11:00Z' vs '2026-11-02T09:12:00Z'; SourceTransmissionGUID: 'L000113' vs 'TC13'; TransactionDetail[]/ReferenceElementID: 'C7117111' vs 'CV-TC13')"
+  ],
+  "T14": [
+   "expect: reason DependentOverAge, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Dependent', got 'Coverage'",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'DependentBirthDate', got 'ProductTypeCode'"
+  ],
+  "T15": [
+   "expect: reason DependentOverAge, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Dependent', got 'Coverage'",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'DependentBirthDate', got 'ProductTypeCode'"
+  ],
+  "T16": [
+   "expect: reason UnknownPlan, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'BenefitPlanIdentifier', got 'ProductTypeCode'",
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-05T00:18:00Z' vs '2026-11-02T09:15:00Z'; SourceTransmissionGUID: 'L000111' vs 'TC16'; TransactionDetail[]/ReferenceElementID: 'C7181711' vs 'CV-TC16')"
+  ],
+  "T17": [
+   "expect: reason UnknownPlan, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'BenefitPlanIdentifier', got 'ProductTypeCode'",
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-05T00:18:00Z' vs '2026-11-02T09:16:00Z'; SourceTransmissionGUID: 'L000111' vs 'TC17'; TransactionDetail[]/ReferenceElementID: 'C7181711' vs 'CV-TC17')"
+  ],
+  "T18": [
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-05T00:18:00Z' vs '2026-11-02T09:17:00Z'; SourceTransmissionGUID: 'L000111' vs 'TC18'; TransactionDetail[]/ReferenceElementID: 'C7107113' vs 'CV-TC18')"
+  ],
+  "T19": [
+   "expect: reason MissingRequired, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Employee', got 'Coverage'",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'EmployeeBirthDate', got 'ProductTypeCode'"
+  ],
+  "T20": [
+   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-05T00:18:00Z' vs '2026-11-02T09:19:00Z'; SourceTransmissionGUID: 'L000111' vs 'TC20'; TransactionDetail[]/ReferenceElementID: 'C7161702' vs 'CV-TC20')"
+  ],
+  "T21": [
+   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T22": [
+   "expect: reason MissingRequired, got UnsupportedProduct",
+   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Employee', got 'Coverage'",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'EmployeePartyID', got 'ProductTypeCode'"
+  ]
+ },
+ "tests": "0/22",
+ "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
+ "verdict": "FAIL"
+}

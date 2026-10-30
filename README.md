@@ -11,11 +11,12 @@ circular, test-driven process, and the result is served through **DreamReader**.
 - **Compliance mapping:** [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
 - **Proof log from the last full run:** [`proofs/PROOF-LOG.txt`](proofs/PROOF-LOG.txt)
 
-## Two use cases
+## Three use cases
 
 | Use case | Output | Reader specs | Needs |
 |---|---|---|---|
-| `usecases/ldex-bem2-vol-ci-dental/` (**official**) | LDEx BEM 2.0 `Transmission`; rejections as LDEx RSP 2.0 `TransmissionResponse` | LDEx BCM 1.0 group configurations, plus partner terms | LIMRA's free LDEx release zips, unpacked with `scripts/ldex_vendor.py` |
+| `usecases/ldex-bem2-vol-ci-dental/`: enrollment, administrator to carriers | LDEx BEM 2.0 `Transmission` (single events or batch files); rejections as LDEx RSP 2.0 | LDEx BCM 1.0 group configurations, plus partner terms | LIMRA's free LDEx release zips, unpacked with `scripts/ldex_vendor.py` |
+| `usecases/ldex-eois-ci/`: EOI decisions and status, carrier to administrators | LDEx EOIS 1.1 `Transmission`; rejections as LDEx RSP 1.3 with LIMRA's error codes | LDEx BCM 1.0, plus partner terms | the same |
 | `usecases/vol-ci-dental/` (stand-in) | LDEx-shaped XML (`model/ldex-shaped-bem.xsd`) | custom XML | nothing |
 
 LIMRA's license forbids redistributing the LDEx files, so they are never committed. `vendor/` is
@@ -41,17 +42,19 @@ git-ignored.
 
 ## Results (last run, `proofs/`)
 
-| Use case | Reader | Iterations | Corpus | Tests | Holdout | Final exam (2,000 never-seen) | Falsifiers | Through DreamReader | Weights sha256 (first 16) |
-|---|---|---|---|---|---|---|---|---|---|
-| **LDEx BEM 2.0** (official) | ACME-MUTUAL | 21 | 738 | 22/22 | 100% | 100% | 13/13 (F1–F12) | 22/22, 300/300 | `5fc5c87337c9bf3b` |
-| **LDEx BEM 2.0** (official) | NORTHWIND-DENTAL | 10 | 646 | 22/22 | 100% | 100% | 13/13 (F1–F12) | 22/22, 300/300 | `b615feb242e8da64` |
-| stand-in | ACME-MUTUAL | 11 | 674 | 20/20 | 100% | 100% | 12/12 (no F12) | 20/20, 300/300 | `c0173170380f29b3` |
-| stand-in | NORTHWIND-DENTAL | 14 | 806 | 20/20 | 100% | 100% | 12/12 (no F12) | 20/20, 300/300 | `0af6448bc60da7a1` |
+| Use case | Reader | Iterations | Tests | Final exam (2,000 never-seen) | Falsifiers | Batch | Through DreamReader |
+|---|---|---|---|---|---|---|---|
+| LDEx BEM 2.0 | ACME-MUTUAL | 26 | 22/22 | 100% | 13/13 | 8/8 | 22/22, 300/300 |
+| LDEx BEM 2.0 | NORTHWIND-DENTAL | 10 | 22/22 | 100% | 13/13 | 8/8 | 22/22, 300/300 |
+| LDEx EOIS 1.1 | ORBIT-BENEFITS | 6 | 20/20 | 100% | 13/13 | 7/7 | 20/20, 300/300 |
+| LDEx EOIS 1.1 | BEACON-HR | 8 | 20/20 | 100% | 13/13 | 7/7 | 20/20, 300/300 |
+| stand-in | ACME-MUTUAL | 11 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 |
+| stand-in | NORTHWIND-DENTAL | 12 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 |
 
-Iteration 0 (6 new-hire dental elections) passes 2/22 official tests and 1% of the holdout. Every
-official payload, accepted or rejected, validated against LIMRA's own BEM 2.0 or RSP 2.0 XSD. The
-last run used LDEx packages with `MANIFEST.sha256` = `1d67c2b3…`, dreamreader `1.5.4+corwin.6`,
-Python 3.13 and libxml 2.9.14.
+The **LLM student** runs end to end: trained, LoRA-fine-tuned, exported to GGUF (checked against
+torch), served by DreamReader through llama.cpp, and gated. It **fails** its gate: 0/22 tests, because
+a model trained from scratch on CPU never learned to copy values. `agent.md` §4 has the numbers, the
+cause, and the path through a pretrained base model, which needs network access to a model host.
 
 ## Run it
 
@@ -74,8 +77,9 @@ python3 -m ldexforge --usecase usecases/ldex-bem2-vol-ci-dental/usecase.xml forg
 DREAMREADER_SRC=../dreamreader/go sh scripts/prove.sh
 ```
 
-`scripts/prove.sh` runs everything for both use cases: tests, oracle check, HIPAA preflight, the
-circular build, ledger verification, SFT export and the DreamReader serving proof. It writes
+`scripts/prove.sh` runs everything for all three use cases: tests, oracle check, HIPAA preflight,
+the circular build, ledger verification, SFT export, batch proofs and the DreamReader serving proof.
+With `LLM_PROVE=1` it also gates the trained LLM students. It writes
 `proofs/PROOF-LOG.txt` and `proofs/SHA256SUMS`.
 
 Every person in this repository is synthetic: names come from fixed pools, and SSNs are in the

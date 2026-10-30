@@ -23,8 +23,11 @@ SLUG=$(echo "$UCID" | tr 'A-Z' 'a-z')
 for r in $READERS; do
   [ -d "$LLM/merged-$r" ] || { echo "skip $r: no $LLM/merged-$r"; continue; }
   mkdir -p "proofs/$UCID/$r/llm"
-  "$VPY" scripts/llm/to_gguf.py --model "$LLM/merged-$r" --tokenizer "$LLM/tokenizer.model" --usecase "$UCX" \
-    --reader "$r" --out "$LLM/$r.gguf" 2>&1 | grep -v -i 'warn\|loading weights' | tee "proofs/$UCID/$r/llm/gguf-check.txt"
+  if ! "$VPY" scripts/llm/to_gguf.py --model "$LLM/merged-$r" --tokenizer "$LLM/tokenizer.model" --usecase "$UCX" \
+       --reader "$r" --out "$LLM/$r.gguf" > "$T/gguf.out" 2>&1; then
+    grep -v -i 'warn\|loading weights' "$T/gguf.out"; echo "GGUF check failed for $r"; exit 1
+  fi
+  grep -v -i 'warn\|loading weights\|n_ctx_per_seq' "$T/gguf.out" | tee "proofs/$UCID/$r/llm/gguf-check.txt"
   python3 -m ldexforge install-gguf --models "$M" --name "$SLUG-llm-$(echo "$r" | tr 'A-Z' 'a-z'):v1" "$LLM/$r.gguf"
 done
 P=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')

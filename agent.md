@@ -96,12 +96,18 @@ DREAMREADER_SRC=../dreamreader/go sh scripts/prove.sh
 
 `proofs/PROOF-LOG.txt` must end with `result: ALL PASS`. The last run, at this commit:
 
-| Use case | Reader | Iterations | Corpus | Tests | Holdout | Final exam (2,000 never-seen) | Falsifiers | Through DreamReader | Weights sha256 (first 16) |
+| Use case | Reader | Iterations | Corpus | Tests | Final exam (2,000 never-seen) | Falsifiers | Batch B1–B8 | Through DreamReader | Weights sha256 (first 16) |
 |---|---|---|---|---|---|---|---|---|---|
-| **LDEx BEM 2.0** (official) | ACME-MUTUAL | 21 | 738 | 22/22 | 100% | 100% | 13/13 (F1–F12) | 22/22, 300/300 | `5fc5c87337c9bf3b` |
-| **LDEx BEM 2.0** (official) | NORTHWIND-DENTAL | 10 | 646 | 22/22 | 100% | 100% | 13/13 (F1–F12) | 22/22, 300/300 | `b615feb242e8da64` |
-| stand-in | ACME-MUTUAL | 11 | 674 | 20/20 | 100% | 100% | 12/12 (no F12) | 20/20, 300/300 | `c0173170380f29b3` |
-| stand-in | NORTHWIND-DENTAL | 14 | 806 | 20/20 | 100% | 100% | 12/12 (no F12) | 20/20, 300/300 | `0af6448bc60da7a1` |
+| **LDEx BEM 2.0** enrollment | ACME-MUTUAL | 26 | 962 | 22/22 | 100% | 13/13 (F1–F12) | 8/8 | 22/22, 300/300 | `db0bd781d5598efe` |
+| **LDEx BEM 2.0** enrollment | NORTHWIND-DENTAL | 10 | 646 | 22/22 | 100% | 13/13 | 8/8 | 22/22, 300/300 | `b615feb242e8da64` |
+| **LDEx EOIS 1.1** EOI status | ORBIT-BENEFITS | 6 | 450 | 20/20 | 100% | 13/13 | 7/7 (no snapshots in EOIS) | 20/20, 300/300 | `709064f2f4721c6b` |
+| **LDEx EOIS 1.1** EOI status | BEACON-HR | 8 | 710 | 20/20 | 100% | 13/13 | 7/7 | 20/20, 300/300 | `d7799ff1d5abe269` |
+| stand-in | ACME-MUTUAL | 11 | 674 | 20/20 | 100% | 12/12 (no F12) | n/a | 20/20, 300/300 | `ab7078e4accd29e9` |
+| stand-in | NORTHWIND-DENTAL | 12 | 646 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 | `d57560174ebe2ed6` |
+
+**LLM students** (opt-in step, `LLM_PROVE=1`; reports in `proofs/<UC>/<READER>/llm/`): **FAIL**, 0/22 tests
+and 0% of a 100-event holdout for both enrollment readers. Their outputs were schema-valid, free of
+PHI and had no conformance problems, but the values were wrong. See §4.
 
 Iteration 0 (6 new-hire dental elections) passes 2/22 official tests and 1% of the holdout. Every
 official payload, accepted or rejected, validated against LIMRA's own BEM 2.0 or RSP 2.0 XSD. The
@@ -162,24 +168,49 @@ causes are a changed seed, an edited corpus, or different LDEx package bytes: co
 7. **Serve and gate through DreamReader:** `scripts/prove-dreamreader.sh <usecase.xml>`. Commit
    `proofs/` only when `prove.sh` prints ALL PASS.
 
-## 4. The LLM student path (built, not yet run against a real model)
+## 4. The LLM student (built, fine-tuned, served, gated: and failing its gate)
 
-1. Build the chat dataset from the final corpus:
-   `python3 -m ldexforge --usecase <uc> export-sft --reader <R> --corpus proofs/<UC>/<R>/corpus.jsonl --out build/x.jsonl`.
-   The system prompt (`dream.prompt_pack`) carries the LDEx paths, code lists, rules, the reader's
-   BCM facts and the minimum-necessary rule. The assistant turns are oracle XML.
-2. Fine-tune a LoRA on a small instruct model with any trainer that reads OpenAI chat JSONL (TRL,
-   Axolotl, Unsloth). Use this synthetic corpus only.
-3. Convert with llama.cpp's `convert_lora_to_gguf.py`. Serve the base model with
-   `DREAMREADER_ARGS="--lora adapter.gguf"`, or install a merged GGUF.
-4. Gate it the same way: `python3 -m ldexforge --usecase <uc> eval-dream --reader <R> --model <name> --holdout 300`.
-5. Put an LLM in the loop: `forge --proposer-model <model>` asks a DreamReader-served LLM for new
-   events per failure. Its answers are data: they are parsed, checked for hygiene and labelled by the
-   oracle.
+**What runs, end to end (`scripts/llm/`, in `build/llm-venv`):**
 
-**Not verified:** no real LLM was fine-tuned or served (no GPU or model downloads in the build
-sandbox). An LLM will find BEM 2.0's depth hard at first; the gate, not the trainer, decides when it
-is done.
+| Step | Script | Status |
+|---|---|---|
+| Text format: a compact, lossless record (`code=value` lines), serialized to XML by the schema builder | `ldexforge/llmformat.py` | round-trips 100% (unit test) |
+| Training data: fresh synthetic events labelled by the oracle, minus anyone the gate scores (F5, F6) | `scripts/llm/llm_lib.py` | done |
+| SentencePiece tokenizer and a Llama-architecture base model trained from scratch (8.0M parameters) | `train.py base` | done; checkpoints every 15 minutes |
+| PEFT LoRA fine-tune per reader (r=16, 583,680 trainable parameters), merged | `train.py lora` | done, both readers |
+| GGUF export, checked against torch: tokenizer identical, top-token agreement 100%, max logit difference ≤ 0.09% of logit scale | `to_gguf.py` | done; `proofs/.../llm/gguf-check.txt` |
+| llama.cpp engine (llama-cpp-python) that DreamReader starts like llama-server | `llm_engine.py` | done |
+| Install in DreamReader, serve with API-key auth, gate with `eval-dream` | `prove-llm.sh` | done; `proofs/.../llm/eval.json` |
+
+**The result:** FAIL, 0/22 tests and 0% holdout for ACME-MUTUAL and NORTHWIND-DENTAL. The model writes
+well-formed records (zero schema, PHI or conformance problems) but has not learned to copy values
+from its input: it emits IDs seen in training and misjudges accept versus reject. Measured on 30
+held-out events after the base stage: 0 exact, 4.7% of fields right. Training loss fell from 4.3 to
+0.37 in 110 CPU minutes and to 0.31 over a further 2 hours, with no sign of copying emerging.
+
+**Why, and what fixes it.** A model trained from scratch has to discover copying from context
+(induction) on its own, and that takes far more than hours of 4-core CPU. A small *pretrained* model
+already copies. The build sandbox could reach PyPI only: Hugging Face, the Ollama registry and
+GitHub release assets were blocked, and compiling llama.cpp from a downloaded source archive was
+refused (`llama-cpp-python` from PyPI was used instead). With network access to a model host:
+
+1. Download a small instruct model in Hugging Face format (Llama, Qwen or SmolLM family, 0.1–1.5B).
+2. Run `train.py lora --base-model <dir>` per reader. It uses that model's own tokenizer. This path is
+   written, but **unverified here**.
+3. Convert with llama.cpp's `convert_hf_to_gguf.py`. `to_gguf.py` writes only the SentencePiece
+   Llama models the base stage makes.
+4. Serve and gate with `prove-llm.sh` (with a pretrained-model GGUF, `llm_engine.py` works
+   unchanged), and keep the same rule: the gate, not the loss, decides.
+
+Expect a pretrained 0.5B model to need tens of thousands of examples and a GPU to reach the
+reference student's 100%. Until an LLM passes the same gate, use the reference student
+(`student.py`): it passes every gate in §2.
+
+Other LLM uses that work today:
+
+- `export-sft` writes chat-format data (system prompt plus oracle XML) for any external SFT trainer.
+- `forge --proposer-model <m>` lets a DreamReader-served LLM propose new training events. They are
+  parsed, checked for hygiene and labelled by the oracle.
 
 ## 5. Rules for you, the agent
 
@@ -193,17 +224,21 @@ is done.
 
 ## 6. Known limits and next work
 
-1. **One employee, one coverage per Transmission.** LDEx files batch many employers, employees and
-   coverages; `FullFile` and `ActivesOnly` need batching in `xmlio` and the student.
-2. **Groups do not nest.** A declared group cannot contain another declared group (BEM's
-   `ElectedCoverageInsured[]` inside `Coverage[]` would need that once `Coverage[]` repeats).
-3. **The EOI Status standard (EOIS 1.1)** is the natural second use case: carrier to administrator
-   with `UnderwritingStatus`. Note that only 4 of its 13 samples validate.
-4. **The RSP remark vocabulary** (`EntityCode`, `FieldName`) is not code-listed by LDEx. The values here
-   follow LDEx element names, by our choice. Agree them with each partner.
-5. **Partner terms** are our XML stand-in for LIMRA's Partner Integration and Implementation Coding
+1. **The LLM student fails its gate** (§4). The fix needs a pretrained base model, which needs
+   network access to a model host.
+2. **Batching is assembly, not learning.** The student maps one event at a time; `batch.py` folds
+   events into files by declared rules. FullFile and ActivesOnly come from the enrollment book's
+   state, not from a full re-extract of the source system.
+3. **Groups do not nest.** A declared group cannot contain another declared group. Batching works
+   around this by merging whole XML trees, but a single event that needs nested lists (for example
+   `ElectedCoverageInsured[]` per coverage) would need it.
+4. **The RSP 2.0 remark vocabulary** (`EntityCode`, `FieldName`) is not code-listed. The enrollment use
+   case follows LDEx element names. RSP 1.3, used by EOIS, does code-list them, and the EOIS use
+   case uses those lists.
+5. **EOIS status requests** (EI-3.x, administrator asks, carrier answers) are covered only as error
+   rules; the request message itself is not modelled.
+6. **Partner terms** are our XML stand-in for LIMRA's Partner Integration and Implementation Coding
    supplements, which ship as spreadsheets.
-6. **The LLM student** (§4) is unverified.
 7. **The HIPAA Security Rule NPRM (RIN 0945-AA22)** was not final as of mid-2026. Re-check it, and
    update `compliance.py` if it changes.
 8. **Report the sample defects to LIMRA** (`docs/LDEX-STANDARD.md` §6). That is the user's call.
@@ -218,7 +253,10 @@ is done.
 | `ldexforge/student.py` | The trainable local model |
 | `ldexforge/gates.py` | XSD, PHI leak, plugin conformance, expectations, hygiene, leakage |
 | `ldexforge/forge.py` | Evaluation, falsifiers F1–F12, chained ledger, the circular loop |
-| `ldexforge/usecases/ldex_bem2.py` | Official plugin: BCM readers, BEM 2.0/RSP 2.0 oracle, LDEx test-plan conformance |
+| `ldexforge/usecases/ldex_bem2.py` | Enrollment plugin: BCM readers, BEM 2.0/RSP 2.0 oracle, LDEx test-plan conformance, batch integrity |
+| `ldexforge/usecases/ldex_eois.py` | EOI status plugin: BCM groups, EOIS 1.1/RSP 1.3 oracle with LIMRA error codes, batch integrity |
+| `ldexforge/batch.py`, `batchproof.py` | Batch files: merge by declared keys, Audit, split, batch Response, enrollment snapshots; proof B1–B8 |
+| `ldexforge/llmformat.py`, `scripts/llm/` | LLM student: text format, training, GGUF, llama.cpp engine, `prove-llm.sh` |
 | `ldexforge/usecases/standin.py` | Stand-in plugin (`oracle.py`, `synth.py`) |
 | `ldexforge/dream.py`, `engine.py` | GGUF packaging, DreamReader install and client, prompt pack, SFT export, LLM proposer, the llama-server stand-in |
 | `ldexforge/compliance.py` | HIPAA preflight of partner terms and runtime |
@@ -228,7 +266,7 @@ is done.
 ## 8. Definition of done for any change
 
 - Unit tests pass. The official tests skip only when the LDEx packages are absent.
-- `scripts/prove.sh` prints `result: ALL PASS` with both use cases and the DreamReader steps run, not
-  skipped.
+- `scripts/prove.sh` prints `result: ALL PASS` with all three use cases, their batch proofs and the
+  DreamReader steps run, not skipped. The LLM step is opt-in (`LLM_PROVE=1`) until an LLM passes.
 - Every reader's `summary.json` reads `"verdict": "PASS"` with every falsifier true.
 - No LIMRA file and no real PHI anywhere in the diff.

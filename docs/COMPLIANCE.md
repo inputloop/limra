@@ -21,7 +21,9 @@ training and signed BAAs.
 | Gates have teeth | Good practice | Planted defects (PHI in a name, an extra element, a bad code, a foreign plan, a wrong date) must each be caught; an untrained student and a leaky student must fail | F7, F8a, F8b |
 | Integrity and reproducibility | 164.312(c)(1) | Training is deterministic; weights are hashed; retraining from the corpus must give the same hash | F9; `weights_sha256` |
 | Audit controls | 164.312(b) | Append-only, sha256-chained ledger of every iteration, fresh-dev batch, falsifier and verdict | F10; `verify-ledger` |
-| Business associate agreement | 164.502(e), 164.504(e) | Each covered-entity reader spec must carry `baaRef` | Preflight |
+| Business associate agreement | 164.502(e), 164.504(e), 164.314(a) | Each covered-entity or business-associate reader must carry `baaRef` (EOIS readers are business associates) | Preflight |
+| Underwriting information (EOI) | 164.502(b) | Decisions and amounts only; `uw_notes`, `medical_codes` and decline detail are PHI-only fields; Beacon's terms also withhold SSN and names | F1, F2; EOIS E01, E03, E18, E20 |
+| Whole-file integrity of batch transmissions | LDEx BEM guide 2.2, 2.3; CE.1 #2, #9 | Audit counts recomputed and checked; unique IDs; every CoverageEventID and InsuredPartyID resolves within its employee; the latest record per coverage wins; terminations reported once | Batch B1–B8 |
 | Transmission security | 164.312(e)(1) | Reader spec must require TLS ≥ 1.2 | Preflight |
 | Encryption at rest | 164.312(a)(2)(iv) (addressable today; required in the 2025 NPRM) | Reader spec must declare it | Preflight |
 | MFA | Proposed in the 2025 NPRM | Reader spec must declare it | Preflight |
