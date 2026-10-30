@@ -136,6 +136,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--reader")
     ap.add_argument("--base-model", help="for lora: a HF checkpoint dir (default: OUT/base)")
+    ap.add_argument("--init-from", help="for base: continue from this checkpoint (fresh data, same tokenizer)")
     ap.add_argument("--examples", type=int, default=6000, help="fresh events per reader")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--minutes", type=float, default=None, help="stop after this much training time")
@@ -166,6 +167,15 @@ def main():
     if a.stage == "base":
         readers = [r.id for r in uc.readers]
         pairs = llm_lib.make_examples(uc, readers, a.examples, a.seed)
+        if a.init_from:              # continue an earlier base run on fresh data, same tokenizer
+            sp = spm.SentencePieceProcessor(model_file=os.path.join(a.out, "tokenizer.model"))
+            rows = encode(sp, pairs, a.ctx)
+            model = LlamaForCausalLM.from_pretrained(a.init_from)
+            log("base (continued from %s): %d fresh examples" % (a.init_from, len(rows)))
+            run(model, rows, a.epochs, a.lr or 1e-3, a.tokens_per_batch, a.seed, log, a.minutes)
+            model.save_pretrained(os.path.join(a.out, "base"), safe_serialization=True)
+            log("saved %s" % os.path.join(a.out, "base"))
+            return
         llm_lib.write_jsonl(os.path.join(a.out, "base-train.jsonl"), pairs[:200])   # a sample, for the record
         sp = tokenizer(a.out, [p + t for p, t in pairs[:20000]], a.vocab)
         rows = encode(sp, pairs, a.ctx)

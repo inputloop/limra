@@ -1,0 +1,62 @@
+"""Quick torch-side check of an LLM student on held-out events (greedy decoding):
+exact-match rate and field-level accuracy against the oracle.  Not the gate (that runs through
+DreamReader with prove-llm.sh); a fast look while training.
+
+    build/llm-venv/bin/python scripts/llm/quick_eval.py --usecase U --model DIR --tokenizer T.model --reader R [--n 40]
+"""
+import argparse
+
+import sentencepiece as spm
+import torch
+from transformers import LlamaForCausalLM
+
+import llm_lib
+from ldexforge import xmlio
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--usecase", required=True)
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--tokenizer", required=True)
+    ap.add_argument("--reader", required=True)
+    ap.add_argument("--n", type=int, default=40)
+    ap.add_argument("--show", type=int, default=1)
+    a = ap.parse_args()
+    torch.set_num_threads(4)
+    uc = llm_lib.UseCase(a.usecase)
+    r = uc.reader(a.reader)
+    cb = llm_lib.llmformat.Codebook(uc)
+    sp = spm.SentencePieceProcessor(model_file=a.tokenizer)
+    m = LlamaForCausalLM.from_pretrained(a.model).eval()
+    evs = uc.plugin.corpus(uc.gate["holdoutSeed"], a.n, "HOLD")
+    exact = fields_ok = fields_all = parsed = 0
+    shown = 0
+    for ev in evs:
+        want = llm_lib.forge.map_event(uc, r, ev)
+        ids = [1] + sp.encode(llm_lib.llmformat.prompt(r.id, ev))
+        with torch.no_grad():
+            out = m.generate(torch.tensor([ids]), max_new_tokens=1536 - len(ids), do_sample=False, eos_token_id=2,
+                             pad_token_id=2)
+        text = sp.decode(out[0, len(ids):].tolist())
+        try:
+            got = cb.from_text(text)
+            parsed += 1
+        except ValueError:
+            got = {"root": None, "fields": {}, "groups": {}}
+        exact += xmlio.canon(got) == xmlio.canon(want)
+        for k, v in want["fields"].items():
+            fields_all += 1
+            fields_ok += got["fields"].get(k) == v
+        if shown < a.show and xmlio.canon(got) != xmlio.canon(want):
+            shown += 1
+            print("--- wanted vs got (first differing fields) for", ev["event_id"])
+            for k in sorted(set(want["fields"]) | set(got["fields"])):
+                if want["fields"].get(k) != got["fields"].get(k):
+                    print("   %s: %r vs %r" % (k.split("/")[-1], want["fields"].get(k), got["fields"].get(k)))
+    print("%s: exact %d/%d, parsed %d/%d, fields %.1f%%" % (a.reader, exact, len(evs), parsed, len(evs),
+                                                          100.0 * fields_ok / max(1, fields_all)))
+
+
+if __name__ == "__main__":
+    main()
