@@ -2,7 +2,7 @@
 exact-match rate and field-level accuracy against the oracle.  Not the gate (that runs through
 DreamReader with prove-llm.sh); a fast look while training.
 
-    build/llm-venv/bin/python scripts/llm/quick_eval.py --usecase U --model DIR --tokenizer T.model --reader R [--n 40]
+    build/llm-venv/bin/python scripts/llm/quick_eval.py --usecase U --model DIR --tokenizer T.model|HF-DIR --reader R [--n 40]
 """
 import argparse
 
@@ -27,18 +27,24 @@ def main():
     uc = llm_lib.UseCase(a.usecase)
     r = uc.reader(a.reader)
     cb = llm_lib.llmformat.Codebook(uc)
-    sp = spm.SentencePieceProcessor(model_file=a.tokenizer)
-    m = LlamaForCausalLM.from_pretrained(a.model).eval()
+    if a.tokenizer.endswith(".model"):
+        sp = spm.SentencePieceProcessor(model_file=a.tokenizer)
+        bos, eos, enc, dec = sp.bos_id(), sp.eos_id(), sp.encode, sp.decode
+    else:                             # a pretrained base model's own tokenizer
+        from transformers import AutoTokenizer
+        t = AutoTokenizer.from_pretrained(a.tokenizer)
+        bos, eos, enc, dec = t.bos_token_id, t.eos_token_id, lambda s: t.encode(s, add_special_tokens=False), t.decode
+    m = LlamaForCausalLM.from_pretrained(a.model, dtype=torch.float32).eval()
     evs = uc.plugin.corpus(uc.gate["holdoutSeed"], a.n, "HOLD")
     exact = fields_ok = fields_all = parsed = 0
     shown = 0
     for ev in evs:
         want = llm_lib.forge.map_event(uc, r, ev)
-        ids = [1] + sp.encode(llm_lib.llmformat.prompt(r.id, ev))
+        ids = [bos] + enc(llm_lib.llmformat.prompt(r.id, ev))
         with torch.no_grad():
-            out = m.generate(torch.tensor([ids]), max_new_tokens=1536 - len(ids), do_sample=False, eos_token_id=2,
-                             pad_token_id=2)
-        text = sp.decode(out[0, len(ids):].tolist())
+            out = m.generate(torch.tensor([ids]), max_new_tokens=max(64, 1800 - len(ids)), do_sample=False,
+                             eos_token_id=eos, pad_token_id=eos)
+        text = dec(out[0, len(ids):].tolist())
         try:
             got = cb.from_text(text)
             parsed += 1

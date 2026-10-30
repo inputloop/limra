@@ -23,7 +23,8 @@ SLUG=$(echo "$UCID" | tr 'A-Z' 'a-z')
 for r in $READERS; do
   [ -d "$LLM/merged-$r" ] || { echo "skip $r: no $LLM/merged-$r"; continue; }
   mkdir -p "proofs/$UCID/$r/llm"
-  if ! "$VPY" scripts/llm/to_gguf.py --model "$LLM/merged-$r" --tokenizer "$LLM/tokenizer.model" --usecase "$UCX" \
+  TOK="$LLM/tokenizer.model"; [ -f "$LLM/merged-$r/tokenizer.json" ] && TOK="$LLM/merged-$r"   # pretrained base: its own BPE
+  if ! "$VPY" scripts/llm/to_gguf.py --model "$LLM/merged-$r" --tokenizer "$TOK" --usecase "$UCX" \
        --reader "$r" --out "$LLM/$r.gguf" > "$T/gguf.out" 2>&1; then
     grep -v -i 'warn\|loading weights' "$T/gguf.out"; echo "GGUF check failed for $r"; exit 1
   fi

@@ -217,17 +217,21 @@ def main():
     pairs = llm_lib.make_examples(uc, [a.reader], a.examples, a.seed + 17, extra)
     rows = encode(sp, pairs, a.ctx, bos, eos)
     log("lora %s: %d examples from %s" % (a.reader, len(rows), base))
-    model = LlamaForCausalLM.from_pretrained(base)
+    model = LlamaForCausalLM.from_pretrained(base, dtype=torch.float32)
     lcfg = LoraConfig(r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.0, bias="none", task_type="CAUSAL_LM",
                       target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     model = get_peft_model(model, lcfg)
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     log("LoRA r=%d: %d trainable parameters" % (a.rank, trainable))
-    run(model, rows, a.epochs, a.lr or 1e-3, a.tokens_per_batch, a.seed, log, a.minutes)
+    adapter = os.path.join(a.out, "adapter-" + a.reader)
+    ckpt = lambda: model.save_pretrained(adapter)  # noqa: E731
+    run(model, rows, a.epochs, a.lr or 1e-3, a.tokens_per_batch, a.seed, log, a.minutes, save=ckpt)
+    ckpt()
     merged = model.merge_and_unload()
     dest = os.path.join(a.out, "merged-" + a.reader)
     merged.save_pretrained(dest, safe_serialization=True)
-    model.save_pretrained(os.path.join(a.out, "adapter-" + a.reader))
+    if isinstance(sp, HFTok):         # the merged model ships with its tokenizer (for the GGUF writer)
+        sp.t.save_pretrained(dest)
     log("saved %s (merged) and the adapter" % dest)
 
 

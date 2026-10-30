@@ -51,7 +51,8 @@ def main():
     key, alias = o.get("--api-key"), o.get("--alias", "llm")
 
     def generate(ev):
-        ids = llm.tokenize(llmformat.prompt(reader, ev).encode("utf-8"), add_bos=True, special=False)
+        # BOS is put in explicitly: a pretrained BPE model's GGUF says not to add one, our own SentencePiece one does
+        ids = [llm.token_bos()] + llm.tokenize(llmformat.prompt(reader, ev).encode("utf-8"), add_bos=False, special=False)
         out = []
         with lock:
             llm.reset()
