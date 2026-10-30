@@ -195,7 +195,7 @@ causes are a changed seed, an edited corpus, or different LDEx package bytes: co
 | + **random ID prefixes**, +95 min | ORBIT-BENEFITS | 17/20 | 83% | copies IDs |
 | + circular round 1 (660 variants), +95 min | ORBIT-BENEFITS | 18/20 | 94% | |
 | + circular round 2 (84 variants), +95 min | ORBIT-BENEFITS | 18/20 | 94% | stalled on two amount comparisons |
-| + round 3 (amount jitter) | ORBIT-BENEFITS | see `proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/llm/eval.json` | | |
+| + round 3 (192 variants, half with jittered amounts), +95 min | ORBIT-BENEFITS | 18/20 | 94% | no change: E14, E15 and 5 of 6 holdout misses are one rule |
 
 No run produced a PHI leak or a minimum-necessary problem. The gate, not the loss, decides: the loss
 was below 0.01 from round 1 on while the holdout went from 83% to 94%.
@@ -209,8 +209,11 @@ was below 0.01 from round 1 on while the holdout went from 83% to 94%.
 3. One fixed ID prefix in training teaches the model to write that prefix. Training IDs now vary.
 4. Variants of a failure keep its numbers, so the model can memorize the pair. `circle.py` jitters
    amounts in half the variants; the oracle relabels them.
-5. Numeric comparison (elected amount above in-force amount, a partial amount strictly between two
-   others) is what a 135M model learns last.
+5. Numeric comparison is what a 135M model learns last, and three CPU rounds did not teach it:
+   "reject when the elected amount is not above the in-force amount" (NothingPended) and "a partial
+   amount lies strictly between the two" (BadPartialAmount) account for every remaining miss.
+   Untried next steps: a larger base (SmolLM2-360M, Qwen2.5-0.5B) or a GPU for longer runs; a
+   higher LoRA rank; more fresh boundary cases per round.
 
 **Run it:**
 
