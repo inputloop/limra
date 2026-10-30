@@ -4,48 +4,70 @@ Prompt:  "@<READER>\\n<event as compact JSON>\\n=>\\n"
 Target:  "A" or "R" on the first line (accept or reject root), then one "code=value" line per
          leaf in model order, then one line per group item: "<group code>:<code>=<value>;...".
 
-Codes are short and stable ("f12", "g1", "d3") so a small model spends its capacity on values,
-not on 60-character LDEx paths.  The format is lossless: text -> record -> XML through the same
+Keys are LDEx element names cut to their shortest unique path tail (llmformat-v2, the default), or
+short opaque codes ("f12", "g1", "d3"; llmformat-v1).  v1 was meant to save a small model from
+long names; a pretrained model put values under the wrong numbers, so v2 uses the names.  The format is lossless: text -> record -> XML through the same
 schema-ordered builder every other student uses.  Serialization makes no decisions, so the model
 still has to produce every value itself, constants included.
 """
 import json
 
 
+FORMATS = ("llmformat-v1", "llmformat-v2")
+
+
+def _suffixes(paths):
+    """Each path's shortest unique tail ("ApplicationStatusCode", "EmployeeName/LastName")."""
+    out = {}
+    for pa in paths:
+        parts = pa.split("/")
+        for k in range(1, len(parts) + 1):
+            suf = "/".join(parts[-k:])
+            if sum(1 for q in paths if q == suf or q.endswith("/" + suf)) == 1:
+                out[pa] = suf
+                break
+    return out
+
+
 class Codebook:
-    def __init__(self, uc):
+    """version "llmformat-v1": opaque codes (f12, g1, d3).  "llmformat-v2": the LDEx element names
+    themselves, shortened to each path's shortest unique tail, so a pretrained model can lean on
+    what the names mean instead of memorizing a numbering."""
+
+    def __init__(self, uc, version="llmformat-v2"):
+        if version not in FORMATS:
+            raise ValueError("unknown format %r" % version)
+        self.version = version
+        named = version == "llmformat-v2"
         prof = uc.profile
         self.roots = {"A": prof.accept_root, "R": prof.reject_root}
         self.groups = {}
         self.fields = {}
         self.items = {}
-        gi = 0
-        for g in prof.groups:
-            gi += 1
-            self.groups["g%d" % gi] = g
+        gnames = _suffixes(list(prof.groups))
+        for gi, g in enumerate(prof.groups, 1):
+            self.groups[gnames[g].replace("[]", "") if named else "g%d" % gi] = g
         n = 0
         for root in (prof.accept_root, prof.reject_root):
-            for path, _ in uc.model.leaves(root):
-                if root == prof.accept_root and any(path.startswith(g + "/") for g in prof.groups):
-                    continue
+            paths = [path for path, _ in uc.model.leaves(root)
+                     if not (root == prof.accept_root and any(path.startswith(g + "/") for g in prof.groups))]
+            names = _suffixes(paths)
+            for path in paths:
                 n += 1
-                self.fields["f%d" % n] = (root, path)
+                self.fields[(root, names[path] if named else "f%d" % n)] = path
         for gc, g in self.groups.items():
-            k = 0
-            for path, _ in uc.model.leaves(prof.accept_root):
-                if path.startswith(g + "/"):
-                    k += 1
-                    self.items[(gc, "d%d" % k)] = path[len(g) + 1:]
-        self.rev_fields = {v: k for k, v in self.fields.items()}
+            sub = [path[len(g) + 1:] for path, _ in uc.model.leaves(prof.accept_root) if path.startswith(g + "/")]
+            names = _suffixes(sub)
+            for k, path in enumerate(sub, 1):
+                self.items[(gc, names[path] if named else "d%d" % k)] = path
         self.rev_groups = {v: k for k, v in self.groups.items()}
-        self.rev_items = {(gc, p): c for (gc, c), p in self.items.items()}
         self.order = list(self.fields)
 
     def to_text(self, record):
         tag = "A" if record["root"] == self.roots["A"] else "R"
         lines = [tag]
-        for code in self.order:
-            root, path = self.fields[code]
+        for (root, code) in self.order:
+            path = self.fields[(root, code)]
             if root == record["root"] and path in record["fields"]:
                 lines.append("%s=%s" % (code, _esc(record["fields"][path])))
         for g, items in record.get("groups", {}).items():
@@ -77,9 +99,9 @@ class Codebook:
                 rec["groups"].setdefault(self.groups[gc], []).append(item)
             else:
                 c, _, v = l.partition("=")
-                if c not in self.fields or self.fields[c][0] != root:
+                if (root, c) not in self.fields:
                     raise ValueError("unknown field code %r" % c)
-                rec["fields"][self.fields[c][1]] = _unesc(v)
+                rec["fields"][self.fields[(root, c)]] = _unesc(v)
         return rec
 
 

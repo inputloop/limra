@@ -172,15 +172,20 @@ class LLMFormat(unittest.TestCase):
         from ldexforge import llmformat
         for path in (UCX, UCE):
             uc = UseCase(path)
-            cb = llmformat.Codebook(uc)
-            for e in uc.plugin.corpus(5, 200, "F"):
-                for r in uc.readers:
-                    rec = forge.map_event(uc, r, e)
-                    self.assertEqual(xmlio.canon(cb.from_text(cb.to_text(rec))), xmlio.canon(rec))
+            for fmt in llmformat.FORMATS:
+                cb = llmformat.Codebook(uc, fmt)
+                for e in uc.plugin.corpus(5, 200, "F"):
+                    for r in uc.readers:
+                        rec = forge.map_event(uc, r, e)
+                        self.assertEqual(xmlio.canon(cb.from_text(cb.to_text(rec))), xmlio.canon(rec))
 
     def test_malformed_model_output_is_refused(self):
         from ldexforge import llmformat
-        cb = llmformat.Codebook(UseCase(UCX))
+        cb = llmformat.Codebook(UseCase(UCX), "llmformat-v1")
         for bad in ("", "X\nf1=a", "A\nf99999=a", "A\ng9:d1=x"):
+            with self.assertRaises(ValueError):
+                cb.from_text(bad)
+        cb = llmformat.Codebook(UseCase(UCX))
+        for bad in ("A\nNoSuchElement=a", "R\nCoverageTierCode=x", "A\nNoGroup:x=1"):
             with self.assertRaises(ValueError):
                 cb.from_text(bad)

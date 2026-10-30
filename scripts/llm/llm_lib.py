@@ -24,7 +24,7 @@ def held_out(uc, n=3000):
     return evs
 
 
-def make_examples(uc, reader_ids, n_per_reader, seed, extra=None):
+def make_examples(uc, reader_ids, n_per_reader, seed, extra=None, fmt="llmformat-v2"):
     """(prompt, target) pairs: fresh synthetic events labelled by the oracle, minus any person or ID
     the gate scores (falsifier F6 applies to the LLM's training data as well)."""
     held = held_out(uc)
@@ -37,13 +37,19 @@ def make_examples(uc, reader_ids, n_per_reader, seed, extra=None):
         bad = gates.synthetic_hygiene(evs)
         if bad:
             raise SystemExit("training data fails synthetic hygiene: %s" % bad[:3])
-        cb = llmformat.Codebook(uc)
+        cb = llmformat.Codebook(uc, fmt)
         for e in evs:
             if e["event_id"] in leaks:
                 continue
             out.append((llmformat.prompt(rid, e), cb.to_text(forge.map_event(uc, r, e))))
     random.Random(seed).shuffle(out)
     return out
+
+
+def model_format(model_dir):
+    """The text format a trained model writes (models from before llmformat-v2 have no marker)."""
+    p = os.path.join(model_dir, "ldexforge-format.txt")
+    return open(p).read().strip() if os.path.exists(p) else "llmformat-v1"
 
 
 def write_jsonl(path, pairs):

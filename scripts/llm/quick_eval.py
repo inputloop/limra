@@ -26,7 +26,7 @@ def main():
     torch.set_num_threads(4)
     uc = llm_lib.UseCase(a.usecase)
     r = uc.reader(a.reader)
-    cb = llm_lib.llmformat.Codebook(uc)
+    cb = llm_lib.llmformat.Codebook(uc, llm_lib.model_format(a.model))
     if a.tokenizer.endswith(".model"):
         sp = spm.SentencePieceProcessor(model_file=a.tokenizer)
         bos, eos, enc, dec = sp.bos_id(), sp.eos_id(), sp.encode, sp.decode

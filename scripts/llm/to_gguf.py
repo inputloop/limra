@@ -133,7 +133,7 @@ def write(model_dir, tok, out, usecase, reader):
     tok.write(w)
     w.add_string("ldexforge.usecase", os.path.relpath(os.path.abspath(usecase), llm_lib.HERE))
     w.add_string("ldexforge.reader", reader)
-    w.add_string("ldexforge.format", "llmformat-v1")
+    w.add_string("ldexforge.format", llm_lib.model_format(model_dir))
     sd = {k: v.detach().numpy().astype(np.float32) for k, v in m.state_dict().items()}
     nh, nkv = c.num_attention_heads, c.num_key_value_heads
     w.add_tensor("token_embd.weight", sd["model.embed_tokens.weight"])

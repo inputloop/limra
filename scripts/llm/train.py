@@ -158,6 +158,7 @@ def main():
     ap.add_argument("--ctx", type=int, default=1024)
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--seed", type=int, default=9001)
+    ap.add_argument("--format", default="llmformat-v2", choices=llm_lib.llmformat.FORMATS)
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
     torch.manual_seed(a.seed)
@@ -173,7 +174,7 @@ def main():
 
     if a.stage == "base":
         readers = [r.id for r in uc.readers]
-        pairs = llm_lib.make_examples(uc, readers, a.examples, a.seed)
+        pairs = llm_lib.make_examples(uc, readers, a.examples, a.seed, fmt=a.format)
         if a.init_from:              # continue an earlier base run on fresh data, same tokenizer
             sp = spm.SentencePieceProcessor(model_file=os.path.join(a.out, "tokenizer.model"))
             rows = encode(sp, pairs, a.ctx)
@@ -215,7 +216,7 @@ def main():
     if os.path.exists(proofs):        # the hard cases the circular build found for this reader
         with open(proofs) as f:
             extra[a.reader] = [json.loads(l) for l in f]
-    pairs = llm_lib.make_examples(uc, [a.reader], a.examples, a.seed + 17, extra)
+    pairs = llm_lib.make_examples(uc, [a.reader], a.examples, a.seed + 17, extra, a.format)
     rows = encode(sp, pairs, a.ctx, bos, eos)
     log("lora %s: %d examples from %s" % (a.reader, len(rows), base))
     model = LlamaForCausalLM.from_pretrained(base, dtype=torch.float32)
@@ -236,6 +237,8 @@ def main():
     merged = model.merge_and_unload()
     dest = os.path.join(a.out, "merged-" + a.reader)
     merged.save_pretrained(dest, safe_serialization=True)
+    with open(os.path.join(dest, "ldexforge-format.txt"), "w") as f:
+        f.write(a.format + "\n")
     if isinstance(sp, HFTok):         # the merged model ships with its tokenizer (for the GGUF writer)
         sp.t.save_pretrained(dest)
     log("saved %s (merged) and the adapter" % dest)

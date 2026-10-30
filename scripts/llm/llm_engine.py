@@ -41,12 +41,12 @@ def main():
     llm = Llama(model_path=o["-m"], n_ctx=min(ctx, 4096), n_threads=int(o.get("-t", o.get("--threads", "4"))),
                 verbose=False)
     meta = llm.metadata
-    if meta.get("ldexforge.format") != "llmformat-v1":
+    if meta.get("ldexforge.format") not in llmformat.FORMATS:
         sys.stderr.write("%s is not an ldexforge LLM student (no ldexforge.format)\n" % o["-m"])
         sys.exit(2)
     uc = UseCase(os.path.join(HERE, meta["ldexforge.usecase"]))
     reader = meta["ldexforge.reader"]
-    cb = llmformat.Codebook(uc)
+    cb = llmformat.Codebook(uc, meta["ldexforge.format"])
     lock = threading.Lock()
     key, alias = o.get("--api-key"), o.get("--alias", "llm")
 
