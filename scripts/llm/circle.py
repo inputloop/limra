@@ -1,0 +1,76 @@
+"""One turn of the circular build for an LLM student: run the served model (its GGUF, through llama.cpp)
+on the dev pool and the hand-written tests, keep what it gets wrong, and write variants of each failure
+(the use case's own `variants`, labelled later by the oracle) for the next training round.
+
+    build/llm-venv/bin/python scripts/llm/circle.py --usecase U --reader R --gguf R.gguf --round 1 \
+        --out build/llm/U/circle-R-1.jsonl
+
+The same rules as `forge` apply: held-out events (holdout, exam) never feed the generator, variants
+must pass synthetic hygiene, and any variant that shares a person or ID with a scored event is dropped.
+Then: `train.py lora --resume-adapter ... --extra-events <out>`.
+"""
+import argparse
+import json
+import random
+
+from llama_cpp import Llama
+
+import llm_lib
+from ldexforge import forge, gates, llmformat, xmlio
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--usecase", required=True)
+    ap.add_argument("--reader", required=True)
+    ap.add_argument("--gguf", required=True)
+    ap.add_argument("--round", type=int, required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--dev", type=int, default=300)
+    ap.add_argument("--per-failure", type=int, default=12)
+    ap.add_argument("--threads", type=int, default=4)
+    a = ap.parse_args()
+    uc = llm_lib.UseCase(a.usecase)
+    r = uc.reader(a.reader)
+    g = uc.gate
+    ll = Llama(model_path=a.gguf, n_ctx=4096, n_threads=a.threads, verbose=False)
+    cb = llmformat.Codebook(uc, ll.metadata["ldexforge.format"])
+
+    def wrong(ev):
+        ids = [ll.token_bos()] + ll.tokenize(llmformat.prompt(r.id, ev).encode("utf-8"), add_bos=False, special=False)
+        out = []
+        ll.reset()
+        for t in ll.generate(ids, temp=0.0, top_k=1, repeat_penalty=1.0):
+            if t == ll.token_eos() or len(ids) + len(out) >= 4095:
+                break
+            out.append(t)
+        try:
+            got = cb.from_text(ll.detokenize(out).decode("utf-8", errors="replace"))
+        except (ValueError, KeyError):
+            return True
+        return xmlio.canon(got) != xmlio.canon(forge.map_event(uc, r, ev))
+
+    # a fresh dev draw each round (as forge draws fresh dev batches), never the holdout or exam
+    dev = uc.plugin.corpus(g["devSeed"] + 7919 * (100 + a.round), a.dev, "DEVL%02d" % a.round)
+    tests = [t.event for t in uc.tests if t.expect_for(r.id) is not None]
+    failed_tests = [e for e in tests if wrong(e)]
+    failed_dev = [e for e in dev if wrong(e)]
+    print("round %d: tests wrong %d/%d, dev wrong %d/%d" % (a.round, len(failed_tests), len(tests),
+                                                           len(failed_dev), len(dev)), flush=True)
+    rng = random.Random(1000 + a.round)
+    new = []
+    for ev in failed_tests + failed_dev:
+        new.extend(uc.plugin.variants(ev, a.per_failure, rng, "V%02d" % a.round))
+    new = [e for e in new if not gates.synthetic_hygiene([e])]
+    scored = tests + uc.plugin.corpus(g["holdoutSeed"], g["holdout"], "HOLD") + \
+        uc.plugin.corpus(g["examSeed"], g["exam"], "EXAM")
+    leaked = {h.split("event ")[1].split(" ")[0] for h in gates.leakage(new, scored, "held")}
+    new = [e for e in new if e["event_id"] not in leaked]
+    with open(a.out, "w", encoding="utf-8") as f:
+        for e in new:
+            f.write(json.dumps(e) + "\n")
+    print("wrote %d variants (%d dropped as overlapping a scored event) to %s" % (len(new), len(leaked), a.out))
+
+
+if __name__ == "__main__":
+    main()

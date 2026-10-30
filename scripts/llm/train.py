@@ -143,6 +143,8 @@ def main():
     ap.add_argument("--reader")
     ap.add_argument("--base-model", help="for lora: a HF checkpoint dir (default: OUT/base)")
     ap.add_argument("--init-from", help="for base: continue from this checkpoint (fresh data, same tokenizer)")
+    ap.add_argument("--extra-events", action="append", default=[],
+                    help="for lora: JSONL of extra source events (circle.py variants of the model's failures)")
     ap.add_argument("--resume-adapter", help="for lora: keep training this adapter (pass a new --seed for fresh data)")
     ap.add_argument("--examples", type=int, default=6000, help="fresh events per reader")
     ap.add_argument("--epochs", type=int, default=3)
@@ -216,6 +218,10 @@ def main():
     if os.path.exists(proofs):        # the hard cases the circular build found for this reader
         with open(proofs) as f:
             extra[a.reader] = [json.loads(l) for l in f]
+    for path in a.extra_events:       # variants of what the served model got wrong, labelled by the oracle
+        with open(path) as f:
+            extra.setdefault(a.reader, []).extend(json.loads(l) for l in f)
+    log("extra events: %d" % len(extra.get(a.reader, [])))
     pairs = llm_lib.make_examples(uc, [a.reader], a.examples, a.seed + 17, extra, a.format)
     rows = encode(sp, pairs, a.ctx, bos, eos)
     log("lora %s: %d examples from %s" % (a.reader, len(rows), base))
