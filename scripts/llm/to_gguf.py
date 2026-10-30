@@ -187,7 +187,7 @@ def main():
     tok = SPTok(a.tokenizer) if a.tokenizer.endswith(".model") else BPETok(a.tokenizer, a.pre)
     m = write(a.model, tok, a.out, a.usecase, a.reader)
     uc = llm_lib.UseCase(a.usecase)
-    ev = next(t.event for t in uc.tests if t.id == "T03")
+    ev = next((t.event for t in uc.tests if t.id == "T03"), uc.tests[0].event)   # any real prompt will do
     diff, scale, agree, tok_same = verify(m, tok, a.out, llm_lib.llmformat.prompt(a.reader, ev))
     rel = diff / max(scale, 1e-9)
     ok = rel < 2e-3 and agree == 1.0 and tok_same       # float32 kernels differ in summation order
