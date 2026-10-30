@@ -1,28 +1,10 @@
 {
  "holdout_failures_sample": [
   {
-   "event_id": "HOLD00006",
-   "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageID' vs 'BenefitPlanIdentifier'; TransactionDetail[]/TransactionRemark[]/MessageText: 'CoverageNotIdentified' vs 'UnknownCoverage'; TransactionDetail[]/TransactionRemark[]/MessageTypeCode: 'MissingCoverage' vs 'UnknownCoverageOrApplicant')"
-   ]
-  },
-  {
    "event_id": "HOLD00007",
    "problems": [
     "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
     "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
-   "event_id": "HOLD00010",
-   "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageID' vs 'BenefitPlanIdentifier'; TransactionDetail[]/TransactionRemark[]/MessageText: 'CoverageNotIdentified' vs 'UnknownCoverage'; TransactionDetail[]/TransactionRemark[]/MessageTypeCode: 'MissingCoverage' vs 'UnknownCoverageOrApplicant')"
-   ]
-  },
-  {
-   "event_id": "HOLD00011",
-   "problems": [
-    "oracle: differs from the reference mapping (Audit/DependentRecordQuantity: '1' vs '2')"
    ]
   },
   {
@@ -33,30 +15,10 @@
    ]
   },
   {
-   "event_id": "HOLD00027",
-   "problems": [
-    "xsd: <payload>:15: element Employee: Schemas validity error : Element 'Employee': Missing child element(s). Expected is one of ( EmployeeIdentifier, EmployeeName, Dependent, Coverage ).",
-    "conformance: plan None is not in the group's BCM (EI-3.1)",
-    "conformance: BenefitAmount and ElectedBenefitAmount are both needed"
-   ]
-  },
-  {
-   "event_id": "HOLD00029",
-   "problems": [
-    "oracle: differs from the reference mapping (Audit/DependentRecordQuantity: '1' vs '2')"
-   ]
-  },
-  {
    "event_id": "HOLD00034",
    "problems": [
     "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
     "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
-   "event_id": "HOLD00038",
-   "problems": [
-    "oracle: differs from the reference mapping (Audit/DependentRecordQuantity: '3' vs '2')"
    ]
   },
   {
@@ -65,24 +27,32 @@
     "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
     "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
    ]
+  },
+  {
+   "event_id": "HOLD00090",
+   "problems": [
+    "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   ]
+  },
+  {
+   "event_id": "HOLD00098",
+   "problems": [
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.83,
+ "holdout_rate": 0.94,
  "model": "ldex-eois-ci-llm-orbit-benefits:v1",
  "payload_problems": {
-  "conformance": 12,
+  "conformance": 6,
   "minimum-necessary": 0,
   "phi-leak": 0,
-  "xsd": 2
+  "xsd": 0
  },
  "reader": "ORBIT-BENEFITS",
  "test_failures": {
-  "E13": [
-   "expect: reason UnknownCoverage, got CoverageNotIdentified",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'BenefitPlanIdentifier', got 'CoverageID'",
-   "expect: TransactionDetail[]/TransactionRemark[]/MessageTypeCode = 'UnknownCoverageOrApplicant', got 'MissingCoverage'"
-  ],
   "E14": [
    "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
    "expect: should be rejected (NothingPended), was accepted",
@@ -93,7 +63,7 @@
    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ]
  },
- "tests": "17/20",
+ "tests": "18/20",
  "use_case": "LDEX-EOIS-CI",
  "verdict": "FAIL"
 }
