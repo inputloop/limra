@@ -170,9 +170,13 @@ def verify(m, tok, out, prompt_text):
     diff = float(np.max(np.abs(got - ref)))
     scale = float(np.max(np.abs(ref)))
     same_argmax = float(np.mean(got.argmax(-1) == ref.argmax(-1)))
+    # a differing top token is a float tie only if torch itself scores llama.cpp's pick within the error
+    rows = np.arange(len(ids))
+    margin = ref[rows, ref.argmax(-1)] - ref[rows, got.argmax(-1)]
+    ties_only = bool(np.all(margin <= 2 * diff))
     # tokenizer agreement too: llama.cpp must cut the text exactly as SentencePiece does
     tok_same = [tok.bos] + ll.tokenize(prompt_text.encode("utf-8"), add_bos=False, special=False) == ids
-    return diff, scale, same_argmax, tok_same
+    return diff, scale, same_argmax, tok_same, ties_only, float(margin.max())
 
 
 def main():
@@ -188,13 +192,13 @@ def main():
     m = write(a.model, tok, a.out, a.usecase, a.reader)
     uc = llm_lib.UseCase(a.usecase)
     ev = next((t.event for t in uc.tests if t.id == "T03"), uc.tests[0].event)   # any real prompt will do
-    diff, scale, agree, tok_same = verify(m, tok, a.out, llm_lib.llmformat.prompt(a.reader, ev))
+    diff, scale, agree, tok_same, ties_only, worst = verify(m, tok, a.out, llm_lib.llmformat.prompt(a.reader, ev))
     rel = diff / max(scale, 1e-9)
-    ok = rel < 2e-3 and agree == 1.0 and tok_same       # float32 kernels differ in summation order
+    ok = rel < 2e-3 and ties_only and tok_same       # float32 kernels differ in summation order
     print("wrote %s (%.1f MB); max |logit diff| llama.cpp vs torch = %.2e (%.3f%% of max |logit| %.1f); "
-          "argmax agreement %.1f%%; tokenizer %s; %s"
-          % (a.out, os.path.getsize(a.out) / 1e6, diff, 100 * rel, scale, 100 * agree,
-             "identical" if tok_same else "DIFFERS", "MATCH" if ok else "MISMATCH"))
+          "argmax agreement %.1f%% (largest torch margin at a disagreement %.2e: %s); tokenizer %s; %s"
+          % (a.out, os.path.getsize(a.out) / 1e6, diff, 100 * rel, scale, 100 * agree, worst,
+             "float ties only" if ties_only else "REAL DISAGREEMENT", "identical" if tok_same else "DIFFERS", "MATCH" if ok else "MISMATCH"))
     sys.exit(0 if ok else 1)
 
 
