@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp:TransmissionResponse xmlns:rsp="https://ldex.limra.com/xsd/1.0/LDExRSP">
+  <TransmissionGUID>RSP-EC14</TransmissionGUID>
+  <TransmissionStatusCode>Failure</TransmissionStatusCode>
+  <CreationDateTime>2027-02-15T10:00:00Z</CreationDateTime>
+  <TransactionDetail>
+    <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+    <EmployeePartyID>E200014</EmployeePartyID>
+    <TransactionRemark>
+      <EntityCode>Employer</EntityCode>
+      <EntityReferenceID>EC14</EntityReferenceID>
+      <FieldName>EmployerPartyID</FieldName>
+      <RemarkStatusCode>Error</RemarkStatusCode>
+      <MessageTypeCode>InvalidMasterAgreementNumber</MessageTypeCode>
+      <MessageText>EmployerNotFound</MessageText>
+    </TransactionRemark>
+  </TransactionDetail>
+</rsp:TransmissionResponse>

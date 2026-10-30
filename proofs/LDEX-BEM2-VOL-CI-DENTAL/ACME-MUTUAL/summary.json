@@ -1,5 +1,5 @@
 {
- "corpus_size": 738,
+ "corpus_size": 962,
  "exam_rate": 1.0,
  "falsifiers": {
   "F1-no-phi-leak": true,
@@ -17,10 +17,10 @@
   "F9-training-is-reproducible": true
  },
  "holdout_rate": 1.0,
- "iterations": 21,
+ "iterations": 26,
  "reader": "ACME-MUTUAL",
  "tests": "22/22",
  "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
  "verdict": "PASS",
- "weights_sha256": "5fc5c87337c9bf3bcc2fa32cd0914739bc140dc07c89303b02974c26037301f3"
+ "weights_sha256": "db0bd781d5598efe7b6f33eaeeab8c9bbb47c6b21b651baff4fe8e8a707c64b7"
 }

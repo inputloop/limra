@@ -2,14 +2,14 @@ ldexforge proof run
 python: Python 3.13.17
 xmllint: xmllint: using libxml version 20914
 go: go version go1.24.7 linux/amd64
-commit: bac4e16
+commit: 7304320
 LDEx packages: LDExBenefitsConfigurationManagement_1.0.2025.08.18 LDExBenefitsEnrollmentManagement_1.3.2026.08.19 LDExBenefitsEnrollmentManagement_2.0.2024.09.13 LDExEvidenceOfInsurabilityStatus_1.1.2022.12.31 
 LDEx MANIFEST.sha256: 1d67c2b3b0d018f2f4ba4ae0da902a767f18661a413afc1587c9a84b93cf5ae5
 
 ### unit tests
-......................
+................................
 ----------------------------------------------------------------------
-Ran 22 tests in 1.270s
+Ran 32 tests in 2.465s
 
 OK
 PASS unit tests
@@ -21,7 +21,7 @@ PASS VOL-CI-DENTAL: oracle agrees with the hand-written test cases
 ### VOL-CI-DENTAL: HIPAA preflight of reader specs and runtime
 PASS sender BENADMIN-ORBIT declares its HIPAA role [45 CFR 160.103]
 PASS use case names PHI-only source fields that may never be sent [45 CFR 164.502(b), 164.514(d)]
-PASS ACME-MUTUAL: business associate agreement on file [45 CFR 164.502(e), 164.504(e)]
+PASS ACME-MUTUAL: business associate agreement on file [45 CFR 164.502(e), 164.504(e), 164.314(a)]
 PASS ACME-MUTUAL: minimum necessary applied [45 CFR 164.502(b)]
 PASS ACME-MUTUAL: transmission encrypted, TLS >= 1.2 [45 CFR 164.312(e)(1); NIST SP 800-52r2]
 PASS ACME-MUTUAL: encryption at rest [45 CFR 164.312(a)(2)(iv); required, not addressable, in the 2025 NPRM]
@@ -29,7 +29,7 @@ PASS ACME-MUTUAL: multi-factor authentication [2025 NPRM proposed 164.312(f)]
 PASS ACME-MUTUAL: audit controls [45 CFR 164.312(b)]
 PASS ACME-MUTUAL: retention and disposal [45 CFR 164.310(d)(2)(i)]
 INFO ACME-MUTUAL: if a covered entity asks for HIPAA X12 834 enrollment instead, the health plan must support it (45 CFR 162.925); LDEx runs by trading-partner agreement
-PASS NORTHWIND-DENTAL: business associate agreement on file [45 CFR 164.502(e), 164.504(e)]
+PASS NORTHWIND-DENTAL: business associate agreement on file [45 CFR 164.502(e), 164.504(e), 164.314(a)]
 PASS NORTHWIND-DENTAL: minimum necessary applied [45 CFR 164.502(b)]
 PASS NORTHWIND-DENTAL: transmission encrypted, TLS >= 1.2 [45 CFR 164.312(e)(1); NIST SP 800-52r2]
 PASS NORTHWIND-DENTAL: encryption at rest [45 CFR 164.312(a)(2)(iv); required, not addressable, in the 2025 NPRM]
@@ -75,27 +75,25 @@ PASS VOL-CI-DENTAL: HIPAA preflight of reader specs and runtime
     F10-audit-ledger-intact                  pass
     F11-final-exam-on-never-seen-events      pass
     final exam: 100.00% of 2000 never-seen events exactly right
-== ACME-MUTUAL: PASS after 11 iteration(s), corpus 674, weights c0173170380f29b3
+== ACME-MUTUAL: PASS after 11 iteration(s), corpus 674, weights ab7078e4accd29e9
 == VOL-CI-DENTAL / NORTHWIND-DENTAL
   iter  0  corpus    6  tests 0/20  holdout   1.7%  dev-fail 296  fail: T01 T02 T03 T04 T05 T06 T07 T08
-  iter  1  corpus  166  tests 19/20  holdout  73.0%  dev-fail  63  fail: T02
-  iter  2  corpus  326  tests 20/20  holdout  88.7%  dev-fail  21  
-  iter  3  corpus  410  tests 20/20  holdout  95.7%  dev-fail   4  
-  iter  4  corpus  426  tests 20/20  holdout  97.0%  dev-fail   0  
+  iter  1  corpus  166  tests 20/20  holdout  74.0%  dev-fail  64  
+  iter  2  corpus  326  tests 20/20  holdout  89.0%  dev-fail  21  
+  iter  3  corpus  410  tests 20/20  holdout  97.3%  dev-fail   0  
   nothing left to learn from in the dev pool; drew 300 more dev events
-  iter  5  corpus  426  tests 20/20  holdout  97.0%  dev-fail  17  
-  iter  6  corpus  494  tests 20/20  holdout  93.0%  dev-fail  33  
-  iter  7  corpus  626  tests 20/20  holdout  99.3%  dev-fail   1  
-  iter  8  corpus  630  tests 20/20  holdout  99.3%  dev-fail   0  
+  iter  4  corpus  410  tests 20/20  holdout  97.3%  dev-fail  15  
+  iter  5  corpus  470  tests 20/20  holdout  93.0%  dev-fail  33  
+  iter  6  corpus  602  tests 20/20  holdout  99.3%  dev-fail   0  
   nothing left to learn from in the dev pool; drew 300 more dev events
-  iter  9  corpus  630  tests 20/20  holdout  99.3%  dev-fail   2  
-  iter 10  corpus  638  tests 20/20  holdout  99.7%  dev-fail   0  
+  iter  7  corpus  602  tests 20/20  holdout  99.3%  dev-fail   1  
+  iter  8  corpus  606  tests 20/20  holdout  99.7%  dev-fail   0  
   nothing left to learn from in the dev pool; drew 300 more dev events
-  iter 11  corpus  638  tests 20/20  holdout  99.7%  dev-fail   1  
-  iter 12  corpus  642  tests 20/20  holdout 100.0%  dev-fail   0  
+  iter  9  corpus  606  tests 20/20  holdout  99.7%  dev-fail   1  
+  iter 10  corpus  610  tests 20/20  holdout 100.0%  dev-fail   0  
     fresh dev batch 4: 1 of 300 wrong
-  iter 13  corpus  646  tests 20/20  holdout  98.7%  dev-fail  50  
-  iter 14  corpus  806  tests 20/20  holdout 100.0%  dev-fail   0  
+  iter 11  corpus  614  tests 20/20  holdout  99.7%  dev-fail   8  
+  iter 12  corpus  646  tests 20/20  holdout 100.0%  dev-fail   0  
     fresh dev batch 5: 0 of 300 wrong
     fresh dev batch 6: 0 of 300 wrong
     fresh dev batch 7: 0 of 300 wrong
@@ -112,7 +110,7 @@ PASS VOL-CI-DENTAL: HIPAA preflight of reader specs and runtime
     F10-audit-ledger-intact                  pass
     F11-final-exam-on-never-seen-events      pass
     final exam: 100.00% of 2000 never-seen events exactly right
-== NORTHWIND-DENTAL: PASS after 14 iteration(s), corpus 806, weights 0af6448bc60da7a1
+== NORTHWIND-DENTAL: PASS after 12 iteration(s), corpus 646, weights d57560174ebe2ed6
 PASS VOL-CI-DENTAL: circular build (train, test, falsify, generate) for every reader
 
 ### VOL-CI-DENTAL: audit ledger intact: proofs/VOL-CI-DENTAL/ACME-MUTUAL/ledger.jsonl
@@ -128,50 +126,48 @@ wrote 674 chat examples to build/VOL-CI-DENTAL-ACME-MUTUAL.sft.jsonl (system pro
 PASS VOL-CI-DENTAL: export SFT chat data for an LLM student: ACME-MUTUAL
 
 ### VOL-CI-DENTAL: export SFT chat data for an LLM student: NORTHWIND-DENTAL
-wrote 806 chat examples to build/VOL-CI-DENTAL-NORTHWIND-DENTAL.sft.jsonl (system prompt in build/VOL-CI-DENTAL-NORTHWIND-DENTAL.sft.jsonl.system.txt)
+wrote 646 chat examples to build/VOL-CI-DENTAL-NORTHWIND-DENTAL.sft.jsonl (system prompt in build/VOL-CI-DENTAL-NORTHWIND-DENTAL.sft.jsonl.system.txt)
 PASS VOL-CI-DENTAL: export SFT chat data for an LLM student: NORTHWIND-DENTAL
 
 ### VOL-CI-DENTAL: serve the trained students through DreamReader and gate them over its API
 dreamreader: dreamreader (dreamReader, Go working copy) 1.5.4+corwin.6
-installed vol-ci-dental-acme-mutual:v1 -> T/home/.dreamreader/models/blobs/sha256-8edd3c6b29a227f4f66dbb051122b408a9c9d8fb9df4ac1814834197869d1bb5
-installed vol-ci-dental-northwind-dental:v1 -> T/home/.dreamreader/models/blobs/sha256-28c0209fb98e8d4c7a5fbcb6998b95936d1d16d6af8e44d8ca3ae0d41d7eca73
+installed vol-ci-dental-acme-mutual:v1 -> T/home/.dreamreader/models/blobs/sha256-08447844e368076849d64e7a1d5a449f9e893f057b4919607a7d15332d8ee5d2
+installed vol-ci-dental-northwind-dental:v1 -> T/home/.dreamreader/models/blobs/sha256-2e8751dc13014b1a42095436e61f9d001fe85a71c8d1c382f7730b4d6335bbaf
 health: {"models_loaded":null,"service":"dreamreader","status":"ok","version":"1.5.4"}
 models: vol-ci-dental-acme-mutual:v1 vol-ci-dental-northwind-dental:v1
-== one request through DreamReader: test case T06 (critical illness over guaranteed issue) for ACME-MUTUAL
+== one request through DreamReader: test case T01 for ACME-MUTUAL
 <?xml version="1.0" encoding="UTF-8"?>
 <BenefitsEnrollment xmlns="urn:inputloop:ldex-shaped:bem:1" schemaVersion="1.0">
   <Header>
-    <TransmissionID>TC06</TransmissionID>
-    <CreationDateTime>2026-11-02T09:05:00Z</CreationDateTime>
+    <TransmissionID>TC01</TransmissionID>
+    <CreationDateTime>2026-11-02T09:00:00Z</CreationDateTime>
     <SenderID>BENADMIN-ORBIT</SenderID>
     <ReceiverID>ACME-MUTUAL</ReceiverID>
     <UseCaseID>VOL-CI-DENTAL</UseCaseID>
     <TestIndicator>true</TestIndicator>
   </Header>
   <Transaction>
-    <TransactionID>TC06</TransactionID>
+    <TransactionID>TC01</TransactionID>
     <TransactionTypeCode>Add</TransactionTypeCode>
     <Employer>
       <GroupNumber>G-40001</GroupNumber>
     </Employer>
     <Member>
-      <MemberID>E100006</MemberID>
+      <MemberID>E100001</MemberID>
       <Person>
-        <FirstName>Tamsin</FirstName>
-        <LastName>Cobblestone</LastName>
-        <BirthDate>1971-06-16</BirthDate>
+        <FirstName>Avery</FirstName>
+        <LastName>Quillfeather</LastName>
+        <BirthDate>1985-03-14</BirthDate>
         <GenderCode>Female</GenderCode>
-        <SSN>912-34-0006</SSN>
+        <SSN>912-34-0001</SSN>
       </Person>
-      <HireDate>2005-05-05</HireDate>
+      <HireDate>2019-06-01</HireDate>
     </Member>
     <Coverage>
-      <ProductTypeCode>CriticalIllness</ProductTypeCode>
-      <PlanID>ACM-CI-PLS27</PlanID>
+      <ProductTypeCode>Dental</ProductTypeCode>
+      <PlanID>ACM-DPPO-H27</PlanID>
       <CoverageTierCode>EmployeeOnly</CoverageTierCode>
-      <ElectedAmount>30000</ElectedAmount>
-      <ApprovedAmount>20000</ApprovedAmount>
-      <CoverageStatusCode>PendingEOI</CoverageStatusCode>
+      <CoverageStatusCode>Active</CoverageStatusCode>
       <EffectiveDate>2027-01-01</EffectiveDate>
     </Coverage>
   </Transaction>
@@ -187,11 +183,13 @@ tests 20/20  holdout 100.0%  problems {'xsd': 0, 'phi-leak': 0, 'minimum-necessa
 verdict: PASS (via DreamReader model vol-ci-dental-northwind-dental:v1)
 == dreamreader log
 loading vol-ci-dental-acme-mutual:v1 (backend cpu, ctx 16384, port P)
-loaded vol-ci-dental-acme-mutual:v1 in 304ms
+loaded vol-ci-dental-acme-mutual:v1 in 302ms
 unloading vol-ci-dental-acme-mutual:v1 (idle 0s)
 loading vol-ci-dental-northwind-dental:v1 (backend cpu, ctx 16384, port P)
 loaded vol-ci-dental-northwind-dental:v1 in 302ms
 PASS VOL-CI-DENTAL: serve the trained students through DreamReader and gate them over its API
+
+SKIP VOL-CI-DENTAL: no trained LLM students for this use case in build/llm/VOL-CI-DENTAL (scripts/llm/train.py)
 
 ### LDEX-BEM2-VOL-CI-DENTAL: oracle agrees with the hand-written test cases
 oracle vs hand-written tests: PASS
@@ -200,7 +198,7 @@ PASS LDEX-BEM2-VOL-CI-DENTAL: oracle agrees with the hand-written test cases
 ### LDEX-BEM2-VOL-CI-DENTAL: HIPAA preflight of reader specs and runtime
 PASS sender BENADMIN-ORBIT declares its HIPAA role [45 CFR 160.103]
 PASS use case names PHI-only source fields that may never be sent [45 CFR 164.502(b), 164.514(d)]
-PASS ACME-MUTUAL: business associate agreement on file [45 CFR 164.502(e), 164.504(e)]
+PASS ACME-MUTUAL: business associate agreement on file [45 CFR 164.502(e), 164.504(e), 164.314(a)]
 PASS ACME-MUTUAL: minimum necessary applied [45 CFR 164.502(b)]
 PASS ACME-MUTUAL: transmission encrypted, TLS >= 1.2 [45 CFR 164.312(e)(1); NIST SP 800-52r2]
 PASS ACME-MUTUAL: encryption at rest [45 CFR 164.312(a)(2)(iv); required, not addressable, in the 2025 NPRM]
@@ -208,7 +206,7 @@ PASS ACME-MUTUAL: multi-factor authentication [2025 NPRM proposed 164.312(f)]
 PASS ACME-MUTUAL: audit controls [45 CFR 164.312(b)]
 PASS ACME-MUTUAL: retention and disposal [45 CFR 164.310(d)(2)(i)]
 INFO ACME-MUTUAL: if a covered entity asks for HIPAA X12 834 enrollment instead, the health plan must support it (45 CFR 162.925); LDEx runs by trading-partner agreement
-PASS NORTHWIND-DENTAL: business associate agreement on file [45 CFR 164.502(e), 164.504(e)]
+PASS NORTHWIND-DENTAL: business associate agreement on file [45 CFR 164.502(e), 164.504(e), 164.314(a)]
 PASS NORTHWIND-DENTAL: minimum necessary applied [45 CFR 164.502(b)]
 PASS NORTHWIND-DENTAL: transmission encrypted, TLS >= 1.2 [45 CFR 164.312(e)(1); NIST SP 800-52r2]
 PASS NORTHWIND-DENTAL: encryption at rest [45 CFR 164.312(a)(2)(iv); required, not addressable, in the 2025 NPRM]
@@ -233,23 +231,28 @@ PASS LDEX-BEM2-VOL-CI-DENTAL: HIPAA preflight of reader specs and runtime
   iter  6  corpus  510  tests 22/22  holdout  99.0%  dev-fail   8  
   iter  7  corpus  542  tests 22/22  holdout  97.7%  dev-fail  12  
   iter  8  corpus  590  tests 22/22  holdout  98.3%  dev-fail   3  
-  iter  9  corpus  602  tests 22/22  holdout  99.3%  dev-fail   7  
-  iter 10  corpus  630  tests 22/22  holdout  98.7%  dev-fail   8  
-  iter 11  corpus  662  tests 22/22  holdout  99.0%  dev-fail   7  
-  iter 12  corpus  690  tests 22/22  holdout  99.0%  dev-fail   7  
-  iter 13  corpus  718  tests 22/22  holdout  99.7%  dev-fail   0  
+  iter  9  corpus  602  tests 22/22  holdout  99.3%  dev-fail  10  
+  iter 10  corpus  642  tests 22/22  holdout  99.3%  dev-fail   9  
+  iter 11  corpus  678  tests 22/22  holdout  99.3%  dev-fail   9  
+  iter 12  corpus  714  tests 22/22  holdout  99.3%  dev-fail   7  
+  iter 13  corpus  742  tests 22/22  holdout  99.3%  dev-fail   8  
+  iter 14  corpus  774  tests 22/22  holdout  99.3%  dev-fail   8  
+  iter 15  corpus  806  tests 22/22  holdout  99.0%  dev-fail   8  
+  iter 16  corpus  838  tests 22/22  holdout  99.0%  dev-fail   8  
+  iter 17  corpus  870  tests 22/22  holdout  99.7%  dev-fail   0  
   nothing left to learn from in the dev pool; drew 300 more dev events
-  iter 14  corpus  718  tests 22/22  holdout  99.7%  dev-fail   1  
-  iter 15  corpus  722  tests 22/22  holdout 100.0%  dev-fail   0  
+  iter 18  corpus  870  tests 22/22  holdout  99.7%  dev-fail   1  
+  iter 19  corpus  874  tests 22/22  holdout  97.3%  dev-fail  18  
+  iter 20  corpus  946  tests 22/22  holdout 100.0%  dev-fail   0  
     fresh dev batch 3: 1 of 300 wrong
-  iter 16  corpus  726  tests 22/22  holdout  99.3%  dev-fail   1  
-  iter 17  corpus  730  tests 22/22  holdout  99.7%  dev-fail   0  
+  iter 21  corpus  950  tests 22/22  holdout  99.3%  dev-fail   1  
+  iter 22  corpus  954  tests 22/22  holdout  99.7%  dev-fail   0  
   nothing left to learn from in the dev pool; drew 300 more dev events
-  iter 18  corpus  730  tests 22/22  holdout  99.7%  dev-fail   1  
-  iter 19  corpus  734  tests 22/22  holdout  99.7%  dev-fail   0  
+  iter 23  corpus  954  tests 22/22  holdout  99.7%  dev-fail   1  
+  iter 24  corpus  958  tests 22/22  holdout  99.7%  dev-fail   0  
   nothing left to learn from in the dev pool; drew 300 more dev events
-  iter 20  corpus  734  tests 22/22  holdout  99.7%  dev-fail   1  
-  iter 21  corpus  738  tests 22/22  holdout 100.0%  dev-fail   0  
+  iter 25  corpus  958  tests 22/22  holdout  99.7%  dev-fail   1  
+  iter 26  corpus  962  tests 22/22  holdout 100.0%  dev-fail   0  
     fresh dev batch 6: 0 of 300 wrong
     fresh dev batch 7: 0 of 300 wrong
     fresh dev batch 8: 0 of 300 wrong
@@ -267,7 +270,7 @@ PASS LDEX-BEM2-VOL-CI-DENTAL: HIPAA preflight of reader specs and runtime
     F11-final-exam-on-never-seen-events      pass
     F12-schema-gate-agrees-with-standard-body-artifacts pass
     final exam: 100.00% of 2000 never-seen events exactly right
-== ACME-MUTUAL: PASS after 21 iteration(s), corpus 738, weights 5fc5c87337c9bf3b
+== ACME-MUTUAL: PASS after 26 iteration(s), corpus 962, weights db0bd781d5598efe
 == LDEX-BEM2-VOL-CI-DENTAL / NORTHWIND-DENTAL
   iter  0  corpus    6  tests 2/22  holdout   1.0%  dev-fail 298  fail: T02 T03 T04 T05 T06 T07 T09 T10
   iter  1  corpus  166  tests 20/22  holdout  56.7%  dev-fail 120  fail: T01 T08
@@ -311,27 +314,58 @@ ledger intact
 PASS LDEX-BEM2-VOL-CI-DENTAL: audit ledger intact: proofs/LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL/ledger.jsonl
 
 ### LDEX-BEM2-VOL-CI-DENTAL: export SFT chat data for an LLM student: ACME-MUTUAL
-wrote 738 chat examples to build/LDEX-BEM2-VOL-CI-DENTAL-ACME-MUTUAL.sft.jsonl (system prompt in build/LDEX-BEM2-VOL-CI-DENTAL-ACME-MUTUAL.sft.jsonl.system.txt)
+wrote 962 chat examples to build/LDEX-BEM2-VOL-CI-DENTAL-ACME-MUTUAL.sft.jsonl (system prompt in build/LDEX-BEM2-VOL-CI-DENTAL-ACME-MUTUAL.sft.jsonl.system.txt)
 PASS LDEX-BEM2-VOL-CI-DENTAL: export SFT chat data for an LLM student: ACME-MUTUAL
 
 ### LDEX-BEM2-VOL-CI-DENTAL: export SFT chat data for an LLM student: NORTHWIND-DENTAL
 wrote 646 chat examples to build/LDEX-BEM2-VOL-CI-DENTAL-NORTHWIND-DENTAL.sft.jsonl (system prompt in build/LDEX-BEM2-VOL-CI-DENTAL-NORTHWIND-DENTAL.sft.jsonl.system.txt)
 PASS LDEX-BEM2-VOL-CI-DENTAL: export SFT chat data for an LLM student: NORTHWIND-DENTAL
 
+### LDEX-BEM2-VOL-CI-DENTAL: batch files (merge, audit, integrity, round trip, split, response, snapshots)
+== ACME-MUTUAL batch: PASS (135 accepted, 48 rejected events)
+    B1-student-batch-equals-oracle-batch       pass
+    B2-schema-and-integrity                    pass
+    B3-lossless-round-trip                     pass
+    B4-later-record-replaces-earlier           pass
+    B5-split-by-partner-limit                  pass
+    B6-one-response-for-the-batch              pass
+    B7-snapshots-report-terminations-once      pass
+    B8-planted-file-defects-caught             pass
+    B2: []
+    B4: 30 later records folded over day-1 coverages with the same CoverageID
+    B5: partner maxEmployees 50: 2 file(s) for 91 employees; split at 50: 2 files of [50, 41]
+    B6: 48 rejected of 183 events, status Partial
+    B7: ActivesOnly 1 file(s); first FullFile carries 51 termination(s); second carries 0
+== NORTHWIND-DENTAL batch: PASS (51 accepted, 132 rejected events)
+    B1-student-batch-equals-oracle-batch       pass
+    B2-schema-and-integrity                    pass
+    B3-lossless-round-trip                     pass
+    B4-later-record-replaces-earlier           pass
+    B5-split-by-partner-limit                  pass
+    B6-one-response-for-the-batch              pass
+    B7-snapshots-report-terminations-once      pass
+    B8-planted-file-defects-caught             pass
+    B2: []
+    B4: 16 later records folded over day-1 coverages with the same CoverageID
+    B5: partner maxEmployees 25: 3 file(s) for 51 employees; split at 25: 3 files of [25, 25, 1]
+    B6: 132 rejected of 183 events, status Partial
+    B7: ActivesOnly 1 file(s); first FullFile carries 23 termination(s); second carries 0
+PASS LDEX-BEM2-VOL-CI-DENTAL: batch files (merge, audit, integrity, round trip, split, response, snapshots)
+
 ### LDEX-BEM2-VOL-CI-DENTAL: serve the trained students through DreamReader and gate them over its API
 dreamreader: dreamreader (dreamReader, Go working copy) 1.5.4+corwin.6
-installed ldex-bem2-vol-ci-dental-acme-mutual:v1 -> T/home/.dreamreader/models/blobs/sha256-b12e440d963c0719329ee5da040d778f0f8eef3f2d9f9e17ebfad3023c0a8da2
+installed ldex-bem2-vol-ci-dental-acme-mutual:v1 -> T/home/.dreamreader/models/blobs/sha256-cc423a31249de79bcff9cdb7f960db68d2bb4ff08bd297c54ac4a5af2efa3eab
 installed ldex-bem2-vol-ci-dental-northwind-dental:v1 -> T/home/.dreamreader/models/blobs/sha256-cd3918334e4b7f9584b9d58730dccb64480bae246b6a697b41044e4e5690fd73
 health: {"models_loaded":null,"service":"dreamreader","status":"ok","version":"1.5.4"}
 models: ldex-bem2-vol-ci-dental-acme-mutual:v1 ldex-bem2-vol-ci-dental-northwind-dental:v1
-== one request through DreamReader: test case T06 (critical illness over guaranteed issue) for ACME-MUTUAL
+== one request through DreamReader: test case T01 for ACME-MUTUAL
 <?xml version="1.0" encoding="UTF-8"?>
 <bem:Transmission xmlns:bem="https://ldex.limra.com/schemas/LDExBEM">
-  <TransmissionGUID>TC06</TransmissionGUID>
+  <TransmissionGUID>TC01</TransmissionGUID>
   <SenderName>Orbit Benefits</SenderName>
   <SenderPlatformName>Orbit Enroll</SenderPlatformName>
   <ReceiverName>Acme Mutual Life and Health</ReceiverName>
-  <CreationDateTime>2026-11-02T09:05:00Z</CreationDateTime>
+  <CreationDateTime>2026-11-02T09:00:00Z</CreationDateTime>
   <TestProductionCode>Test</TestProductionCode>
   <TransmissionTypeCode>ChangesOnly</TransmissionTypeCode>
   <SchemaVersionIdentifier>2.0.2024.09.13</SchemaVersionIdentifier>
@@ -348,53 +382,49 @@ models: ldex-bem2-vol-ci-dental-acme-mutual:v1 ldex-bem2-vol-ci-dental-northwind
     </CarrierMasterAgreementNumber>
     <EmployerName>Orbitville Tooling Inc</EmployerName>
     <Employee>
-      <EmployeePartyID>E100006</EmployeePartyID>
-      <EmployeeSocialSecurityNumber>912-34-0006</EmployeeSocialSecurityNumber>
+      <EmployeePartyID>E100001</EmployeePartyID>
+      <EmployeeSocialSecurityNumber>912-34-0001</EmployeeSocialSecurityNumber>
       <EmployeeName>
-        <FirstName>Tamsin</FirstName>
-        <LastName>Cobblestone</LastName>
+        <FirstName>Avery</FirstName>
+        <LastName>Quillfeather</LastName>
       </EmployeeName>
       <EmployeeGenderCode>Female</EmployeeGenderCode>
-      <EmployeeBirthDate>1971-06-16</EmployeeBirthDate>
+      <EmployeeBirthDate>1985-03-14</EmployeeBirthDate>
       <EmployeeMailingAddress>
-        <FirstLineAddress>16 Larch Lane</FirstLineAddress>
+        <FirstLineAddress>11 Larch Lane</FirstLineAddress>
         <CityName>Orbitville</CityName>
         <StateProvinceCode>CT</StateProvinceCode>
-        <PostalCode>06106</PostalCode>
+        <PostalCode>06101</PostalCode>
       </EmployeeMailingAddress>
       <EmploymentInformation>
-        <OriginalHireDate>2005-05-05</OriginalHireDate>
+        <OriginalHireDate>2019-06-01</OriginalHireDate>
         <EmploymentTypeCode>FullTime</EmploymentTypeCode>
         <EmploymentStatusCode>Active</EmploymentStatusCode>
       </EmploymentInformation>
       <Event>
-        <EventID>TC06</EventID>
+        <EventID>TC01</EventID>
         <EventTypeCode>Coverage</EventTypeCode>
         <EventTypeReasonCode>NewHireEnrollment</EventTypeReasonCode>
         <EventDate>2026-12-01</EventDate>
       </Event>
       <Coverage>
-        <CoverageID>CV-TC06</CoverageID>
-        <ProductTypeCode>CriticalIllness</ProductTypeCode>
-        <BenefitPlanIdentifier>ACM-CI-PLS27</BenefitPlanIdentifier>
+        <CoverageID>CV-TC01</CoverageID>
+        <ProductTypeCode>Dental</ProductTypeCode>
+        <BenefitPlanIdentifier>ACM-DPPO-H27</BenefitPlanIdentifier>
         <CoverageEffectiveDate>2027-01-01</CoverageEffectiveDate>
         <CoverageTierCode>Employee</CoverageTierCode>
-        <BenefitAmount>20000</BenefitAmount>
         <CarrierID>ACME-MUTUAL</CarrierID>
-        <ElectedCoverage>
-          <ElectedBenefitAmount>30000</ElectedBenefitAmount>
-        </ElectedCoverage>
         <CoverageInsured>
-          <InsuredPartyID>E100006</InsuredPartyID>
+          <InsuredPartyID>E100001</InsuredPartyID>
           <PrimaryInsuredIndicator>true</PrimaryInsuredIndicator>
           <InsuredCoverageEffectiveDate>2027-01-01</InsuredCoverageEffectiveDate>
         </CoverageInsured>
-        <CoverageEventID>TC06</CoverageEventID>
+        <CoverageEventID>TC01</CoverageEventID>
       </Coverage>
     </Employee>
   </Employer>
   <Audit>
-    <AuditID>AUD-TC06</AuditID>
+    <AuditID>AUD-TC01</AuditID>
     <EmployerRecordQuantity>1</EmployerRecordQuantity>
     <EmployeeRecordQuantity>1</EmployeeRecordQuantity>
     <DependentRecordQuantity>0</DependentRecordQuantity>
@@ -416,7 +446,226 @@ loading ldex-bem2-vol-ci-dental-acme-mutual:v1 (backend cpu, ctx 16384, port P)
 loaded ldex-bem2-vol-ci-dental-acme-mutual:v1 in 302ms
 unloading ldex-bem2-vol-ci-dental-acme-mutual:v1 (idle 0s)
 loading ldex-bem2-vol-ci-dental-northwind-dental:v1 (backend cpu, ctx 16384, port P)
-loaded ldex-bem2-vol-ci-dental-northwind-dental:v1 in 302ms
+loaded ldex-bem2-vol-ci-dental-northwind-dental:v1 in 305ms
 PASS LDEX-BEM2-VOL-CI-DENTAL: serve the trained students through DreamReader and gate them over its API
+
+SKIP LDEX-BEM2-VOL-CI-DENTAL: no trained LLM students for this use case in build/llm/LDEX-BEM2-VOL-CI-DENTAL (scripts/llm/train.py)
+
+### LDEX-EOIS-CI: oracle agrees with the hand-written test cases
+oracle vs hand-written tests: PASS
+PASS LDEX-EOIS-CI: oracle agrees with the hand-written test cases
+
+### LDEX-EOIS-CI: HIPAA preflight of reader specs and runtime
+PASS sender ACME-MUTUAL declares its HIPAA role [45 CFR 160.103]
+PASS use case names PHI-only source fields that may never be sent [45 CFR 164.502(b), 164.514(d)]
+PASS ORBIT-BENEFITS: business associate agreement on file [45 CFR 164.502(e), 164.504(e), 164.314(a)]
+PASS ORBIT-BENEFITS: minimum necessary applied [45 CFR 164.502(b)]
+PASS ORBIT-BENEFITS: transmission encrypted, TLS >= 1.2 [45 CFR 164.312(e)(1); NIST SP 800-52r2]
+PASS ORBIT-BENEFITS: encryption at rest [45 CFR 164.312(a)(2)(iv); required, not addressable, in the 2025 NPRM]
+PASS ORBIT-BENEFITS: multi-factor authentication [2025 NPRM proposed 164.312(f)]
+PASS ORBIT-BENEFITS: audit controls [45 CFR 164.312(b)]
+PASS ORBIT-BENEFITS: retention and disposal [45 CFR 164.310(d)(2)(i)]
+INFO ORBIT-BENEFITS: if a covered entity asks for HIPAA X12 834 enrollment instead, the health plan must support it (45 CFR 162.925); LDEx runs by trading-partner agreement
+PASS BEACON-HR: business associate agreement on file [45 CFR 164.502(e), 164.504(e), 164.314(a)]
+PASS BEACON-HR: minimum necessary applied [45 CFR 164.502(b)]
+PASS BEACON-HR: transmission encrypted, TLS >= 1.2 [45 CFR 164.312(e)(1); NIST SP 800-52r2]
+PASS BEACON-HR: encryption at rest [45 CFR 164.312(a)(2)(iv); required, not addressable, in the 2025 NPRM]
+PASS BEACON-HR: multi-factor authentication [2025 NPRM proposed 164.312(f)]
+PASS BEACON-HR: audit controls [45 CFR 164.312(b)]
+PASS BEACON-HR: retention and disposal [45 CFR 164.310(d)(2)(i)]
+INFO BEACON-HR: if a covered entity asks for HIPAA X12 834 enrollment instead, the health plan must support it (45 CFR 162.925); LDEx runs by trading-partner agreement
+PASS DreamReader bound to loopback, or an API key is set (127.0.0.1) [45 CFR 164.312(a)(1), (d)]
+INFO training data is synthetic only (falsifier F5); weights trained on real PHI would be ePHI themselves and need the same safeguards
+compliance preflight: PASS
+PASS LDEX-EOIS-CI: HIPAA preflight of reader specs and runtime
+
+### LDEX-EOIS-CI: circular build (train, test, falsify, generate) for every reader
+== LDEX-EOIS-CI / ORBIT-BENEFITS
+  iter  0  corpus    6  tests 1/20  holdout   2.7%  dev-fail 289  fail: E02 E03 E04 E05 E06 E07 E08 E09
+  iter  1  corpus  166  tests 11/20  holdout  49.7%  dev-fail 136  fail: E01 E02 E03 E04 E05 E06 E07 E08
+  iter  2  corpus  326  tests 20/20  holdout  96.0%  dev-fail  13  
+  iter  3  corpus  378  tests 20/20  holdout  99.7%  dev-fail   0  
+  nothing left to learn from in the dev pool; drew 300 more dev events
+  iter  4  corpus  378  tests 20/20  holdout  99.7%  dev-fail   2  
+  iter  5  corpus  386  tests 20/20  holdout  97.0%  dev-fail  16  
+  iter  6  corpus  450  tests 20/20  holdout 100.0%  dev-fail   0  
+    fresh dev batch 2: 0 of 300 wrong
+    fresh dev batch 3: 0 of 300 wrong
+    fresh dev batch 4: 0 of 300 wrong
+    F1-no-phi-leak                           pass
+    F2-minimum-necessary                     pass
+    F3-schema-valid                          pass
+    F4-oracle-matches-hand-written-tests     pass
+    F5-training-data-synthetic-only          pass
+    F6-no-train-test-leakage                 pass
+    F7-gates-catch-planted-defects           pass
+    F8a-untrained-student-fails-gate         pass
+    F8b-leaky-student-is-caught              pass
+    F9-training-is-reproducible              pass
+    F10-audit-ledger-intact                  pass
+    F11-final-exam-on-never-seen-events      pass
+    F12-schema-gate-agrees-with-standard-body-artifacts pass
+    final exam: 100.00% of 2000 never-seen events exactly right
+== ORBIT-BENEFITS: PASS after 6 iteration(s), corpus 450, weights 709064f2f4721c6b
+== LDEX-EOIS-CI / BEACON-HR
+  iter  0  corpus    6  tests 17/20  holdout  56.0%  dev-fail 137  fail: E18 E19 E20
+  iter  1  corpus  166  tests 0/20  holdout   2.7%  dev-fail 293  fail: E01 E02 E03 E04 E05 E06 E07 E08
+  iter  2  corpus  326  tests 17/20  holdout  64.0%  dev-fail 119  fail: E18 E19 E20
+  iter  3  corpus  486  tests 17/20  holdout  69.7%  dev-fail  99  fail: E18 E19 E20
+  iter  4  corpus  646  tests 20/20  holdout  97.7%  dev-fail   7  
+  iter  5  corpus  674  tests 20/20  holdout  98.7%  dev-fail   0  
+  nothing left to learn from in the dev pool; drew 300 more dev events
+  iter  6  corpus  674  tests 20/20  holdout  98.7%  dev-fail   7  
+  iter  7  corpus  702  tests 20/20  holdout 100.0%  dev-fail   0  
+    fresh dev batch 2: 0 of 300 wrong
+    fresh dev batch 3: 2 of 300 wrong
+  iter  8  corpus  710  tests 20/20  holdout 100.0%  dev-fail   0  
+    fresh dev batch 4: 0 of 300 wrong
+    fresh dev batch 5: 0 of 300 wrong
+    fresh dev batch 6: 0 of 300 wrong
+    F1-no-phi-leak                           pass
+    F2-minimum-necessary                     pass
+    F3-schema-valid                          pass
+    F4-oracle-matches-hand-written-tests     pass
+    F5-training-data-synthetic-only          pass
+    F6-no-train-test-leakage                 pass
+    F7-gates-catch-planted-defects           pass
+    F8a-untrained-student-fails-gate         pass
+    F8b-leaky-student-is-caught              pass
+    F9-training-is-reproducible              pass
+    F10-audit-ledger-intact                  pass
+    F11-final-exam-on-never-seen-events      pass
+    F12-schema-gate-agrees-with-standard-body-artifacts pass
+    final exam: 100.00% of 2000 never-seen events exactly right
+== BEACON-HR: PASS after 8 iteration(s), corpus 710, weights d7799ff1d5abe269
+PASS LDEX-EOIS-CI: circular build (train, test, falsify, generate) for every reader
+
+### LDEX-EOIS-CI: audit ledger intact: proofs/LDEX-EOIS-CI/BEACON-HR/ledger.jsonl
+ledger intact
+PASS LDEX-EOIS-CI: audit ledger intact: proofs/LDEX-EOIS-CI/BEACON-HR/ledger.jsonl
+
+### LDEX-EOIS-CI: audit ledger intact: proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/ledger.jsonl
+ledger intact
+PASS LDEX-EOIS-CI: audit ledger intact: proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/ledger.jsonl
+
+### LDEX-EOIS-CI: export SFT chat data for an LLM student: BEACON-HR
+wrote 710 chat examples to build/LDEX-EOIS-CI-BEACON-HR.sft.jsonl (system prompt in build/LDEX-EOIS-CI-BEACON-HR.sft.jsonl.system.txt)
+PASS LDEX-EOIS-CI: export SFT chat data for an LLM student: BEACON-HR
+
+### LDEX-EOIS-CI: export SFT chat data for an LLM student: ORBIT-BENEFITS
+wrote 450 chat examples to build/LDEX-EOIS-CI-ORBIT-BENEFITS.sft.jsonl (system prompt in build/LDEX-EOIS-CI-ORBIT-BENEFITS.sft.jsonl.system.txt)
+PASS LDEX-EOIS-CI: export SFT chat data for an LLM student: ORBIT-BENEFITS
+
+### LDEX-EOIS-CI: batch files (merge, audit, integrity, round trip, split, response, snapshots)
+== ORBIT-BENEFITS batch: PASS (44 accepted, 76 rejected events)
+    B1-student-batch-equals-oracle-batch       pass
+    B2-schema-and-integrity                    pass
+    B3-lossless-round-trip                     pass
+    B4-later-record-replaces-earlier           pass
+    B5-split-by-partner-limit                  pass
+    B6-one-response-for-the-batch              pass
+    B8-planted-file-defects-caught             pass
+    B2: []
+    B4: 12 later records folded over day-1 coverages with the same CoverageID
+    B5: partner maxEmployees 50: 1 file(s) for 44 employees; split at 15: 3 files of [15, 15, 14]
+    B6: 76 rejected of 120 events, status Partial
+    B7: not applicable: this standard's TransmissionTypeCode allows ChangesOnly only
+== BEACON-HR batch: PASS (56 accepted, 64 rejected events)
+    B1-student-batch-equals-oracle-batch       pass
+    B2-schema-and-integrity                    pass
+    B3-lossless-round-trip                     pass
+    B4-later-record-replaces-earlier           pass
+    B5-split-by-partner-limit                  pass
+    B6-one-response-for-the-batch              pass
+    B8-planted-file-defects-caught             pass
+    B2: []
+    B4: 11 later records folded over day-1 coverages with the same CoverageID
+    B5: partner maxEmployees 20: 3 file(s) for 56 employees; split at 20: 3 files of [20, 20, 16]
+    B6: 64 rejected of 120 events, status Partial
+    B7: not applicable: this standard's TransmissionTypeCode allows ChangesOnly only
+PASS LDEX-EOIS-CI: batch files (merge, audit, integrity, round trip, split, response, snapshots)
+
+### LDEX-EOIS-CI: serve the trained students through DreamReader and gate them over its API
+dreamreader: dreamreader (dreamReader, Go working copy) 1.5.4+corwin.6
+installed ldex-eois-ci-orbit-benefits:v1 -> T/home/.dreamreader/models/blobs/sha256-855a1676e2ebad3f8b4bcc97a063b69972e7aff4bd68511140071ce2a69e5672
+installed ldex-eois-ci-beacon-hr:v1 -> T/home/.dreamreader/models/blobs/sha256-e971eb00a23aeca328c4b810f389ae2d48e8c3b630f8baef293bacc289722e01
+health: {"models_loaded":null,"service":"dreamreader","status":"ok","version":"1.5.4"}
+models: ldex-eois-ci-beacon-hr:v1 ldex-eois-ci-orbit-benefits:v1
+== one request through DreamReader: test case E01 for ORBIT-BENEFITS
+<?xml version="1.0" encoding="UTF-8"?>
+<eois:Transmission xmlns:eois="https://ldex.limra.com/xsd/1.0/LDExEOIS">
+  <TransmissionGUID>EC01</TransmissionGUID>
+  <SenderName>Acme Mutual Life and Health</SenderName>
+  <SenderPlatformName>Acme Underwriting Desk</SenderPlatformName>
+  <ReceiverName>Orbit Benefits</ReceiverName>
+  <CreationDateTime>2027-02-02T10:00:00Z</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <TransmissionTypeCode>ChangesOnly</TransmissionTypeCode>
+  <SchemaVersionIdentifier>1.1.2022.12.31</SchemaVersionIdentifier>
+  <Employer>
+    <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+    <MasterAgreementNumber>ACM-MA-40001</MasterAgreementNumber>
+    <EmployerName>Orbitville Tooling Inc</EmployerName>
+    <Employee>
+      <EmployeePartyID>E200001</EmployeePartyID>
+      <EmployeeSocialSecurityNumber>912-55-0001</EmployeeSocialSecurityNumber>
+      <EmployeeName>
+        <FirstName>Avery</FirstName>
+        <LastName>Quillfeather</LastName>
+      </EmployeeName>
+      <Coverage>
+        <CoverageID>CV-EC01</CoverageID>
+        <ProductTypeCode>CriticalIllness</ProductTypeCode>
+        <BenefitPlanIdentifier>ACM-CI-STD27</BenefitPlanIdentifier>
+        <CoverageTierCode>Employee</CoverageTierCode>
+        <BenefitAmount>20000</BenefitAmount>
+        <ElectedCoverage>
+          <ElectedCoverageTierCode>Employee</ElectedCoverageTierCode>
+          <ElectedBenefitAmount>30000</ElectedBenefitAmount>
+        </ElectedCoverage>
+        <CoverageInsured>
+          <InsuredPartyID>E200001</InsuredPartyID>
+          <PrimaryInsuredIndicator>true</PrimaryInsuredIndicator>
+        </CoverageInsured>
+        <UnderwritingStatus>
+          <UnderwritingDecisionCode>Approved</UnderwritingDecisionCode>
+          <UnderwritingDecisionEffectiveDate>2027-02-01</UnderwritingDecisionEffectiveDate>
+          <UnderwritingDecisionCoverageTierCode>Employee</UnderwritingDecisionCoverageTierCode>
+          <UnderwritingApprovedBenefitAmount>30000</UnderwritingApprovedBenefitAmount>
+          <TotalBenefitAmount>30000</TotalBenefitAmount>
+          <EvidenceChannelCode>Web</EvidenceChannelCode>
+          <ApplicationStatusCode>Completed</ApplicationStatusCode>
+          <ApplicationStatusDateTime>2027-01-20T08:30:00Z</ApplicationStatusDateTime>
+        </UnderwritingStatus>
+      </Coverage>
+    </Employee>
+  </Employer>
+  <Audit>
+    <AuditID>AUD-EC01</AuditID>
+    <EmployerRecordQuantity>1</EmployerRecordQuantity>
+    <EmployeeRecordQuantity>1</EmployeeRecordQuantity>
+    <DependentRecordQuantity>0</DependentRecordQuantity>
+    <CoverageRecordQuantity>1</CoverageRecordQuantity>
+    <UnderwritingStatusRecordQuantity>1</UnderwritingStatusRecordQuantity>
+  </Audit>
+</eois:Transmission>
+
+== eval-dream ORBIT-BENEFITS via ldex-eois-ci-orbit-benefits:v1
+PASS E20 
+tests 20/20  holdout 100.0%  problems {'xsd': 0, 'phi-leak': 0, 'minimum-necessary': 0, 'conformance': 0}
+verdict: PASS (via DreamReader model ldex-eois-ci-orbit-benefits:v1)
+== eval-dream BEACON-HR via ldex-eois-ci-beacon-hr:v1
+PASS E20 
+tests 20/20  holdout 100.0%  problems {'xsd': 0, 'phi-leak': 0, 'minimum-necessary': 0, 'conformance': 0}
+verdict: PASS (via DreamReader model ldex-eois-ci-beacon-hr:v1)
+== dreamreader log
+loading ldex-eois-ci-orbit-benefits:v1 (backend cpu, ctx 16384, port P)
+loaded ldex-eois-ci-orbit-benefits:v1 in 305ms
+unloading ldex-eois-ci-orbit-benefits:v1 (idle 0s)
+loading ldex-eois-ci-beacon-hr:v1 (backend cpu, ctx 16384, port P)
+loaded ldex-eois-ci-beacon-hr:v1 in 302ms
+PASS LDEX-EOIS-CI: serve the trained students through DreamReader and gate them over its API
+
+SKIP LDEX-EOIS-CI: no trained LLM students for this use case in build/llm/LDEX-EOIS-CI (scripts/llm/train.py)
 
 result: ALL PASS

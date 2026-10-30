@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp:TransmissionResponse xmlns:rsp="https://ldex.limra.com/xsd/1.0/LDExRSP">
+  <TransmissionGUID>RSP-EC12</TransmissionGUID>
+  <TransmissionStatusCode>Failure</TransmissionStatusCode>
+  <CreationDateTime>2027-02-13T10:00:00Z</CreationDateTime>
+  <TransactionDetail>
+    <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+    <EmployeePartyID>E200012</EmployeePartyID>
+    <TransactionRemark>
+      <EntityCode>Coverage</EntityCode>
+      <EntityReferenceID>EC12</EntityReferenceID>
+      <FieldName>CoverageID</FieldName>
+      <RemarkStatusCode>Error</RemarkStatusCode>
+      <MessageTypeCode>MissingCoverage</MessageTypeCode>
+      <MessageText>CoverageNotIdentified</MessageText>
+    </TransactionRemark>
+  </TransactionDetail>
+</rsp:TransmissionResponse>

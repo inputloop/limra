@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eois:Transmission xmlns:eois="https://ldex.limra.com/xsd/1.0/LDExEOIS">
+  <TransmissionGUID>EC19</TransmissionGUID>
+  <SenderName>Acme Mutual Life and Health</SenderName>
+  <SenderPlatformName>Acme Underwriting Desk</SenderPlatformName>
+  <ReceiverName>Beacon HR</ReceiverName>
+  <CreationDateTime>2027-02-20T10:00:00Z</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <TransmissionTypeCode>ChangesOnly</TransmissionTypeCode>
+  <SchemaVersionIdentifier>1.1.2022.12.31</SchemaVersionIdentifier>
+  <Employer>
+    <EmployerPartyID>ER-QUILLTON</EmployerPartyID>
+    <MasterAgreementNumber>ACM-MA-51200</MasterAgreementNumber>
+    <EmployerName>Quillton Foundry LLC</EmployerName>
+    <Employee>
+      <EmployeePartyID>E200019</EmployeePartyID>
+      <Dependent>
+        <DependentPartyID>D-EC19-1</DependentPartyID>
+        <DependentRelationshipTypeCode>Spouse</DependentRelationshipTypeCode>
+        <DependentBirthDate>1980-05-05</DependentBirthDate>
+      </Dependent>
+      <Dependent>
+        <DependentPartyID>D-EC19-2</DependentPartyID>
+        <DependentRelationshipTypeCode>Child</DependentRelationshipTypeCode>
+        <DependentBirthDate>2015-06-06</DependentBirthDate>
+      </Dependent>
+      <Coverage>
+        <CoverageID>CV-EC19</CoverageID>
+        <ProductTypeCode>CriticalIllness</ProductTypeCode>
+        <BenefitPlanIdentifier>ACM-CI-QFP27</BenefitPlanIdentifier>
+        <CoverageTierCode>EmployeeFamily</CoverageTierCode>
+        <BenefitAmount>25000</BenefitAmount>
+        <ElectedCoverage>
+          <ElectedCoverageTierCode>EmployeeFamily</ElectedCoverageTierCode>
+          <ElectedBenefitAmount>50000</ElectedBenefitAmount>
+        </ElectedCoverage>
+        <CoverageInsured>
+          <InsuredPartyID>E200019</InsuredPartyID>
+          <PrimaryInsuredIndicator>true</PrimaryInsuredIndicator>
+        </CoverageInsured>
+        <CoverageInsured>
+          <InsuredPartyID>D-EC19-1</InsuredPartyID>
+          <PrimaryInsuredIndicator>false</PrimaryInsuredIndicator>
+        </CoverageInsured>
+        <CoverageInsured>
+          <InsuredPartyID>D-EC19-2</InsuredPartyID>
+          <PrimaryInsuredIndicator>false</PrimaryInsuredIndicator>
+        </CoverageInsured>
+        <UnderwritingStatus>
+          <UnderwritingDecisionCode>Approved</UnderwritingDecisionCode>
+          <UnderwritingDecisionEffectiveDate>2027-02-07</UnderwritingDecisionEffectiveDate>
+          <UnderwritingDecisionCoverageTierCode>EmployeeFamily</UnderwritingDecisionCoverageTierCode>
+          <UnderwritingApprovedBenefitAmount>35000</UnderwritingApprovedBenefitAmount>
+          <TotalBenefitAmount>35000</TotalBenefitAmount>
+          <EvidenceChannelCode>Web</EvidenceChannelCode>
+          <ApplicationStatusCode>Completed</ApplicationStatusCode>
+          <ApplicationStatusDateTime>2027-01-20T08:30:00Z</ApplicationStatusDateTime>
+        </UnderwritingStatus>
+      </Coverage>
+    </Employee>
+  </Employer>
+  <Audit>
+    <AuditID>AUD-EC19</AuditID>
+    <EmployerRecordQuantity>1</EmployerRecordQuantity>
+    <EmployeeRecordQuantity>1</EmployeeRecordQuantity>
+    <DependentRecordQuantity>2</DependentRecordQuantity>
+    <CoverageRecordQuantity>1</CoverageRecordQuantity>
+    <UnderwritingStatusRecordQuantity>1</UnderwritingStatusRecordQuantity>
+  </Audit>
+</eois:Transmission>

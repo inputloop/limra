@@ -1,0 +1,26 @@
+{
+ "accepted": 44,
+ "checks": {
+  "B1-student-batch-equals-oracle-batch": true,
+  "B2-schema-and-integrity": true,
+  "B3-lossless-round-trip": true,
+  "B4-later-record-replaces-earlier": true,
+  "B5-split-by-partner-limit": true,
+  "B6-one-response-for-the-batch": true,
+  "B8-planted-file-defects-caught": true
+ },
+ "events_day1": 120,
+ "events_day2": 28,
+ "file_bytes": 81519,
+ "notes": {
+  "B2": [],
+  "B4": "12 later records folded over day-1 coverages with the same CoverageID",
+  "B5": "partner maxEmployees 50: 1 file(s) for 44 employees; split at 15: 3 files of [15, 15, 14]",
+  "B6": "76 rejected of 120 events, status Partial",
+  "B7": "not applicable: this standard's TransmissionTypeCode allows ChangesOnly only"
+ },
+ "reader": "ORBIT-BENEFITS",
+ "rejected": 76,
+ "use_case": "LDEX-EOIS-CI",
+ "verdict": "PASS"
+}

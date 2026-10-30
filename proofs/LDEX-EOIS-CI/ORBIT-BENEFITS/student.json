@@ -1,0 +1,1108 @@
+{
+ "ctx": {
+  "accepted_values": {
+   "app_status": [
+    "COMPLETED",
+    "NOT_STARTED",
+    "NOT_SUBMITTED",
+    "PENDING"
+   ],
+   "channel": [
+    "PAPER",
+    "WEB"
+   ],
+   "decision": [
+    "",
+    "APPROVED",
+    "CLOSED_CARRIER",
+    "CLOSED_WITHDRAWN",
+    "DECLINED",
+    "PARTIAL"
+   ],
+   "employer_id": [
+    "ER-ORBITVILLE"
+   ],
+   "first": [
+    "Avery",
+    "Briar",
+    "Corin",
+    "Dacey",
+    "Ellery",
+    "Emery",
+    "Fenna",
+    "Galen",
+    "Hollis",
+    "Isra",
+    "Jessamy",
+    "Kestrel",
+    "Lark",
+    "Linden",
+    "Maren",
+    "Marlo",
+    "Nolan",
+    "Odile",
+    "Oriel",
+    "Perrin",
+    "Quinn",
+    "Rhiannon",
+    "Rowan",
+    "Sage",
+    "Soren",
+    "Tamsin",
+    "Teagan",
+    "Ulla",
+    "Vesper",
+    "Wren"
+   ],
+   "kind": [
+    "DECISION",
+    "STATUS"
+   ],
+   "last": [
+    "Ashgrove",
+    "Brackenridge",
+    "Cobblestone",
+    "Dunmere",
+    "Elderbrook",
+    "Fennimore",
+    "Gladwell",
+    "Hawthorne-Vale",
+    "Ironwood",
+    "Juniperhill",
+    "Kettleby",
+    "Larkspur",
+    "Marrowby",
+    "Mossbank",
+    "Nettlefield",
+    "Oakhaven",
+    "Pennywhistle",
+    "Quillfeather",
+    "Ravensmere",
+    "Thistlewood"
+   ],
+   "plan": [
+    "ACM-CI-PLS27",
+    "ACM-CI-STD27"
+   ],
+   "status_reason": [
+    "",
+    "INCOMPLETE",
+    "REVIEWING",
+    "WAITING"
+   ],
+   "synthetic": [
+    "True"
+   ],
+   "tier": [
+    "EC",
+    "EE",
+    "ES",
+    "FAM"
+   ],
+   "uw_notes": [
+    "",
+    "A1C 9.1, uncontrolled",
+    "BMI 41",
+    "on dialysis",
+    "recent chemotherapy",
+    "stage II melanoma 2021",
+    "two cardiac stents 2023"
+   ]
+  },
+  "ages": [
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "categorical": {
+   "app_status": [
+    "COMPLETED",
+    "NOT_STARTED",
+    "NOT_SUBMITTED",
+    "PENDING"
+   ],
+   "channel": [
+    "PAPER",
+    "WEB"
+   ],
+   "decision": [
+    "APPROVED",
+    "CLOSED_CARRIER",
+    "CLOSED_WITHDRAWN",
+    "DECLINED",
+    "PARTIAL"
+   ],
+   "employer_id": [
+    "ER-ORBITVILLE",
+    "ER-QUILLTON",
+    "ER-UNKNOWN"
+   ],
+   "first": [
+    "Avery",
+    "Briar",
+    "Corin",
+    "Dacey",
+    "Ellery",
+    "Emery",
+    "Fenna",
+    "Galen",
+    "Hollis",
+    "Isra",
+    "Jessamy",
+    "Kestrel",
+    "Lark",
+    "Linden",
+    "Maren",
+    "Marlo",
+    "Nolan",
+    "Odile",
+    "Oriel",
+    "Perrin",
+    "Quinn",
+    "Rhiannon",
+    "Rowan",
+    "Sage",
+    "Soren",
+    "Tamsin",
+    "Teagan",
+    "Ulla",
+    "Vesper",
+    "Wren"
+   ],
+   "kind": [
+    "DECISION",
+    "STATUS"
+   ],
+   "last": [
+    "Ashgrove",
+    "Brackenridge",
+    "Cobblestone",
+    "Dunmere",
+    "Elderbrook",
+    "Fennimore",
+    "Gladwell",
+    "Hawthorne-Vale",
+    "Ironwood",
+    "Juniperhill",
+    "Kettleby",
+    "Larkspur",
+    "Marrowby",
+    "Mossbank",
+    "Nettlefield",
+    "Oakhaven",
+    "Pennywhistle",
+    "Quillfeather",
+    "Ravensmere",
+    "Thistlewood"
+   ],
+   "plan": [
+    "ACM-CI-ELITE27",
+    "ACM-CI-PLS27",
+    "ACM-CI-QF27",
+    "ACM-CI-QFP27",
+    "ACM-CI-STD27",
+    "ACM-LTD-27"
+   ],
+   "status_reason": [
+    "INCOMPLETE",
+    "REVIEWING",
+    "WAITING"
+   ],
+   "synthetic": [
+    "True"
+   ],
+   "tier": [
+    "EC",
+    "EE",
+    "ES",
+    "FAM"
+   ],
+   "uw_notes": [
+    "A1C 9.1, uncontrolled",
+    "BMI 41",
+    "on dialysis",
+    "recent chemotherapy",
+    "stage II melanoma 2021",
+    "two cardiac stents 2023"
+   ]
+  },
+  "keys": [
+   "app_status",
+   "approved_amount",
+   "channel",
+   "coverage_id",
+   "created_at",
+   "decided_amount",
+   "decision",
+   "decision_date",
+   "elected_amount",
+   "emp_id",
+   "employer_id",
+   "event_id",
+   "first",
+   "kind",
+   "last",
+   "plan",
+   "ssn",
+   "status_at",
+   "status_reason",
+   "synthetic",
+   "tier",
+   "uw_notes"
+  ],
+  "numeric": {
+   "approved_amount": [
+    15000,
+    20000,
+    25000
+   ],
+   "decided_amount": [
+    20000,
+    22500,
+    25000,
+    27500,
+    30000,
+    35000,
+    37500,
+    40000,
+    50000
+   ],
+   "elected_amount": [
+    10000,
+    15000,
+    20000,
+    25000,
+    30000,
+    35000,
+    40000,
+    50000,
+    55000
+   ]
+  },
+  "rel_values": [
+   "CH",
+   "SP"
+  ]
+ },
+ "fields": {
+  "Transmission": {
+   "Audit/AuditID": {
+    "key": "event_id",
+    "kind": "affix",
+    "prefix": "AUD-",
+    "presence": null
+   },
+   "Audit/CoverageRecordQuantity": {
+    "key": "approved_amount",
+    "kind": "clip",
+    "presence": null,
+    "threshold": 1
+   },
+   "Audit/DependentRecordQuantity": {
+    "key": "dependents",
+    "kind": "count",
+    "presence": null
+   },
+   "Audit/EmployeeRecordQuantity": {
+    "key": "approved_amount",
+    "kind": "clip",
+    "presence": null,
+    "threshold": 1
+   },
+   "Audit/EmployerRecordQuantity": {
+    "key": "approved_amount",
+    "kind": "clip",
+    "presence": null,
+    "threshold": 1
+   },
+   "Audit/UnderwritingStatusRecordQuantity": {
+    "key": "approved_amount",
+    "kind": "clip",
+    "presence": null,
+    "threshold": 1
+   },
+   "CreationDateTime": {
+    "key": "created_at",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitAmount": {
+    "key": "approved_amount",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitFactor": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/BenefitPlanIdentifier": {
+    "key": "plan",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageID": {
+    "key": "coverage_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/CoverageTierCode": {
+    "key": "tier",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "EC": "EmployeeChildren",
+     "EE": "Employee",
+     "ES": "EmployeeSpouse",
+     "FAM": "EmployeeFamily"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount": {
+    "key": "elected_amount",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitFactor": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/InsuredCoverageEffectiveDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/InsuredCoverageTerminationDate": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/InsuredPartyID": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/PrimaryInsuredIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageInsured[]/TobaccoUseIndicator": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedCoverageTierCode": {
+    "key": "tier",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "EC": "EmployeeChildren",
+     "EE": "Employee",
+     "ES": "EmployeeSpouse",
+     "FAM": "EmployeeFamily"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/GroupPolicyNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/IndividualPolicyNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/ProductTypeCode": {
+    "kind": "const",
+    "value": "CriticalIllness"
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusCode": {
+    "key": "app_status",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "COMPLETED": "Completed",
+     "NOT_STARTED": "NotStarted",
+     "NOT_SUBMITTED": "NotSubmitted",
+     "PENDING": "Pending"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusDateTime": {
+    "key": "status_at",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusReasonCode": {
+    "key": "status_reason",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "INCOMPLETE": "IncompleteSubmission",
+     "REVIEWING": "CarrierIsReviewing",
+     "WAITING": "WaitingOnApplicantAction"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/EvidenceChannelCode": {
+    "key": "channel",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "PAPER": "Paper",
+     "WEB": "Web"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount": {
+    "dl": {
+     "default": "decided_amount",
+     "rules": [
+      {
+       "label": "approved_amount",
+       "when": [
+        [
+         "gt:decided_amount:000020000",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    "kind": "switch",
+    "presence": {
+     "default": true,
+     "rules": [
+      {
+       "label": false,
+       "when": [
+        [
+         "missing:decision",
+         true
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitFactor": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingApprovedBenefitAmount": {
+    "key": "decided_amount",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingApprovedBenefitFactor": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCode": {
+    "key": "decision",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "APPROVED": "Approved",
+     "CLOSED_CARRIER": "Closed",
+     "CLOSED_WITHDRAWN": "Closed",
+     "DECLINED": "Declined",
+     "PARTIAL": "Approved"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionCoverageTierCode": {
+    "key": "tier",
+    "kind": "codemap",
+    "presence": {
+     "default": true,
+     "rules": [
+      {
+       "label": false,
+       "when": [
+        [
+         "missing:decision",
+         true
+        ]
+       ]
+      }
+     ]
+    },
+    "table": {
+     "EC": "EmployeeChildren",
+     "EE": "Employee",
+     "ES": "EmployeeSpouse",
+     "FAM": "EmployeeFamily"
+    }
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionEffectiveDate": {
+    "key": "decision_date",
+    "kind": "map",
+    "presence": null,
+    "transform": "date"
+   },
+   "Employer[]/Employee[]/Coverage[]/UnderwritingStatus/UnderwritingDecisionReasonCode": {
+    "key": "decision",
+    "kind": "codemap",
+    "presence": null,
+    "table": {
+     "CLOSED_CARRIER": "ClosedByCarrier",
+     "CLOSED_WITHDRAWN": "ClosedByWithdrawal"
+    }
+   },
+   "Employer[]/Employee[]/EmployeeIdentifier": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeIndividualTaxpayerIdentificationNumber": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeName/FirstName": {
+    "key": "first",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeName/LastName": {
+    "key": "last",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeName/MiddleName": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeName/PrefixCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeeName/SuffixCode": {
+    "kind": "never"
+   },
+   "Employer[]/Employee[]/EmployeePartyID": {
+    "key": "emp_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/Employee[]/EmployeeSocialSecurityNumber": {
+    "key": "ssn",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/EmployerName": {
+    "kind": "const",
+    "value": "Orbitville Tooling Inc"
+   },
+   "Employer[]/EmployerPartyID": {
+    "key": "employer_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "Employer[]/MasterAgreementNumber": {
+    "kind": "const",
+    "value": "ACM-MA-40001"
+   },
+   "ReceiverName": {
+    "kind": "const",
+    "value": "Orbit Benefits"
+   },
+   "SchemaVersionIdentifier": {
+    "kind": "const",
+    "value": "1.1.2022.12.31"
+   },
+   "SenderName": {
+    "kind": "const",
+    "value": "Acme Mutual Life and Health"
+   },
+   "SenderPlatformName": {
+    "kind": "const",
+    "value": "Acme Underwriting Desk"
+   },
+   "TestProductionCode": {
+    "kind": "const",
+    "value": "Test"
+   },
+   "TransmissionGUID": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransmissionTypeCode": {
+    "kind": "const",
+    "value": "ChangesOnly"
+   }
+  },
+  "TransmissionResponse": {
+   "Audit/AuditID": {
+    "kind": "never"
+   },
+   "Audit/BeneficiaryGroupRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/CarrierRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/CoverageRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/CoverageRiderRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/DependentRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/EmployeeFormRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/EmployeeRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/EmployerRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/EventRecordQuantity": {
+    "kind": "never"
+   },
+   "Audit/OtherPartyRecordQuantity": {
+    "kind": "never"
+   },
+   "CreationDateTime": {
+    "key": "created_at",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransactionDetail[]/EmployeePartyID": {
+    "key": "emp_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransactionDetail[]/EmployerPartyID": {
+    "key": "employer_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransactionDetail[]/TransactionRemark[]/EntityCode": {
+    "dl": {
+     "default": "Employer",
+     "rules": [
+      {
+       "label": "ElectedCoverage",
+       "when": [
+        [
+         "outcome:NothingPended",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "Employee",
+       "when": [
+        [
+         "outcome:ApplicantNotIdentified",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "Coverage",
+       "when": [
+        [
+         "outcome:EmployerNotFound",
+         false
+        ],
+        [
+         "unseen:plan",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "Coverage",
+       "when": [
+        [
+         "outcome:CoverageNotIdentified",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "UnderwritingStatus",
+       "when": [
+        [
+         "outcome:EmployerNotFound",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    "kind": "dlist"
+   },
+   "TransactionDetail[]/TransactionRemark[]/EntityReferenceID": {
+    "key": "event_id",
+    "kind": "map",
+    "presence": null,
+    "transform": "identity"
+   },
+   "TransactionDetail[]/TransactionRemark[]/FieldName": {
+    "dl": {
+     "default": "EmployerPartyID",
+     "rules": [
+      {
+       "label": "CoverageID",
+       "when": [
+        [
+         "outcome:CoverageNotIdentified",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "UnderwritingApprovedBenefitAmount",
+       "when": [
+        [
+         "outcome:BadPartialAmount",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "BenefitPlanIdentifier",
+       "when": [
+        [
+         "outcome:UnknownCoverage",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "ElectedBenefitAmount",
+       "when": [
+        [
+         "outcome:NothingPended",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "EmployeePartyID",
+       "when": [
+        [
+         "outcome:ApplicantNotIdentified",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "ApplicationStatusCode",
+       "when": [
+        [
+         "outcome:MissingStatus",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "UnderwritingDecisionCode",
+       "when": [
+        [
+         "outcome:EmployerNotFound",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    "kind": "dlist"
+   },
+   "TransactionDetail[]/TransactionRemark[]/MessageText": {
+    "kind": "outcome"
+   },
+   "TransactionDetail[]/TransactionRemark[]/MessageTypeCode": {
+    "dl": {
+     "default": "InvalidMasterAgreementNumber",
+     "rules": [
+      {
+       "label": "MissingCoverage",
+       "when": [
+        [
+         "outcome:CoverageNotIdentified",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "SSNorEmployeeIdentifierRequired",
+       "when": [
+        [
+         "outcome:ApplicantNotIdentified",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "UnknownCoverageOrApplicant",
+       "when": [
+        [
+         "outcome:UnknownCoverage",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "MissingApplicationStatus",
+       "when": [
+        [
+         "outcome:MissingStatus",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "MissingUnderwritingDecisionCode",
+       "when": [
+        [
+         "outcome:MissingDecision",
+         true
+        ]
+       ]
+      },
+      {
+       "label": "InvalidBenefitAmount",
+       "when": [
+        [
+         "outcome:EmployerNotFound",
+         false
+        ]
+       ]
+      }
+     ]
+    },
+    "kind": "dlist"
+   },
+   "TransactionDetail[]/TransactionRemark[]/RemarkStatusCode": {
+    "kind": "const",
+    "value": "Error"
+   },
+   "TransmissionGUID": {
+    "key": "event_id",
+    "kind": "affix",
+    "prefix": "RSP-",
+    "presence": null
+   },
+   "TransmissionRemark[]/EntityCode": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/EntityReferenceID": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/FieldName": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/MessageText": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/MessageTypeCode": {
+    "kind": "never"
+   },
+   "TransmissionRemark[]/RemarkStatusCode": {
+    "kind": "never"
+   },
+   "TransmissionStatusCode": {
+    "kind": "const",
+    "value": "Failure"
+   }
+  }
+ },
+ "groups": {
+  "Employer[]/Employee[]/Coverage[]/CoverageInsured[]": {
+   "items": {
+    "InsuredCoverageEffectiveDate": {
+     "kind": "never"
+    },
+    "InsuredCoverageTerminationDate": {
+     "kind": "never"
+    },
+    "InsuredPartyID": {
+     "key": "id",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "PrimaryInsuredIndicator": {
+     "key": "primary",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "TobaccoUseIndicator": {
+     "kind": "never"
+    }
+   },
+   "kind": "items",
+   "presence": null,
+   "row_ctx": null,
+   "row_presence": null,
+   "source": "insureds"
+  },
+  "Employer[]/Employee[]/Dependent[]": {
+   "items": {
+    "DependentBirthDate": {
+     "key": "dob",
+     "kind": "map",
+     "transform": "date"
+    },
+    "DependentIndividualTaxpayerIdentificationNumber": {
+     "kind": "never"
+    },
+    "DependentName/FirstName": {
+     "kind": "never"
+    },
+    "DependentName/LastName": {
+     "kind": "never"
+    },
+    "DependentName/MiddleName": {
+     "kind": "never"
+    },
+    "DependentName/PrefixCode": {
+     "kind": "never"
+    },
+    "DependentName/SuffixCode": {
+     "kind": "never"
+    },
+    "DependentPartyID": {
+     "key": "id",
+     "kind": "map",
+     "transform": "identity"
+    },
+    "DependentRelationshipTypeCode": {
+     "key": "rel",
+     "kind": "codemap",
+     "table": {
+      "CH": "Child",
+      "SP": "Spouse"
+     }
+    },
+    "DependentSocialSecurityNumber": {
+     "kind": "never"
+    }
+   },
+   "kind": "items",
+   "presence": null,
+   "row_ctx": null,
+   "row_presence": null,
+   "source": "dependents"
+  }
+ },
+ "n_examples": 450,
+ "outcome": {
+  "default": "Accept",
+  "rules": [
+   {
+    "label": "EmployerNotFound",
+    "when": [
+     [
+      "unseen:employer_id",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "CoverageNotIdentified",
+    "when": [
+     [
+      "missing:coverage_id",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "ApplicantNotIdentified",
+    "when": [
+     [
+      "missing:emp_id",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "UnknownCoverage",
+    "when": [
+     [
+      "unseen:plan",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "NothingPended",
+    "when": [
+     [
+      "ge:approved_amount:elected_amount",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingStatus",
+    "when": [
+     [
+      "missing:app_status",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "MissingDecision",
+    "when": [
+     [
+      "missing:decision",
+      true
+     ],
+     [
+      "missing:decision_date",
+      false
+     ]
+    ]
+   },
+   {
+    "label": "BadPartialAmount",
+    "when": [
+     [
+      "decision=APPROVED",
+      false
+     ],
+     [
+      "ge:decided_amount:elected_amount",
+      true
+     ]
+    ]
+   },
+   {
+    "label": "BadPartialAmount",
+    "when": [
+     [
+      "ge:approved_amount:decided_amount",
+      true
+     ]
+    ]
+   }
+  ]
+ },
+ "reasons": [
+  "ApplicantNotIdentified",
+  "BadPartialAmount",
+  "CoverageNotIdentified",
+  "EmployerNotFound",
+  "MissingDecision",
+  "MissingStatus",
+  "NothingPended",
+  "UnknownCoverage"
+ ],
+ "roots": [
+  "Transmission",
+  "TransmissionResponse"
+ ],
+ "version": 2
+}

@@ -1,5 +1,5 @@
 {
- "corpus_size": 806,
+ "corpus_size": 646,
  "exam_rate": 1.0,
  "falsifiers": {
   "F1-no-phi-leak": true,
@@ -16,10 +16,10 @@
   "F9-training-is-reproducible": true
  },
  "holdout_rate": 1.0,
- "iterations": 14,
+ "iterations": 12,
  "reader": "NORTHWIND-DENTAL",
  "tests": "20/20",
  "use_case": "VOL-CI-DENTAL",
  "verdict": "PASS",
- "weights_sha256": "0af6448bc60da7a1dff8f8b1e455bdddea6afbb3f47effb4e08e829c2926824c"
+ "weights_sha256": "d57560174ebe2ed6ae1746ca12bdb1cf33f84e9d40bc713aff3e2e4917f7425a"
 }

@@ -61,21 +61,25 @@ def prove_batch(uc, reader, student, out_dir, n_employees=120, seed=5150):
     res["B4-later-record-replaces-earlier"] = bool(t_acc) and replaced and not batch.check_file(uc, reader, both)
     notes["B4"] = "%d later records folded over day-1 coverages with the same CoverageID" % len(t_acc)
 
-    n = reader.max_employees or 10
+    whole_ids = [e.findtext("EmployeePartyID") for er in batch._parse(uc.model, whole)[0].findall("Employer")
+                 for e in er.findall("Employee")]
+    limit = reader.max_employees or 10
+    # under the partner's limit there must be one file; the split itself is exercised at a limit
+    # that forces at least three files, so the check has teeth whatever the batch size
+    n = limit if len(whole_ids) > limit else max(1, (len(whole_ids) + 2) // 3)
+    under = batch.assemble(uc, s_acc, "ChangesOnly", created=created, max_employees=limit)
     parts = batch.assemble(uc, s_acc, "ChangesOnly", created=created, max_employees=n)
-    emp_tag = uc.batch.attrs["employees"]
-    counts = []
-    ids = []
+    counts, ids = [], []
     for f in parts:
         top = batch._parse(uc.model, f)[0]
         es = [e.findtext("EmployeePartyID") for er in top.findall("Employer") for e in er.findall("Employee")]
         counts.append(len(es))
         ids += es
-    whole_ids = [e.findtext("EmployeePartyID") for er in batch._parse(uc.model, whole)[0].findall("Employer")
-                 for e in er.findall("Employee")]
-    res["B5-split-by-partner-limit"] = (len(parts) > 1 and max(counts) <= n and sorted(ids) == sorted(whole_ids)
-                                        and not any(batch.check_file(uc, reader, f) for f in parts))
-    notes["B5"] = "maxEmployees %d: %d files of %s employees" % (n, len(parts), counts)
+    res["B5-split-by-partner-limit"] = (
+        (len(under) == 1) == (len(whole_ids) <= limit) and len(parts) > 1 and max(counts) <= n
+        and sorted(ids) == sorted(whole_ids) and not any(batch.check_file(uc, reader, f) for f in parts + under))
+    notes["B5"] = "partner maxEmployees %d: %d file(s) for %d employees; split at %d: %d files of %s" % (
+        limit, len(under), len(whole_ids), n, len(parts), counts)
 
     guid = batch._parse(uc.model, whole)[0].findtext(uc.batch.header["guid"])
     rsp, status, total = batch.response(uc, s_rej, guid, len(s_acc), created)

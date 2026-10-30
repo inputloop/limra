@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eois:Transmission xmlns:eois="https://ldex.limra.com/xsd/1.0/LDExEOIS">
+  <TransmissionGUID>EC06</TransmissionGUID>
+  <SenderName>Acme Mutual Life and Health</SenderName>
+  <SenderPlatformName>Acme Underwriting Desk</SenderPlatformName>
+  <ReceiverName>Orbit Benefits</ReceiverName>
+  <CreationDateTime>2027-02-07T10:00:00Z</CreationDateTime>
+  <TestProductionCode>Test</TestProductionCode>
+  <TransmissionTypeCode>ChangesOnly</TransmissionTypeCode>
+  <SchemaVersionIdentifier>1.1.2022.12.31</SchemaVersionIdentifier>
+  <Employer>
+    <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+    <MasterAgreementNumber>ACM-MA-40001</MasterAgreementNumber>
+    <EmployerName>Orbitville Tooling Inc</EmployerName>
+    <Employee>
+      <EmployeePartyID>E200006</EmployeePartyID>
+      <EmployeeSocialSecurityNumber>912-55-0006</EmployeeSocialSecurityNumber>
+      <EmployeeName>
+        <FirstName>Avery</FirstName>
+        <LastName>Quillfeather</LastName>
+      </EmployeeName>
+      <Coverage>
+        <CoverageID>CV-EC06</CoverageID>
+        <ProductTypeCode>CriticalIllness</ProductTypeCode>
+        <BenefitPlanIdentifier>ACM-CI-STD27</BenefitPlanIdentifier>
+        <CoverageTierCode>Employee</CoverageTierCode>
+        <BenefitAmount>20000</BenefitAmount>
+        <ElectedCoverage>
+          <ElectedCoverageTierCode>Employee</ElectedCoverageTierCode>
+          <ElectedBenefitAmount>30000</ElectedBenefitAmount>
+        </ElectedCoverage>
+        <CoverageInsured>
+          <InsuredPartyID>E200006</InsuredPartyID>
+          <PrimaryInsuredIndicator>true</PrimaryInsuredIndicator>
+        </CoverageInsured>
+        <UnderwritingStatus>
+          <EvidenceChannelCode>Web</EvidenceChannelCode>
+          <ApplicationStatusCode>NotStarted</ApplicationStatusCode>
+          <ApplicationStatusDateTime>2027-01-20T08:30:00Z</ApplicationStatusDateTime>
+        </UnderwritingStatus>
+      </Coverage>
+    </Employee>
+  </Employer>
+  <Audit>
+    <AuditID>AUD-EC06</AuditID>
+    <EmployerRecordQuantity>1</EmployerRecordQuantity>
+    <EmployeeRecordQuantity>1</EmployeeRecordQuantity>
+    <DependentRecordQuantity>0</DependentRecordQuantity>
+    <CoverageRecordQuantity>1</CoverageRecordQuantity>
+    <UnderwritingStatusRecordQuantity>1</UnderwritingStatusRecordQuantity>
+  </Audit>
+</eois:Transmission>

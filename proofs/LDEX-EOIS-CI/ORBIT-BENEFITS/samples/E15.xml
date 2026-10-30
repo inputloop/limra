@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp:TransmissionResponse xmlns:rsp="https://ldex.limra.com/xsd/1.0/LDExRSP">
+  <TransmissionGUID>RSP-EC15</TransmissionGUID>
+  <TransmissionStatusCode>Failure</TransmissionStatusCode>
+  <CreationDateTime>2027-02-16T10:00:00Z</CreationDateTime>
+  <TransactionDetail>
+    <EmployerPartyID>ER-ORBITVILLE</EmployerPartyID>
+    <EmployeePartyID>E200015</EmployeePartyID>
+    <TransactionRemark>
+      <EntityCode>UnderwritingStatus</EntityCode>
+      <EntityReferenceID>EC15</EntityReferenceID>
+      <FieldName>UnderwritingApprovedBenefitAmount</FieldName>
+      <RemarkStatusCode>Error</RemarkStatusCode>
+      <MessageTypeCode>InvalidBenefitAmount</MessageTypeCode>
+      <MessageText>BadPartialAmount</MessageText>
+    </TransactionRemark>
+  </TransactionDetail>
+</rsp:TransmissionResponse>

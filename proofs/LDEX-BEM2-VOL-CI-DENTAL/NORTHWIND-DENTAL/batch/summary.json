@@ -1,0 +1,27 @@
+{
+ "accepted": 51,
+ "checks": {
+  "B1-student-batch-equals-oracle-batch": true,
+  "B2-schema-and-integrity": true,
+  "B3-lossless-round-trip": true,
+  "B4-later-record-replaces-earlier": true,
+  "B5-split-by-partner-limit": true,
+  "B6-one-response-for-the-batch": true,
+  "B7-snapshots-report-terminations-once": true,
+  "B8-planted-file-defects-caught": true
+ },
+ "events_day1": 183,
+ "events_day2": 42,
+ "file_bytes": 146598,
+ "notes": {
+  "B2": [],
+  "B4": "16 later records folded over day-1 coverages with the same CoverageID",
+  "B5": "partner maxEmployees 25: 3 file(s) for 51 employees; split at 25: 3 files of [25, 25, 1]",
+  "B6": "132 rejected of 183 events, status Partial",
+  "B7": "ActivesOnly 1 file(s); first FullFile carries 23 termination(s); second carries 0"
+ },
+ "reader": "NORTHWIND-DENTAL",
+ "rejected": 132,
+ "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
+ "verdict": "PASS"
+}

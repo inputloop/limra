@@ -1535,13 +1535,13 @@
    },
    "TransactionDetail[]/TransactionRemark[]/FieldName": {
     "dl": {
-     "default": "BenefitPlanIdentifier",
+     "default": "CoverageTierCode",
      "rules": [
       {
-       "label": "CoverageTierCode",
+       "label": "BenefitPlanIdentifier",
        "when": [
         [
-         "outcome:TierDependentMismatch",
+         "outcome:UnknownPlan",
          true
         ]
        ]
@@ -1556,19 +1556,19 @@
        ]
       },
       {
-       "label": "LastName",
+       "label": "DependentBirthDate",
        "when": [
         [
-         "missing:last",
+         "outcome:DependentOverAge",
          true
         ]
        ]
       },
       {
-       "label": "DependentBirthDate",
+       "label": "LastName",
        "when": [
         [
-         "outcome:DependentOverAge",
+         "missing:last",
          true
         ]
        ]
@@ -1604,7 +1604,7 @@
        "label": "CoverageEffectiveDate",
        "when": [
         [
-         "outcome:UnknownPlan",
+         "outcome:TierDependentMismatch",
          false
         ]
        ]
@@ -1903,7 +1903,7 @@
    "source": "dependents"
   }
  },
- "n_examples": 738,
+ "n_examples": 962,
  "outcome": {
   "default": "Accept",
   "rules": [

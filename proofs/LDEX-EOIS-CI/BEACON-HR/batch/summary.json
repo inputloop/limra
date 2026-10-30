@@ -1,0 +1,26 @@
+{
+ "accepted": 56,
+ "checks": {
+  "B1-student-batch-equals-oracle-batch": true,
+  "B2-schema-and-integrity": true,
+  "B3-lossless-round-trip": true,
+  "B4-later-record-replaces-earlier": true,
+  "B5-split-by-partner-limit": true,
+  "B6-one-response-for-the-batch": true,
+  "B8-planted-file-defects-caught": true
+ },
+ "events_day1": 120,
+ "events_day2": 28,
+ "file_bytes": 98959,
+ "notes": {
+  "B2": [],
+  "B4": "11 later records folded over day-1 coverages with the same CoverageID",
+  "B5": "partner maxEmployees 20: 3 file(s) for 56 employees; split at 20: 3 files of [20, 20, 16]",
+  "B6": "64 rejected of 120 events, status Partial",
+  "B7": "not applicable: this standard's TransmissionTypeCode allows ChangesOnly only"
+ },
+ "reader": "BEACON-HR",
+ "rejected": 64,
+ "use_case": "LDEX-EOIS-CI",
+ "verdict": "PASS"
+}
