@@ -51,10 +51,10 @@ git-ignored.
 | stand-in | ACME-MUTUAL | 11 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 |
 | stand-in | NORTHWIND-DENTAL | 12 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 |
 
-The **LLM student** runs end to end: trained, LoRA-fine-tuned, exported to GGUF (checked against
-torch), served by DreamReader through llama.cpp, and gated. It **fails** its gate: 0/22 tests, because
-a model trained from scratch on CPU never learned to copy values. `agent.md` §4 has the numbers, the
-cause, and the path through a pretrained base model, which needs network access to a model host.
+The **LLM student** runs end to end: a pretrained SmolLM2-135M, LoRA-fine-tuned per reader on CPU,
+improved by circular rounds on its own failures, exported to GGUF (checked against torch), served by
+DreamReader through llama.cpp, and gated. It does **not pass yet**: the best reader (Orbit Benefits,
+EOI) is at 18/20 tests and 94% of the holdout. `agent.md` §4 has every run and what each fix bought.
 
 ## Run it
 

@@ -48,7 +48,7 @@ before changing anything. **Re-run the proofs before you trust them.**
 | A.2 A reusable process for training a local model with LIMRA compliance built in, using DreamReader | `ldexforge forge` (the process); `ldexforge/student.py` (local model); `dream.py` + `engine.py` (GGUF packaging, serving through DreamReader); `export-sft` (LLM path) |
 | A.3 Reader specs in LIMRA XML; a use case built up from modeled test cases by circular generation until tests and falsifiers pass | `readers/*.bcm.xml` (official BCM); `testcases.xml` (22 enrollment and 20 EOI cases traced to LIMRA test plan IDs); the loop in `ldexforge/forge.py`; falsifiers F1–F12 |
 | Batch files (many employers, employees, coverages per LDEx file) | `ldexforge/batch.py`; `ldexforge batch`; batch proof B1–B8 (`ldexforge/batchproof.py`) |
-| An LLM student, fine-tuned and served | `scripts/llm/`: tokenizer, Llama-architecture base, per-reader LoRA, GGUF writer checked against torch, llama.cpp engine under DreamReader, `prove-llm.sh`. Results in §4 |
+| An LLM student, fine-tuned and served | `scripts/llm/`: pretrained base (SmolLM2) or a from-scratch one, per-reader LoRA, circular rounds on the served model's failures (`circle.py`), GGUF writer checked against torch, llama.cpp engine under DreamReader, `prove-llm.sh`. Results in §4 |
 | B Hand-back with proofs | this file; `proofs/` |
 
 ### Vocabulary
@@ -105,9 +105,10 @@ DREAMREADER_SRC=../dreamreader/go sh scripts/prove.sh
 | stand-in | ACME-MUTUAL | 11 | 674 | 20/20 | 100% | 12/12 (no F12) | n/a | 20/20, 300/300 | `ab7078e4accd29e9` |
 | stand-in | NORTHWIND-DENTAL | 12 | 646 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 | `d57560174ebe2ed6` |
 
-**LLM students** (opt-in step, `LLM_PROVE=1`; reports in `proofs/<UC>/<READER>/llm/`): **FAIL**, 0/22 tests
-and 0% of a 100-event holdout for both enrollment readers. Their outputs were schema-valid, free of
-PHI and had no conformance problems, but the values were wrong. See §4.
+**LLM students** (opt-in step, `LLM_PROVE=1`; reports in `proofs/<UC>/<READER>/llm/`): **FAIL**, but
+close for one reader. A pretrained SmolLM2-135M fine-tuned on CPU reached 18/20 tests and 94% of a
+100-event holdout for ORBIT-BENEFITS (EOI), with no PHI or minimum-necessary problems; amount
+comparisons are what is left. ACME-MUTUAL (enrollment) is at 0/22 and 10% from an early run. See §4.
 
 Iteration 0 (6 new-hire dental elections) passes 2/22 official tests and 1% of the holdout. Every
 official payload, accepted or rejected, validated against LIMRA's own BEM 2.0 or RSP 2.0 XSD. The
@@ -168,42 +169,67 @@ causes are a changed seed, an edited corpus, or different LDEx package bytes: co
 7. **Serve and gate through DreamReader:** `scripts/prove-dreamreader.sh <usecase.xml>`. Commit
    `proofs/` only when `prove.sh` prints ALL PASS.
 
-## 4. The LLM student (built, fine-tuned, served, gated: and failing its gate)
+## 4. The LLM student (built, fine-tuned, served, gated: close, not yet passing)
 
 **What runs, end to end (`scripts/llm/`, in `build/llm-venv`):**
 
 | Step | Script | Status |
 |---|---|---|
-| Text format: a compact, lossless record (`code=value` lines), serialized to XML by the schema builder | `ldexforge/llmformat.py` | round-trips 100% (unit test) |
-| Training data: fresh synthetic events labelled by the oracle, minus anyone the gate scores (F5, F6) | `scripts/llm/llm_lib.py` | done |
-| SentencePiece tokenizer and a Llama-architecture base model trained from scratch (8.0M parameters) | `train.py base` | done; checkpoints every 15 minutes |
-| PEFT LoRA fine-tune per reader (r=16, 583,680 trainable parameters), merged | `train.py lora` | done, both readers |
-| GGUF export, checked against torch: tokenizer identical, top-token agreement 100%, max logit difference ≤ 0.09% of logit scale | `to_gguf.py` | done; `proofs/.../llm/gguf-check.txt` |
+| Text format: a compact, lossless record, one `ElementName=value` line per leaf (v2), serialized to XML by the schema builder | `ldexforge/llmformat.py` | round-trips 100% (unit test), both v1 and v2 |
+| Training data: fresh synthetic events labelled by the oracle, in chunks with random ID prefixes, minus anyone the gate scores (F5, F6) | `scripts/llm/llm_lib.py` | done |
+| Base model: pretrained **SmolLM2-135M** (Apache-2.0, Llama architecture) from Hugging Face; or a from-scratch SentencePiece Llama (`train.py base`) | `build/hf/`, `train.py` | done |
+| PEFT LoRA fine-tune per reader (r=16, 4.9M trainable parameters), checkpointed, resumable, merged | `train.py lora` | done |
+| Circular build for the LLM: the served GGUF runs on a fresh dev draw and the tests; oracle-labelled variants of each failure (half with jittered amounts) feed the next round | `circle.py`, `train.py --extra-events` | done |
+| GGUF export, byte-level BPE or SentencePiece: tokenizer identical, logits within 0.2% of scale, any top-token difference a float tie | `to_gguf.py` | done; `proofs/.../llm/gguf-check.txt` |
 | llama.cpp engine (llama-cpp-python) that DreamReader starts like llama-server | `llm_engine.py` | done |
 | Install in DreamReader, serve with API-key auth, gate with `eval-dream` | `prove-llm.sh` | done; `proofs/.../llm/eval.json` |
 
-**The result:** FAIL, 0/22 tests and 0% holdout for ACME-MUTUAL and NORTHWIND-DENTAL. The model writes
-well-formed records (zero schema, PHI or conformance problems) but has not learned to copy values
-from its input: it emits IDs seen in training and misjudges accept versus reject. Measured on 30
-held-out events after the base stage: 0 exact, 4.7% of fields right. Training loss fell from 4.3 to
-0.37 in 110 CPU minutes and to 0.31 over a further 2 hours, with no sign of copying emerging.
+**Results through DreamReader (tests, then 100-event holdout; the gate needs all of both):**
 
-**Why, and what fixes it.** A model trained from scratch has to discover copying from context
-(induction) on its own, and that takes far more than hours of 4-core CPU. A small *pretrained* model
-already copies. The build sandbox could reach PyPI only: Hugging Face, the Ollama registry and
-GitHub release assets were blocked, and compiling llama.cpp from a downloaded source archive was
-refused (`llama-cpp-python` from PyPI was used instead). With network access to a model host:
+| Model | Reader | Tests | Holdout | What changed |
+|---|---|---|---|---|
+| from scratch, 8M, v1 codes | ACME-MUTUAL | 0/22 | 0% | never learned to copy |
+| SmolLM2-135M + LoRA, v1 codes, 95 min | ACME-MUTUAL | 0/22 | 10% | copies; decisions and field codes wrong |
+| SmolLM2-135M + LoRA, v1 codes, 95 min | ORBIT-BENEFITS | 1/20 | 29% | right values under the wrong `fN` codes |
+| same, **v2 element names**, 95 min | ORBIT-BENEFITS | 10/20 | 2% | names fixed the codes; IDs now lookalikes of `L0…` |
+| + **random ID prefixes**, +95 min | ORBIT-BENEFITS | 17/20 | 83% | copies IDs |
+| + circular round 1 (660 variants), +95 min | ORBIT-BENEFITS | 18/20 | 94% | |
+| + circular round 2 (84 variants), +95 min | ORBIT-BENEFITS | 18/20 | 94% | stalled on two amount comparisons |
+| + round 3 (amount jitter) | ORBIT-BENEFITS | see `proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/llm/eval.json` | | |
 
-1. Download a small instruct model in Hugging Face format (Llama, Qwen or SmolLM family, 0.1–1.5B).
-2. Run `train.py lora --base-model <dir>` per reader. It uses that model's own tokenizer. This path is
-   written, but **unverified here**.
-3. Convert with llama.cpp's `convert_hf_to_gguf.py`. `to_gguf.py` writes only the SentencePiece
-   Llama models the base stage makes.
-4. Serve and gate with `prove-llm.sh` (with a pretrained-model GGUF, `llm_engine.py` works
-   unchanged), and keep the same rule: the gate, not the loss, decides.
+No run produced a PHI leak or a minimum-necessary problem. The gate, not the loss, decides: the loss
+was below 0.01 from round 1 on while the holdout went from 83% to 94%.
 
-Expect a pretrained 0.5B model to need tens of thousands of examples and a GPU to reach the
-reference student's 100%. Until an LLM passes the same gate, use the reference student
+**What was learned (each a measured failure, then a fix):**
+
+1. A model trained from scratch on hours of CPU never learns to copy from its input. Start from a
+   pretrained base. That needed `huggingface.co` and `*.hf.co` in the environment's network policy.
+2. Opaque keys (`f36`) waste a pretrained model's knowledge: it wrote correct values under wrong
+   codes. Keys are now LDEx element names (llmformat-v2).
+3. One fixed ID prefix in training teaches the model to write that prefix. Training IDs now vary.
+4. Variants of a failure keep its numbers, so the model can memorize the pair. `circle.py` jitters
+   amounts in half the variants; the oracle relabels them.
+5. Numeric comparison (elected amount above in-force amount, a partial amount strictly between two
+   others) is what a 135M model learns last.
+
+**Run it:**
+
+```bash
+build/llm-venv/bin/python scripts/llm/train.py lora --usecase usecases/ldex-eois-ci/usecase.xml --out build/llm-hf/LDEX-EOIS-CI --reader ORBIT-BENEFITS --base-model build/hf/SmolLM2-135M --examples 6000 --epochs 2 --minutes 95 --ctx 1600 --tokens-per-batch 4096 --lr 5e-4
+```
+
+```bash
+DREAMREADER_SRC=../dreamreader/go sh scripts/llm/prove-llm.sh usecases/ldex-eois-ci/usecase.xml build/llm-hf/LDEX-EOIS-CI 100
+```
+
+Then loop: `circle.py --round N` on the GGUF, `train.py lora --resume-adapter <copy of the adapter>
+--extra-events circle-*.jsonl --seed <new>`, and gate again. `build/circle-orbit3.sh` is one turn.
+Copy the adapter before resuming: the run writes its checkpoints over `adapter-<READER>`.
+
+Download the base with `huggingface_hub.snapshot_download("HuggingFaceTB/SmolLM2-135M", local_dir=
+"build/hf/SmolLM2-135M")`. The weights come from `*.hf.co`. The enrollment use case (BEM) has targets
+about 5 times longer than EOI's, so each CPU round teaches it far less; it has not been through the
+v2 format or the circular rounds yet. Until an LLM passes the same gate, use the reference student
 (`student.py`): it passes every gate in §2.
 
 Other LLM uses that work today:
@@ -224,8 +250,9 @@ Other LLM uses that work today:
 
 ## 6. Known limits and next work
 
-1. **The LLM student fails its gate** (§4). The fix needs a pretrained base model, which needs
-   network access to a model host.
+1. **The LLM student does not pass its gate yet** (§4): Orbit Benefits reached 18/20 tests and 94%
+   holdout on CPU; amount comparisons are what is left. The enrollment readers have not had the
+   v2 format or circular rounds.
 2. **Batching is assembly, not learning.** The student maps one event at a time; `batch.py` folds
    events into files by declared rules. FullFile and ActivesOnly come from the enrollment book's
    state, not from a full re-extract of the source system.
