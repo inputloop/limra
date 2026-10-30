@@ -3,7 +3,7 @@
   {
    "event_id": "HOLD00000",
    "problems": [
-    "oracle: differs from the reference mapping (CreationDateTime: '2025-11-10T14:12:00Z' vs '2025-11-19T12:18:00Z'; SourceTransmissionGUID: 'L001631' vs 'HOLD00000'; TransactionDetail[]/ReferenceElementID: 'C7147143' vs 'C3546265')"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'CoverageEffectiveDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'EffectiveBeforeHire')"
    ]
   },
   {
@@ -15,6 +15,7 @@
   {
    "event_id": "HOLD00002",
    "problems": [
+    "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value '2026-11-25T15:03:00Z' is not an element of the set {'Failure', 'Partial', 'Success'}.",
     "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   },
@@ -27,6 +28,7 @@
   {
    "event_id": "HOLD00004",
    "problems": [
+    "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'C0804057' is not an element of the set {'Failure', 'Partial', 'Success'}.",
     "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   },
@@ -39,132 +41,141 @@
   {
    "event_id": "HOLD00006",
    "problems": [
+    "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'CoverageID' is not an element of the set {'Failure', 'Partial', 'Success'}.",
     "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   },
   {
    "event_id": "HOLD00007",
    "problems": [
-    "oracle: differs from the reference mapping (CreationDateTime: '2027-02-04T03:05:00Z' vs '2027-06-02T01:57:00Z'; SourceTransmissionGUID: 'L000634' vs 'HOLD00007'; TransactionDetail[]/ReferenceElementID: 'C7461302' vs 'C8212408')"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'CoverageEffectiveDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'EffectiveBeforeHire')"
    ]
   },
   {
    "event_id": "HOLD00008",
    "problems": [
+    "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value '2026-09-06T22:49:00Z' is not an element of the set {'Failure', 'Partial', 'Success'}.",
     "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   },
   {
    "event_id": "HOLD00009",
    "problems": [
-    "oracle: differs from the reference mapping (CreationDateTime: '2025-05-04T03:05:00Z' vs '2026-12-23T13:57:00Z'; SourceTransmissionGUID: 'L000031' vs 'HOLD00009'; TransactionDetail[]/ReferenceElementID: 'C7440711' vs 'C7165133')"
+    "oracle: differs from the reference mapping (SourceTransmissionGUID: 'HUD-50001' vs 'HOLD00009'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'CoverageEffectiveDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'EffectiveBeforeHire')"
    ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.0,
+ "holdout_rate": 0.1,
  "model": "ldex-bem2-vol-ci-dental-llm-acme-mutual:v1",
  "payload_problems": {
   "conformance": 0,
   "minimum-necessary": 0,
   "phi-leak": 0,
-  "xsd": 0
+  "xsd": 47
  },
  "reader": "ACME-MUTUAL",
  "test_failures": {
   "T01": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
-   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
-  ],
-  "T02": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
-   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
-  ],
-  "T03": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
-   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
-  ],
-  "T04": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
-   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
-  ],
-  "T05": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
-   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
-  ],
-  "T06": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
-   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
-  ],
-  "T07": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
-   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
-  ],
-  "T08": [
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'CoverageID' is not an element of the set {'Failure', 'Partial', 'Success'}.",
    "expect: should be accepted, was rejected (TierDependentMismatch)",
    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
-  "T09": [
+  "T02": [
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T03": [
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T04": [
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T05": [
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value '2026-11-02T09:04:00Z' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T06": [
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T07": [
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T08": [
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'ACME-MUTUAL' is not an element of the set {'Failure', 'Partial', 'Success'}.",
    "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+  ],
+  "T09": [
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
   "T10": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value '2026-11-02T09:09:00Z' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
   "T11": [
-   "expect: reason MissingRequired, got UnsupportedProduct",
-   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Employee', got 'Coverage'",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'LastName', got 'ProductTypeCode'"
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'CoverageID' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: reason MissingRequired, got TierDependentMismatch",
+   "expect: TransmissionStatusCode = 'Failure', got 'CoverageID'"
   ],
   "T12": [
-   "expect: reason EffectiveBeforeHire, got UnsupportedProduct",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'CoverageEffectiveDate', got 'ProductTypeCode'",
-   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-04T03:16:00Z' vs '2026-11-02T09:11:00Z'; SourceTransmissionGUID: 'L001113' vs 'TC12'; TransactionDetail[]/ReferenceElementID: 'C7161702' vs 'CV-TC12')"
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value '2026-11-02T09:11:00Z' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: reason EffectiveBeforeHire, got InvalidRequired",
+   "expect: TransmissionStatusCode = 'Failure', got '2026-11-02T09:11:00Z'"
   ],
   "T13": [
-   "expect: reason TierDependentMismatch, got UnsupportedProduct",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'CoverageTierCode', got 'ProductTypeCode'",
-   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-20T03:05:00Z' vs '2026-11-02T09:12:00Z'; SourceTransmissionGUID: 'L001634' vs 'TC13'; TransactionDetail[]/ReferenceElementID: 'C7147143' vs 'CV-TC13')"
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'Coverage' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: TransmissionStatusCode = 'Failure', got 'Coverage'",
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'CoverageTierCode', got 'CoverageTierCodeChange'"
   ],
   "T14": [
-   "expect: reason DependentOverAge, got UnsupportedProduct",
+   "expect: reason DependentOverAge, got TierDependentMismatch",
    "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Dependent', got 'Coverage'",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'DependentBirthDate', got 'ProductTypeCode'"
+   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'DependentBirthDate', got 'Error'"
   ],
   "T15": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
   "T16": [
-   "expect: reason UnknownPlan, got UnsupportedProduct",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'BenefitPlanIdentifier', got 'ProductTypeCode'",
-   "oracle: differs from the reference mapping (CreationDateTime: '2026-12-04T03:15:00Z' vs '2026-11-02T09:15:00Z'; SourceTransmissionGUID: 'L001113' vs 'TC16'; TransactionDetail[]/ReferenceElementID: 'C7147141' vs 'CV-TC16')"
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'CoverageID' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: reason UnknownPlan, got TierDependentMismatch",
+   "expect: TransmissionStatusCode = 'Failure', got 'CoverageID'"
   ],
   "T17": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'ACME-MUTUAL' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
   "T18": [
-   "oracle: differs from the reference mapping (CreationDateTime: '2026-11-04T03:15:00Z' vs '2026-11-02T09:17:00Z'; SourceTransmissionGUID: 'L001113' vs 'TC18'; TransactionDetail[]/ReferenceElementID: 'C7147140' vs 'CV-TC18')"
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'ACME-MUTUAL' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: reason UnsupportedProduct, got TierDependentMismatch",
+   "expect: TransmissionStatusCode = 'Failure', got 'ACME-MUTUAL'"
   ],
   "T19": [
-   "expect: reason MissingRequired, got UnsupportedProduct",
-   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Employee', got 'Coverage'",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'EmployeeBirthDate', got 'ProductTypeCode'"
+   "parse: not XML: syntax error: line 1, column 0"
   ],
   "T20": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'ACME-MUTUAL' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
   "T21": [
-   "expect: should be accepted, was rejected (UnsupportedProduct)",
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'CoverageID' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: should be accepted, was rejected (TierDependentMismatch)",
    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
   "T22": [
-   "expect: reason MissingRequired, got UnsupportedProduct",
-   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Employee', got 'Coverage'",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'EmployeePartyID', got 'ProductTypeCode'"
+   "xsd: <payload>:5: element TransmissionStatusCode: Schemas validity error : Element 'TransmissionStatusCode': [facet 'enumeration'] The value 'ACME-MUTUAL' is not an element of the set {'Failure', 'Partial', 'Success'}.",
+   "expect: reason MissingRequired, got TierDependentMismatch",
+   "expect: TransmissionStatusCode = 'Failure', got 'ACME-MUTUAL'"
   ]
  },
  "tests": "0/22",

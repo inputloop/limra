@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--reader")
     ap.add_argument("--base-model", help="for lora: a HF checkpoint dir (default: OUT/base)")
     ap.add_argument("--init-from", help="for base: continue from this checkpoint (fresh data, same tokenizer)")
+    ap.add_argument("--resume-adapter", help="for lora: keep training this adapter (pass a new --seed for fresh data)")
     ap.add_argument("--examples", type=int, default=6000, help="fresh events per reader")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--minutes", type=float, default=None, help="stop after this much training time")
@@ -220,7 +221,12 @@ def main():
     model = LlamaForCausalLM.from_pretrained(base, dtype=torch.float32)
     lcfg = LoraConfig(r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.0, bias="none", task_type="CAUSAL_LM",
                       target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
-    model = get_peft_model(model, lcfg)
+    if a.resume_adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, a.resume_adapter, is_trainable=True)
+        log("resuming adapter %s" % a.resume_adapter)
+    else:
+        model = get_peft_model(model, lcfg)
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     log("LoRA r=%d: %d trainable parameters" % (a.rank, trainable))
     adapter = os.path.join(a.out, "adapter-" + a.reader)
