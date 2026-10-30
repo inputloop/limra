@@ -24,6 +24,25 @@ def held_out(uc, n=3000):
     return evs
 
 
+GATE_PREFIXES = ("TEST", "HOLD", "EXAM", "DEV", "SEED")
+
+
+def varied_corpus(uc, seed, n, chunk=20):
+    """Synthetic events in small chunks, each with its own random ID prefix.  With one fixed prefix
+    a model learns to write that prefix instead of copying the ID from its input."""
+    rng = random.Random(seed)
+    evs = []
+    k = 0
+    while len(evs) < n:
+        while True:
+            pre = "".join(rng.choice("ABCFGJKMNPQRTUVWXYZ") for _ in range(rng.randint(1, 4)))
+            if not any(g.startswith(pre) or pre.startswith(g) for g in GATE_PREFIXES):
+                break
+        evs += uc.plugin.corpus(seed * 1000 + k, min(chunk, n - len(evs)), pre)
+        k += 1
+    return evs
+
+
 def make_examples(uc, reader_ids, n_per_reader, seed, extra=None, fmt="llmformat-v2"):
     """(prompt, target) pairs: fresh synthetic events labelled by the oracle, minus any person or ID
     the gate scores (falsifier F6 applies to the LLM's training data as well)."""
@@ -31,7 +50,7 @@ def make_examples(uc, reader_ids, n_per_reader, seed, extra=None, fmt="llmformat
     out = []
     for i, rid in enumerate(reader_ids):
         r = uc.reader(rid)
-        evs = uc.plugin.corpus(seed + 101 * i, n_per_reader, "L%d" % i)
+        evs = varied_corpus(uc, seed + 101 * i, n_per_reader)
         evs += (extra or {}).get(rid, [])
         leaks = {h.split("event ")[1].split(" ")[0] for h in gates.leakage(evs, held, "held")}
         bad = gates.synthetic_hygiene(evs)

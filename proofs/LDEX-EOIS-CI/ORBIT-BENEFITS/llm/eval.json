@@ -3,162 +3,119 @@
   {
    "event_id": "HOLD00000",
    "problems": [
-    "xsd: <payload>:20: element PrefixCode: Schemas validity error : Element 'PrefixCode': [facet 'enumeration'] The value 'Employer' is not an element of the set {'Dr', 'Mr', 'Mrs', 'Ms', 'Rev'}.",
-    "conformance: plan 'Employer' is not in the group's BCM (EI-3.1)",
-    "conformance: BenefitAmount and ElectedBenefitAmount are both needed"
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
    ]
   },
   {
-   "event_id": "HOLD00006",
+   "event_id": "HOLD00001",
    "problems": [
-    "parse: not XML: syntax error: line 1, column 0"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'QUILLTON' vs 'HOLD00001')"
+   ]
+  },
+  {
+   "event_id": "HOLD00002",
+   "problems": [
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'QUILLTON' vs 'HOLD00002')"
+   ]
+  },
+  {
+   "event_id": "HOLD00003",
+   "problems": [
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'HLD00003' vs 'HOLD00003')"
+   ]
+  },
+  {
+   "event_id": "HOLD00004",
+   "problems": [
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'HoldingBusinessID' vs 'HOLD00004')"
+   ]
+  },
+  {
+   "event_id": "HOLD00005",
+   "problems": [
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'QUILLTON' vs 'HOLD00005')"
    ]
   },
   {
    "event_id": "HOLD00007",
    "problems": [
-    "parse: not XML: syntax error: line 1, column 0"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'ElectedCoverage'; TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'HOLD' vs 'HOLD00007'; TransactionDetail[]/TransactionRemark[]/FieldName: 'BenefitPlanIdentifier' vs 'ElectedBenefitAmount')"
    ]
   },
   {
    "event_id": "HOLD00008",
    "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'UnderwritingStatus'; TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'HOLD' vs 'HOLD00008'; TransactionDetail[]/TransactionRemark[]/FieldName: 'BenefitPlanIdentifier' vs 'UnderwritingDecisionCode')"
    ]
   },
   {
    "event_id": "HOLD00009",
    "problems": [
-    "oracle: differs from the reference mapping (TransmissionGUID: 'RSP-HLD00009' vs 'RSP-HOLD00009')"
-   ]
-  },
-  {
-   "event_id": "HOLD00010",
-   "problems": [
-    "parse: not XML: syntax error: line 1, column 0"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'QUILLTON' vs 'HOLD00009')"
    ]
   },
   {
    "event_id": "HOLD00011",
    "problems": [
-    "xsd: <payload>:57: element ApplicationStatusDateTime: Schemas validity error : Element 'ApplicationStatusDateTime': '2027-03-18' is not a valid value of the atomic type 'xs:dateTime'.",
-    "oracle: differs from the reference mapping (Audit/AuditID: 'AUD-0300000000000000' vs 'AUD-HOLD00011'; Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusDateTime: '2027-03-18' vs '2027-03-17T20:27:00Z'; Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount: None vs '50000')"
-   ]
-  },
-  {
-   "event_id": "HOLD00013",
-   "problems": [
-    "oracle: differs from the reference mapping (TransmissionGUID: 'RSP-HUD' vs 'RSP-HOLD00013')"
-   ]
-  },
-  {
-   "event_id": "HOLD00015",
-   "problems": [
-    "oracle: differs from the reference mapping (Audit/AuditID: 'AUD-020000001' vs 'AUD-HOLD00015'; Audit/DependentRecordQuantity: '2' vs '1'; Employer[]/Employee[]/Coverage[]/CoverageTierCode: 'Employee' vs 'EmployeeChildren')"
-   ]
-  },
-  {
-   "event_id": "HOLD00017",
-   "problems": [
-    "xsd: <payload>:39: element ApplicationStatusDateTime: Schemas validity error : Element 'ApplicationStatusDateTime': '2027-02-19' is not a valid value of the atomic type 'xs:dateTime'.",
-    "oracle: differs from the reference mapping (Audit/AuditID: 'AUD-020000001' vs 'AUD-HOLD00017'; Employer[]/Employee[]/Coverage[]/UnderwritingStatus/ApplicationStatusDateTime: '2027-02-19' vs '2027-02-15T15:27:00Z'; Employer[]/Employee[]/Coverage[]/UnderwritingStatus/TotalBenefitAmount: None vs '22500')"
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.29,
+ "holdout_rate": 0.02,
  "model": "ldex-eois-ci-llm-orbit-benefits:v1",
  "payload_problems": {
-  "conformance": 48,
+  "conformance": 3,
   "minimum-necessary": 0,
   "phi-leak": 0,
-  "xsd": 24
+  "xsd": 2
  },
  "reader": "ORBIT-BENEFITS",
  "test_failures": {
   "E01": [
-   "parse: not XML: syntax error: line 1, column 0"
-  ],
-  "E02": [
-   "parse: not XML: syntax error: line 1, column 0"
+   "expect: should be accepted, was rejected (UnknownCoverage)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
   "E03": [
-   "xsd: <payload>:24: element ProductTypeCode: Schemas validity error : Element 'ProductTypeCode': [facet 'enumeration'] The value 'Employer' is not an element of the set {'Accident', 'AD&D', 'Cancer', 'CriticalIllness', 'Dental', 'Hospital', 'Life', 'LTD', 'STD', 'StateDI', 'Vision'}.",
-   "conformance: plan '20000' is not in the group's BCM (EI-3.1)",
-   "conformance: BenefitAmount and ElectedBenefitAmount are both needed"
-  ],
-  "E04": [
-   "parse: not XML: syntax error: line 1, column 0"
-  ],
-  "E05": [
-   "xsd: <payload>:24: element ProductTypeCode: Schemas validity error : Element 'ProductTypeCode': [facet 'enumeration'] The value 'Employer' is not an element of the set {'Accident', 'AD&D', 'Cancer', 'CriticalIllness', 'Dental', 'Hospital', 'Life', 'LTD', 'STD', 'StateDI', 'Vision'}.",
-   "conformance: plan '20000' is not in the group's BCM (EI-3.1)",
-   "conformance: BenefitAmount and ElectedBenefitAmount are both needed"
-  ],
-  "E06": [
-   "xsd: <payload>:22: element Dependent: Schemas validity error : Element 'Dependent': Missing child element(s). Expected is one of ( DependentName, DependentRelationshipTypeCode ).",
-   "conformance: plan None is not in the group's BCM (EI-3.1)",
-   "conformance: BenefitAmount and ElectedBenefitAmount are both needed"
-  ],
-  "E07": [
-   "parse: not XML: syntax error: line 1, column 0"
-  ],
-  "E08": [
-   "xsd: <payload>:24: element ProductTypeCode: Schemas validity error : Element 'ProductTypeCode': [facet 'enumeration'] The value 'Employer' is not an element of the set {'Accident', 'AD&D', 'Cancer', 'CriticalIllness', 'Dental', 'Hospital', 'Life', 'LTD', 'STD', 'StateDI', 'Vision'}.",
-   "conformance: plan '20000' is not in the group's BCM (EI-3.1)",
-   "conformance: BenefitAmount and ElectedBenefitAmount are both needed"
-  ],
-  "E09": [
-   "xsd: <payload>:24: element ProductTypeCode: Schemas validity error : Element 'ProductTypeCode': [facet 'enumeration'] The value '912-55-0009' is not an element of the set {'Accident', 'AD&D', 'Cancer', 'CriticalIllness', 'Dental', 'Hospital', 'Life', 'LTD', 'STD', 'StateDI', 'Vision'}.",
-   "conformance: plan None is not in the group's BCM (EI-3.1)",
-   "conformance: BenefitAmount and ElectedBenefitAmount are both needed"
+   "expect: should be accepted, was rejected (UnknownCoverage)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ],
   "E10": [
-   "xsd: <payload>:10: element EntityCode: Schemas validity error : Element 'EntityCode': [facet 'enumeration'] The value 'Test' is not an element of the set {'Audit', 'Beneficiary', 'BeneficiaryGroup', 'Carrier', 'CarrierMasterAgreementNumber', 'CarrierProducerNumber', 'Coverage', 'CoverageChange', 'CoverageCompensationSplit', 'CoverageContribution', 'CoverageDeduction', 'CoverageEvent', 'CoverageInsured', 'CoverageQuestionAnswer', 'CoverageRider', 'Dependent', 'DependentEvent', 'ElectedCoverage', 'Employee', 'EmployeeEvent', 'EmployeeForm', 'Employer', 'EmploymentContact', 'EmploymentIncome', 'EmploymentInformation', 'EmploymentInformationUserDefinedCategory', 'EmploymentSchedule', 'EnrollmentInformation', 'Event', 'Form', 'FormSignature', 'EmployeeName', 'EmployeeMailingAddress', 'EmployeeHomeAddress', 'OtherParty', 'PostalAddress', 'Provider', 'Producer', 'ProducerLicense', 'Question', 'StructuredPersonName', 'Transmission', 'UnderwritingStatus', 'WorkSchedule', 'WorkStateCode'}.",
-   "expect: reason EmployerNotFound, got 1.1.2022.12.31",
-   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Employer', got 'Test'"
+   "oracle: differs from the reference mapping (TransactionDetail[]/EmployeePartyID: 'E10' vs 'E200010'; TransactionDetail[]/EmployerPartyID: 'E200010' vs None; TransactionDetail[]/TransactionRemark[]/EntityReferenceID: 'RSP-EC10' vs 'EC10')"
   ],
   "E11": [
-   "parse: not XML: syntax error: line 1, column 0"
+   "expect: should be rejected (ApplicantNotIdentified), was accepted",
+   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ],
   "E12": [
-   "xsd: <payload>:24: element ProductTypeCode: Schemas validity error : Element 'ProductTypeCode': [facet 'enumeration'] The value 'E200012' is not an element of the set {'Accident', 'AD&D', 'Cancer', 'CriticalIllness', 'Dental', 'Hospital', 'Life', 'LTD', 'STD', 'StateDI', 'Vision'}.",
-   "conformance: employer or master agreement is not one ORBIT-BENEFITS administers (EI #5)",
-   "conformance: plan None is not in the group's BCM (EI-3.1)"
+   "expect: should be rejected (CoverageNotIdentified), was accepted",
+   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ],
   "E13": [
-   "conformance: employer or master agreement is not one ORBIT-BENEFITS administers (EI #5)",
    "conformance: plan 'ACM-CI-ELITE27' is not in the group's BCM (EI-3.1)",
-   "expect: should be rejected (UnknownCoverage), was accepted"
+   "expect: should be rejected (UnknownCoverage), was accepted",
+   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ],
   "E14": [
-   "xsd: <payload>:39: element ApplicationStatusDateTime: Schemas validity error : Element 'ApplicationStatusDateTime': '2027-02-01' is not a valid value of the atomic type 'xs:dateTime'.",
-   "conformance: employer or master agreement is not one ORBIT-BENEFITS administers (EI #5)",
-   "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)"
+   "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
+   "expect: should be rejected (NothingPended), was accepted",
+   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ],
   "E15": [
-   "xsd: <payload>:37: element EvidenceChannelCode: Schemas validity error : Element 'EvidenceChannelCode': [facet 'enumeration'] The value '30000' is not an element of the set {'Paper', 'Web'}.",
-   "conformance: employer or master agreement is not one ORBIT-BENEFITS administers (EI #5)",
-   "expect: should be rejected (BadPartialAmount), was accepted"
+   "expect: should be rejected (BadPartialAmount), was accepted",
+   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ],
   "E16": [
-   "conformance: employer or master agreement is not one ORBIT-BENEFITS administers (EI #5)",
    "expect: should be rejected (MissingDecision), was accepted",
    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ],
   "E17": [
-   "xsd: <payload>:24: element ProductTypeCode: Schemas validity error : Element 'ProductTypeCode': [facet 'enumeration'] The value 'Employer' is not an element of the set {'Accident', 'AD&D', 'Cancer', 'CriticalIllness', 'Dental', 'Hospital', 'Life', 'LTD', 'STD', 'StateDI', 'Vision'}.",
-   "conformance: employer or master agreement is not one ORBIT-BENEFITS administers (EI #5)",
-   "conformance: plan '20000' is not in the group's BCM (EI-3.1)"
-  ],
-  "E19": [
-   "oracle: differs from the reference mapping (TransmissionGUID: 'RSP-E200019' vs 'RSP-EC19')"
-  ],
-  "E20": [
-   "oracle: differs from the reference mapping (TransmissionGUID: 'RSP-ECO' vs 'RSP-EC20')"
+   "xsd: <payload>:38: element ApplicationStatusCode: Schemas validity error : Element 'ApplicationStatusCode': [facet 'enumeration'] The value 'Failure' is not an element of the set {'Completed', 'NotStarted', 'NotSubmitted', 'Pending'}.",
+   "expect: should be rejected (MissingStatus), was accepted",
+   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ]
  },
- "tests": "1/20",
+ "tests": "10/20",
  "use_case": "LDEX-EOIS-CI",
  "verdict": "FAIL"
 }
