@@ -44,7 +44,7 @@ def main():
         with torch.no_grad():
             out = m.generate(torch.tensor([ids]), max_new_tokens=max(64, 1800 - len(ids)), do_sample=False,
                              eos_token_id=eos, pad_token_id=eos)
-        text = dec(out[0, len(ids):].tolist())
+        text = dec(out[0, len(ids):].tolist(), skip_special_tokens=True) if not a.tokenizer.endswith(".model") else dec(out[0, len(ids):].tolist())
         try:
             got = cb.from_text(text)
             parsed += 1

@@ -1,1 +1,1 @@
-wrote build/llm/LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL.gguf (32.2 MB); max |logit diff| llama.cpp vs torch = 1.09e-02 (0.053% of max |logit| 20.6); argmax agreement 100.0%; tokenizer identical; MATCH
+wrote build/llm-hf/LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL.gguf (653.1 MB); max |logit diff| llama.cpp vs torch = 5.78e-02 (0.117% of max |logit| 49.4); argmax agreement 100.0%; tokenizer identical; MATCH
