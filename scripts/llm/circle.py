@@ -19,6 +19,29 @@ import llm_lib
 from ldexforge import forge, gates, llmformat, xmlio
 
 
+def jitter(ev, rng):
+    """Move the event's integer amounts: all by one shared step (orderings kept), one onto or next to
+    another (the boundary case), or each redrawn on its own (every ordering).  Variants alone keep a failure's numbers, so a model can memorize the pair
+    instead of learning the comparison.  The oracle labels the result, whatever it now is."""
+    keys = [k for k, v in ev.items() if isinstance(v, int) and not isinstance(v, bool)]
+    if not keys:
+        return ev
+    mode = rng.random() if len(keys) > 1 else 0.0
+    if mode < 0.34:
+        step = 2500 * rng.randint(-4, 8)
+        if min(ev[k] for k in keys) + step > 0:
+            for k in keys:
+                ev[k] += step
+    elif mode < 0.67:
+        a, b = rng.sample(keys, 2)
+        ev[a] = max(2500, ev[b] + rng.choice([0, 2500, -2500, 5000]))
+    else:
+        lo = min(ev[k] for k in keys)
+        for k in keys:
+            ev[k] = max(2500, lo + 2500 * rng.randint(-2, 8))
+    return ev
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--usecase", required=True)
@@ -60,7 +83,8 @@ def main():
     rng = random.Random(1000 + a.round)
     new = []
     for ev in failed_tests + failed_dev:
-        new.extend(uc.plugin.variants(ev, a.per_failure, rng, "V%02d" % a.round))
+        new.extend(jitter(v, rng) if i % 2 else v
+                   for i, v in enumerate(uc.plugin.variants(ev, a.per_failure, rng, "V%02d" % a.round)))
     new = [e for e in new if not gates.synthetic_hygiene([e])]
     scored = tests + uc.plugin.corpus(g["holdoutSeed"], g["holdout"], "HOLD") + \
         uc.plugin.corpus(g["examSeed"], g["exam"], "EXAM")
