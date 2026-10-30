@@ -96,7 +96,8 @@ def collate(group):
     return x, y, att
 
 
-def run(model, rows, epochs, lr, tokens_per_batch, seed, log, minutes=None, params=None):
+def run(model, rows, epochs, lr, tokens_per_batch, seed, log, minutes=None, params=None, save=None, save_every=15):
+    """Train; `save` (a callable) runs every `save_every` minutes so a killed run keeps its progress."""
     rng = random.Random(seed)
     params = params if params is not None else [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=lr, betas=(0.9, 0.95), weight_decay=0.01)
@@ -107,6 +108,7 @@ def run(model, rows, epochs, lr, tokens_per_batch, seed, log, minutes=None, para
         opt, lambda s: min(1.0, (s + 1) / warm) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * min(1.0, s / total)))))
     model.train()
     t0, step = time.time(), 0
+    last_save = t0
     for ep in range(epochs):
         tot, n = 0.0, 0
         for g in batches(rows, tokens_per_batch, rng):
@@ -122,6 +124,10 @@ def run(model, rows, epochs, lr, tokens_per_batch, seed, log, minutes=None, para
             step += 1
             if step % 50 == 0:
                 log("  step %d epoch %d loss %.4f lr %.2e %.0fs" % (step, ep, tot / n, sched.get_last_lr()[0], time.time() - t0))
+            if save and time.time() - last_save > save_every * 60:
+                save()
+                last_save = time.time()
+                log("  checkpoint at step %d" % step)
             if minutes and time.time() - t0 > minutes * 60:
                 log("  time budget reached at step %d (epoch %d)" % (step, ep))
                 return step
@@ -172,8 +178,9 @@ def main():
             rows = encode(sp, pairs, a.ctx)
             model = LlamaForCausalLM.from_pretrained(a.init_from)
             log("base (continued from %s): %d fresh examples" % (a.init_from, len(rows)))
-            run(model, rows, a.epochs, a.lr or 1e-3, a.tokens_per_batch, a.seed, log, a.minutes)
-            model.save_pretrained(os.path.join(a.out, "base"), safe_serialization=True)
+            ckpt = lambda: model.save_pretrained(os.path.join(a.out, "base"), safe_serialization=True)  # noqa: E731
+            run(model, rows, a.epochs, a.lr or 1e-3, a.tokens_per_batch, a.seed, log, a.minutes, save=ckpt)
+            ckpt()
             log("saved %s" % os.path.join(a.out, "base"))
             return
         llm_lib.write_jsonl(os.path.join(a.out, "base-train.jsonl"), pairs[:200])   # a sample, for the record
@@ -188,8 +195,9 @@ def main():
                           bos_token_id=BOS, eos_token_id=EOS, tie_word_embeddings=False)
         model = LlamaForCausalLM(cfg)
         log("model: %.2fM parameters" % (sum(p.numel() for p in model.parameters()) / 1e6))
-        run(model, rows, a.epochs, a.lr or 2e-3, a.tokens_per_batch, a.seed, log, a.minutes)
-        model.save_pretrained(os.path.join(a.out, "base"), safe_serialization=True)
+        ckpt = lambda: model.save_pretrained(os.path.join(a.out, "base"), safe_serialization=True)  # noqa: E731
+        run(model, rows, a.epochs, a.lr or 2e-3, a.tokens_per_batch, a.seed, log, a.minutes, save=ckpt)
+        ckpt()
         log("saved %s" % os.path.join(a.out, "base"))
         return
 

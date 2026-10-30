@@ -14,21 +14,25 @@ before changing anything. **Re-run the proofs before you trust them.**
    Hospital Indemnity, FSA/HSA/HRA and more. LIMRA's own companion guide expects HIPAA (45 CFR
    160–164) to apply. X12 834 is the separate HIPAA-mandated enrollment standard; LDEx runs by
    trading-partner agreement. See `docs/LDEX-STANDARD.md` and `docs/RESEARCH.md`.
-2. **Two use cases, same engine.**
-   - `usecases/ldex-bem2-vol-ci-dental/` is the **official** one. Output is LDEx BEM 2.0, rejections
-     are LDEx RSP 2.0, and reader specs are LDEx BCM 1.0 documents. Everything validates against
-     LIMRA's XSDs.
-   - `usecases/vol-ci-dental/` is the earlier **stand-in** (`model/ldex-shaped-bem.xsd`). It runs
+2. **Three use cases, same engine.**
+   - `usecases/ldex-bem2-vol-ci-dental/`: **enrollment**, administrator to carriers. Output is LDEx
+     BEM 2.0, rejections are LDEx RSP 2.0, readers are LDEx BCM 1.0 documents.
+   - `usecases/ldex-eois-ci/`: **evidence of insurability status**, the return path from carrier to
+     administrators. Output is LDEx EOIS 1.1 and rejections are LDEx RSP 1.3, whose remark
+     `EntityCode` and `MessageTypeCode` are LIMRA code lists. Groups are LDEx BCM.
+   - `usecases/vol-ci-dental/`: the earlier **stand-in** (`model/ldex-shaped-bem.xsd`). It runs
      anywhere, with no licensed files.
+   - Everything in the first two validates against LIMRA's XSDs, and both carry
+     `<Batch>` declarations for multi-employee files.
 3. **LIMRA's files are not in git, by license.** The Grant of License allows free use for building
    integrations and forbids "further distribution" and any modification. Unpack the release zips
    (free from limra.com/ldex_download) with `python3 scripts/ldex_vendor.py <zips or folder or .7z>`.
    It writes `vendor/ldex/` (git-ignored) and a `MANIFEST.sha256`. Never commit `vendor/`, never
    patch an XSD, and never paste a LIMRA file into the repo.
 4. **Do not develop against LIMRA's BEM sample files.** 0 of 55 samples in each BEM package validate
-   against their own schema (wrong namespace, typos, 1.x content in the 2.0 package). Build from the
-   XSD; the reference instances in `5. Schemas/` are the only clean 2.0 examples.
-   `docs/LDEX-STANDARD.md` §6 has the measurements.
+   against their own schema (wrong namespace, typos, 1.x content in the 2.0 package). For EOIS,
+   5 of 13 samples are valid. Build from the XSD; the reference instances in `5. Schemas/` are the
+   only clean 2.0 examples. `docs/LDEX-STANDARD.md` §6 has the measurements.
 5. **DreamReader serves models; it does not train them.** It is `inputloop/dreamreader`: a Go server
    that runs GGUF models behind an OpenAI-compatible API on 127.0.0.1:11435. Training happens in
    `ldexforge`, or, for an LLM student, in a LoRA trainer. DreamReader serves the result, and the
@@ -42,7 +46,9 @@ before changing anything. **Re-run the proofs before you trust them.**
 |---|---|
 | A.1 LIMRA as the fundamental context | Official LDEx XSDs as the single source of structure (`ldex:` model refs, `ldexforge/model.py`); `docs/LDEX-STANDARD.md` |
 | A.2 A reusable process for training a local model with LIMRA compliance built in, using DreamReader | `ldexforge forge` (the process); `ldexforge/student.py` (local model); `dream.py` + `engine.py` (GGUF packaging, serving through DreamReader); `export-sft` (LLM path) |
-| A.3 Reader specs in LIMRA XML; a use case built up from modeled test cases by circular generation until tests and falsifiers pass | `readers/*.bcm.xml` (official BCM); `testcases.xml` (22 cases traced to LIMRA test plan IDs); the loop in `ldexforge/forge.py`; falsifiers F1–F12 |
+| A.3 Reader specs in LIMRA XML; a use case built up from modeled test cases by circular generation until tests and falsifiers pass | `readers/*.bcm.xml` (official BCM); `testcases.xml` (22 enrollment and 20 EOI cases traced to LIMRA test plan IDs); the loop in `ldexforge/forge.py`; falsifiers F1–F12 |
+| Batch files (many employers, employees, coverages per LDEx file) | `ldexforge/batch.py`; `ldexforge batch`; batch proof B1–B8 (`ldexforge/batchproof.py`) |
+| An LLM student, fine-tuned and served | `scripts/llm/`: tokenizer, Llama-architecture base, per-reader LoRA, GGUF writer checked against torch, llama.cpp engine under DreamReader, `prove-llm.sh`. Results in §4 |
 | B Hand-back with proofs | this file; `proofs/` |
 
 ### Vocabulary
@@ -67,6 +73,9 @@ before changing anything. **Re-run the proofs before you trust them.**
   the use case**.
 - **Gate:** all tests pass; the holdout passes; then `cleanDevBatches` fresh 300-event batches with
   zero errors; then every falsifier passes.
+- **Batch:** `<Batch>` in `usecase.xml` declares merge keys and policies (same employee: merge; same
+  CoverageID: the later record replaces the earlier), header roles, Audit counts and how rejected
+  events fold into one LDEx Response. Partner terms give `maxEmployees`.
 
 ## 2. Reproduce the proofs
 
@@ -121,6 +130,7 @@ causes are a changed seed, an edited corpus, or different LDEx package bytes: co
 | F11 final exam | At least 99.5% exactly right on 2,000 never-seen events |
 | F12 standard-body artifacts | The schema gate accepts LIMRA's BEM and RSP 2.0 reference instances and rejects all 69 defective samples in the 2.0 package. A lookalike schema cannot pass both. |
 | DreamReader | The students, as GGUF models, served by DreamReader built from source with API-key auth, pass the same gate over `/v1/chat/completions` |
+| Batch B1–B8 | Student batch equals oracle batch; schema and whole-file integrity (Audit counts, unique IDs, CoverageEventID and InsuredPartyID references); lossless extraction of every coverage; later record wins; split by partner limit; one Response per batch; ActivesOnly carries no terminations and FullFile reports each once; planted file defects caught. `proofs/<UC>/<R>/batch/` |
 
 ## 3. The reusable process (for any new LDEx exchange)
 
