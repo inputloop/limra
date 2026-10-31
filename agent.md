@@ -184,7 +184,9 @@ causes are a changed seed, an edited corpus, or different LDEx package bytes: co
 | llama.cpp engine (llama-cpp-python) that DreamReader starts like llama-server | `llm_engine.py` | done |
 | Install in DreamReader, serve with API-key auth, gate with `eval-dream` | `prove-llm.sh` | done; `proofs/.../llm/eval.json` |
 
-**Results through DreamReader (tests, then 100-event holdout; the gate needs all of both):**
+**Results through DreamReader (tests, then 100-event holdout; the gate needs all of both).** Later rounds
+run with `scripts/llm/round.sh`; boundary events come from `circle.py --boundary` (fresh events with one
+amount on, or one step either side of, another, kept only where that step changes the oracle's label).
 
 | Model | Reader | Tests | Holdout | What changed |
 |---|---|---|---|---|
@@ -196,6 +198,8 @@ causes are a changed seed, an edited corpus, or different LDEx package bytes: co
 | + circular round 1 (660 variants), +95 min | ORBIT-BENEFITS | 18/20 | 94% | |
 | + circular round 2 (84 variants), +95 min | ORBIT-BENEFITS | 18/20 | 94% | stalled on two amount comparisons |
 | + round 3 (192 variants, half with jittered amounts), +95 min | ORBIT-BENEFITS | 18/20 | 94% | no change: E14, E15 and 5 of 6 holdout misses are one rule |
+| + round 4: **rank-64** adapter on the round-3 model, **1,200 boundary events**, +95 min | ORBIT-BENEFITS | 18/20 | 96% | P(reject) on elected = in force rose from 0.08-0.18 to 0.34-0.48 |
+| + round 5: same adapter, 1,200 more boundary events, +95 min | ORBIT-BENEFITS | **19/20** | **97%** | NothingPended fixed; left: BadPartialAmount (E15) and two rejections naming the employee's ID as the employer's |
 
 No run produced a PHI leak or a minimum-necessary problem. The gate, not the loss, decides: the loss
 was below 0.01 from round 1 on while the holdout went from 83% to 94%.
@@ -281,8 +285,8 @@ Other LLM uses that work today:
 
 ## 6. Known limits and next work
 
-1. **The LLM student does not pass its gate yet** (§4): Orbit Benefits reached 18/20 tests and 94%
-   holdout on CPU; amount comparisons are what is left. The enrollment readers have not had the
+1. **The LLM student does not pass its gate yet** (§4): Orbit Benefits reached 19/20 tests and 97%
+   holdout on CPU; a partial-amount rule and an ID mix-up in rejections are what is left. The enrollment readers have not had the
    v2 format or circular rounds.
 2. **Batching is assembly, not learning.** The student maps one event at a time; `batch.py` folds
    events into files by declared rules. FullFile and ActivesOnly come from the enrollment book's
