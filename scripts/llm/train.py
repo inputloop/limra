@@ -162,6 +162,9 @@ def main():
     ap.add_argument("--seed", type=int, default=9001)
     ap.add_argument("--format", default="llmformat-v2", choices=llm_lib.llmformat.FORMATS)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--grad-checkpoint", action="store_true",
+                    help="recompute activations in backward: far less memory, about a third more time "
+                         "(needed for 360M+ bases on a 16 GB machine)")
     a = ap.parse_args()
     torch.manual_seed(a.seed)
     torch.set_num_threads(a.threads)
@@ -234,6 +237,9 @@ def main():
         log("resuming adapter %s" % a.resume_adapter)
     else:
         model = get_peft_model(model, lcfg)
+    if a.grad_checkpoint:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        model.enable_input_require_grads()
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     log("LoRA r=%d: %d trainable parameters" % (a.rank, trainable))
     adapter = os.path.join(a.out, "adapter-" + a.reader)

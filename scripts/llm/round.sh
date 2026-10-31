@@ -12,14 +12,16 @@
 #
 # Env: BASE (HF dir, round 0 and NEW_STAGE), RANK (16), MINUTES (95), EXAMPLES (3000 per round,
 # 6000 in round 0), LR (5e-4 in round 0, else 2e-4), PER_FAILURE (24), BOUNDARY (0), HOLDOUT (100),
-# CTX (1600), DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
+# CTX (1600), TPB (tokens per batch, 4096), GC=1 for gradient checkpointing (360M+ bases),
+# DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$HERE"
 U=$1; R=$2; D=$3; N=$4
 VPY=build/llm-venv/bin/python
 RANK=${RANK:-16}; MINUTES=${MINUTES:-95}; PER_FAILURE=${PER_FAILURE:-24}; BOUNDARY=${BOUNDARY:-0}
-HOLDOUT=${HOLDOUT:-100}; CTX=${CTX:-1600}; SEED=$((9001 + 100 * N))
+HOLDOUT=${HOLDOUT:-100}; CTX=${CTX:-1600}; SEED=$((9001 + 100 * N)); TPB=${TPB:-4096}
+GCFLAG=""; [ "${GC:-0}" = 1 ] && GCFLAG="--grad-checkpoint"
 mkdir -p "$D"
 LOG="$D/round-$N.log"
 exec > "$LOG" 2>&1
@@ -27,7 +29,7 @@ echo "round $N for $R in $D: rank $RANK, $MINUTES min, boundary $BOUNDARY, base 
 if [ "$N" = 0 ]; then
   : "${BASE:?round 0 needs BASE=<HF checkpoint dir>}"
   "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$BASE" --rank "$RANK" \
-    --examples "${EXAMPLES:-6000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" --tokens-per-batch 4096 \
+    --examples "${EXAMPLES:-6000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" --tokens-per-batch "$TPB" $GCFLAG \
     --lr "${LR:-5e-4}" --seed "$SEED"
   echo "$BASE" > "$D/base-$R.txt"
 else
@@ -46,7 +48,7 @@ else
   # shellcheck disable=SC2086
   "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$(cat "$D/base-$R.txt")" \
     --rank "$RANK" $RESUME $EXTRA --examples "${EXAMPLES:-3000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" \
-    --tokens-per-batch 4096 --lr "${LR:-2e-4}" --seed "$SEED"
+    --tokens-per-batch "$TPB" $GCFLAG --lr "${LR:-2e-4}" --seed "$SEED"
 fi
 # prove-llm.sh gates every reader with a merged model in D; keep D to one reader per directory
 DREAMREADER_SRC=${DREAMREADER_SRC:-../dreamreader/go} sh scripts/llm/prove-llm.sh "$U" "$D" "$HOLDOUT"
