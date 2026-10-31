@@ -229,8 +229,35 @@ Then loop: `circle.py --round N` on the GGUF, `train.py lora --resume-adapter <c
 --extra-events circle-*.jsonl --seed <new>`, and gate again. `build/circle-orbit3.sh` is one turn.
 Copy the adapter before resuming: the run writes its checkpoints over `adapter-<READER>`.
 
-Download the base with `huggingface_hub.snapshot_download("HuggingFaceTB/SmolLM2-135M", local_dir=
-"build/hf/SmolLM2-135M")`. The weights come from `*.hf.co`. The enrollment use case (BEM) has targets
+Download a base with `huggingface_hub.snapshot_download("HuggingFaceTB/SmolLM2-135M", local_dir=
+"build/hf/SmolLM2-135M")` (the weights come from `*.hf.co`).
+
+**Bigger bases (ready, not yet trained).** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
+downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
+max logit difference 9e-5 and 6e-5 against torch. Measured on this 4-core, 16 GB machine (rank-64
+LoRA, idle CPU):
+
+| Base | Settings | Peak memory | Throughput | vs 135M |
+|---|---|---|---|---|
+| SmolLM2-135M | `TPB=4096` | 11.1 GB | ~310 tokens/s | 1x |
+| SmolLM2-360M | `GC=1 TPB=4096` | 7.1 GB | ~123 tokens/s | 2.5x slower |
+| Qwen2.5-0.5B | `GC=1 TPB=2048` | 6.9 GB | ~86 tokens/s | 3.6x slower |
+
+Without gradient checkpointing (`GC=1`) the 360M base is killed for memory at 4,096 tokens per step.
+A 95-minute round on 360M sees about 2/5 of the 135M's data, so give it 2-3 rounds per 135M round,
+or `MINUTES` above 95 (the background limit is 2 hours; checkpoints every 15 minutes survive it).
+One directory per reader and base, round 0 then circular rounds:
+
+```bash
+BASE=build/hf/SmolLM2-360M RANK=64 GC=1 TPB=4096 sh scripts/llm/round.sh usecases/ldex-eois-ci/usecase.xml ORBIT-BENEFITS build/llm-360/ORBIT-BENEFITS 0
+```
+
+```bash
+RANK=64 GC=1 TPB=4096 BOUNDARY=1200 sh scripts/llm/round.sh usecases/ldex-eois-ci/usecase.xml ORBIT-BENEFITS build/llm-360/ORBIT-BENEFITS 1
+```
+
+For Qwen2.5-0.5B use `BASE=build/hf/Qwen2.5-0.5B GC=1 TPB=2048`. Qwen has no BOS token; the trainer,
+the GGUF writer, the engine and `circle.py` all handle that. The enrollment use case (BEM) has targets
 about 5 times longer than EOI's, so each CPU round teaches it far less; it has not been through the
 v2 format or the circular rounds yet. Until an LLM passes the same gate, use the reference student
 (`student.py`): it passes every gate in §2.
