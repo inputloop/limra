@@ -8,7 +8,7 @@ import argparse
 
 import sentencepiece as spm
 import torch
-from transformers import LlamaForCausalLM
+from transformers import AutoModelForCausalLM
 
 import llm_lib
 from ldexforge import xmlio
@@ -34,13 +34,13 @@ def main():
         from transformers import AutoTokenizer
         t = AutoTokenizer.from_pretrained(a.tokenizer)
         bos, eos, enc, dec = t.bos_token_id, t.eos_token_id, lambda s: t.encode(s, add_special_tokens=False), t.decode
-    m = LlamaForCausalLM.from_pretrained(a.model, dtype=torch.float32).eval()
+    m = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32).eval()
     evs = uc.plugin.corpus(uc.gate["holdoutSeed"], a.n, "HOLD")
     exact = fields_ok = fields_all = parsed = 0
     shown = 0
     for ev in evs:
         want = llm_lib.forge.map_event(uc, r, ev)
-        ids = [bos] + enc(llm_lib.llmformat.prompt(r.id, ev))
+        ids = ([bos] if bos is not None else []) + enc(llm_lib.llmformat.prompt(r.id, ev))
         with torch.no_grad():
             out = m.generate(torch.tensor([ids]), max_new_tokens=max(64, 1800 - len(ids)), do_sample=False,
                              eos_token_id=eos, pad_token_id=eos)

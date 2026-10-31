@@ -6,7 +6,7 @@ fine-tune per reader, merged.  Runs in the ML venv:
 
 `base` trains from scratch on every reader's data (the reader is the first prompt line).  With a
 pretrained Hugging Face base model instead, skip `base` and pass --base-model to `lora`: the LoRA
-step only needs a LlamaForCausalLM-compatible checkpoint and its tokenizer.
+step takes any causal LM checkpoint (Llama, SmolLM2 and Qwen2.5 are tested) with its tokenizer.
 
 The loss covers target tokens only; the prompt is context.  Everything is seeded.
 """
@@ -19,7 +19,7 @@ import time
 
 import sentencepiece as spm
 import torch
-from transformers import LlamaConfig, LlamaForCausalLM
+from transformers import AutoModelForCausalLM, LlamaConfig, LlamaForCausalLM
 
 import llm_lib
 
@@ -225,7 +225,7 @@ def main():
     pairs = llm_lib.make_examples(uc, [a.reader], a.examples, a.seed + 17, extra, a.format)
     rows = encode(sp, pairs, a.ctx, bos, eos)
     log("lora %s: %d examples from %s" % (a.reader, len(rows), base))
-    model = LlamaForCausalLM.from_pretrained(base, dtype=torch.float32)
+    model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.float32)      # Llama, SmolLM2, Qwen2.5
     lcfg = LoraConfig(r=a.rank, lora_alpha=2 * a.rank, lora_dropout=0.0, bias="none", task_type="CAUSAL_LM",
                       target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     if a.resume_adapter:

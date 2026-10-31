@@ -80,9 +80,10 @@ def main():
     g = uc.gate
     ll = Llama(model_path=a.gguf, n_ctx=4096, n_threads=a.threads, verbose=False)
     cb = llmformat.Codebook(uc, ll.metadata["ldexforge.format"])
+    bos = [ll.token_bos()] if "tokenizer.ggml.bos_token_id" in ll.metadata else []      # Qwen2.5 has none
 
     def wrong(ev):
-        ids = [ll.token_bos()] + ll.tokenize(llmformat.prompt(r.id, ev).encode("utf-8"), add_bos=False, special=False)
+        ids = bos + ll.tokenize(llmformat.prompt(r.id, ev).encode("utf-8"), add_bos=False, special=False)
         out = []
         ll.reset()
         for t in ll.generate(ids, temp=0.0, top_k=1, repeat_penalty=1.0):
