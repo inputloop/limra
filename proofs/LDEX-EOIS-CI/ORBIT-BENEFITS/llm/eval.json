@@ -15,21 +15,7 @@
    ]
   },
   {
-   "event_id": "HOLD00034",
-   "problems": [
-    "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
    "event_id": "HOLD00051",
-   "problems": [
-    "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
-   "event_id": "HOLD00090",
    "problems": [
     "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
     "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
@@ -43,10 +29,10 @@
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.94,
+ "holdout_rate": 0.96,
  "model": "ldex-eois-ci-llm-orbit-benefits:v1",
  "payload_problems": {
-  "conformance": 6,
+  "conformance": 4,
   "minimum-necessary": 0,
   "phi-leak": 0,
   "xsd": 0
