@@ -1,0 +1,53 @@
+#!/bin/sh
+# round.sh -- one turn of the circular build for an LLM student, for any use case, reader and base.
+#   sh scripts/llm/round.sh <usecase.xml> <reader> <llm-dir> <round> [options as env vars]
+#
+# Round 0 trains a first adapter from BASE.  Round N >= 1:
+#   1. circle.py runs the current GGUF (<llm-dir>/<reader>.gguf) on a fresh dev draw and the tests,
+#      and writes oracle-labelled variants of each failure plus BOUNDARY fresh boundary events;
+#   2. train.py resumes the current adapter on fresh events plus every round's variants so far
+#      (or, with NEW_STAGE=1, freezes the current merged model as a new base and starts a fresh
+#      adapter of rank RANK on top: the way to change rank without losing what was learned);
+#   3. prove-llm.sh writes the GGUF, checks it against torch, serves it through DreamReader and gates it.
+#
+# Env: BASE (HF dir, round 0 and NEW_STAGE), RANK (16), MINUTES (95), EXAMPLES (3000 per round,
+# 6000 in round 0), LR (5e-4 in round 0, else 2e-4), PER_FAILURE (24), BOUNDARY (0), HOLDOUT (100),
+# CTX (1600), DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
+set -eu
+HERE=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$HERE"
+U=$1; R=$2; D=$3; N=$4
+VPY=build/llm-venv/bin/python
+RANK=${RANK:-16}; MINUTES=${MINUTES:-95}; PER_FAILURE=${PER_FAILURE:-24}; BOUNDARY=${BOUNDARY:-0}
+HOLDOUT=${HOLDOUT:-100}; CTX=${CTX:-1600}; SEED=$((9001 + 100 * N))
+mkdir -p "$D"
+LOG="$D/round-$N.log"
+exec > "$LOG" 2>&1
+echo "round $N for $R in $D: rank $RANK, $MINUTES min, boundary $BOUNDARY, base ${BASE:-(current)}"
+if [ "$N" = 0 ]; then
+  : "${BASE:?round 0 needs BASE=<HF checkpoint dir>}"
+  "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$BASE" --rank "$RANK" \
+    --examples "${EXAMPLES:-6000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" --tokens-per-batch 4096 \
+    --lr "${LR:-5e-4}" --seed "$SEED"
+  echo "$BASE" > "$D/base-$R.txt"
+else
+  "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" \
+    --per-failure "$PER_FAILURE" --boundary "$BOUNDARY" --out "$D/circle-$R-$N.jsonl"
+  EXTRA=""
+  for f in "$D"/circle-"$R"-*.jsonl; do EXTRA="$EXTRA --extra-events $f"; done
+  if [ "${NEW_STAGE:-0}" = 1 ]; then          # freeze what was learned, then a fresh adapter on top
+    rm -rf "$D/stage$N-$R"; cp -r "$D/merged-$R" "$D/stage$N-$R"
+    echo "$D/stage$N-$R" > "$D/base-$R.txt"
+    RESUME=""
+  else
+    rm -rf "$D/adapter-$R-prev"; cp -r "$D/adapter-$R" "$D/adapter-$R-prev"   # the run checkpoints over adapter-$R
+    RESUME="--resume-adapter $D/adapter-$R-prev"
+  fi
+  # shellcheck disable=SC2086
+  "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$(cat "$D/base-$R.txt")" \
+    --rank "$RANK" $RESUME $EXTRA --examples "${EXAMPLES:-3000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" \
+    --tokens-per-batch 4096 --lr "${LR:-2e-4}" --seed "$SEED"
+fi
+# prove-llm.sh gates every reader with a merged model in D; keep D to one reader per directory
+DREAMREADER_SRC=${DREAMREADER_SRC:-../dreamreader/go} sh scripts/llm/prove-llm.sh "$U" "$D" "$HOLDOUT"
+echo "round $N done"
