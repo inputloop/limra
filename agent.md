@@ -239,11 +239,12 @@ LoRA, idle CPU):
 
 | Base | Settings | Peak memory | Throughput | vs 135M |
 |---|---|---|---|---|
-| SmolLM2-135M | `TPB=4096` | 11.1 GB | ~310 tokens/s | 1x |
+| SmolLM2-135M | `GC=1 TPB=4096` (11.1 GB without `GC`; killed once near 14 GB) | about half | ~310 tokens/s | 1x |
 | SmolLM2-360M | `GC=1 TPB=4096` | 7.1 GB | ~123 tokens/s | 2.5x slower |
 | Qwen2.5-0.5B | `GC=1 TPB=2048` | 6.9 GB | ~86 tokens/s | 3.6x slower |
 
-Without gradient checkpointing (`GC=1`) the 360M base is killed for memory at 4,096 tokens per step.
+Without gradient checkpointing (`GC=1`) the 360M base is killed for memory at 4,096 tokens per step,
+and a 135M round was killed at step 100 when a batch of long sequences came along; use `GC=1` always.
 A 95-minute round on 360M sees about 2/5 of the 135M's data, so give it 2-3 rounds per 135M round,
 or `MINUTES` above 95 (the background limit is 2 hours; checkpoints every 15 minutes survive it).
 One directory per reader and base, round 0 then circular rounds:

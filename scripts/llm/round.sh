@@ -12,7 +12,8 @@
 #
 # Env: BASE (HF dir, round 0 and NEW_STAGE), RANK (16), MINUTES (95), EXAMPLES (3000 per round,
 # 6000 in round 0), LR (5e-4 in round 0, else 2e-4), PER_FAILURE (24), BOUNDARY (0), HOLDOUT (100),
-# CTX (1600), TPB (tokens per batch, 4096), GC=1 for gradient checkpointing (360M+ bases),
+# CTX (1600), TPB (tokens per batch, 4096), GC=1 for gradient checkpointing (any base: 135M at
+# 4096 tokens peaks near the 14 GB memory limit without it, and was once killed there),
 # DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -33,8 +34,13 @@ if [ "$N" = 0 ]; then
     --lr "${LR:-5e-4}" --seed "$SEED"
   echo "$BASE" > "$D/base-$R.txt"
 else
-  "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" \
-    --per-failure "$PER_FAILURE" --boundary "$BOUNDARY" --out "$D/circle-$R-$N.jsonl"
+  if [ -s "$D/circle-$R-$N.jsonl" ]; then     # a rerun of a killed round keeps its search
+    echo "reusing $D/circle-$R-$N.jsonl"
+  else
+    "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" \
+      --per-failure "$PER_FAILURE" --boundary "$BOUNDARY" --out "$D/circle-$R-$N.tmp" && \
+      mv "$D/circle-$R-$N.tmp" "$D/circle-$R-$N.jsonl"
+  fi
   EXTRA=""
   for f in "$D"/circle-"$R"-*.jsonl; do EXTRA="$EXTRA --extra-events $f"; done
   if [ "${NEW_STAGE:-0}" = 1 ]; then          # freeze what was learned, then a fresh adapter on top
