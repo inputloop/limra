@@ -1,26 +1,68 @@
 {
  "holdout_failures_sample": [
   {
-   "event_id": "HOLD00041",
+   "event_id": "HOLD00017",
    "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/EmployeePartyID: None vs 'E899535'; TransactionDetail[]/EmployerPartyID: 'E899535' vs None)"
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   },
   {
-   "event_id": "HOLD00070",
+   "event_id": "HOLD00023",
    "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/EmployeePartyID: None vs 'E168060'; TransactionDetail[]/EmployerPartyID: 'D576357' vs None)"
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   },
   {
-   "event_id": "HOLD00098",
+   "event_id": "HOLD00033",
    "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00040",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00050",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00058",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00067",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00075",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00093",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
+   "event_id": "HOLD00096",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.97,
+ "holdout_rate": 0.9,
  "model": "ldex-eois-ci-llm-orbit-benefits:v1",
  "payload_problems": {
   "conformance": 0,
@@ -30,9 +72,9 @@
  },
  "reader": "ORBIT-BENEFITS",
  "test_failures": {
-  "E15": [
-   "expect: should be rejected (BadPartialAmount), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+  "E02": [
+   "expect: should be accepted, was rejected (BadPartialAmount)",
+   "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ]
  },
  "tests": "19/20",

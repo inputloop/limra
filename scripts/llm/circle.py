@@ -44,10 +44,12 @@ def jitter(ev, rng):
     return ev
 
 
-def on_boundary(ev, rng, label):
+def on_boundary(ev, rng, label, counts=None):
     """Put one integer amount on, or one step either side of, another: the cases a comparison rule
     ("elected above in force", "partial strictly between") decides.  Kept only if the step matters:
-    the oracle's label must differ somewhere across the three positions.  None otherwise."""
+    the oracle's label must differ somewhere across the three positions.  None otherwise.  With
+    `counts` (root -> how many so far), the position whose root is rarer is taken, so a boundary set
+    stays balanced between accepted and rejected: an unbalanced one taught a model to over-reject."""
     keys = [k for k, v in ev.items() if isinstance(v, int) and not isinstance(v, bool)]
     if len(keys) < 2:
         return None
@@ -59,7 +61,12 @@ def on_boundary(ev, rng, label):
         seen[d] = (label(e), e)
     if len({json.dumps(lab, sort_keys=True) for lab, _ in seen.values()}) < 2:
         return None
-    return seen[rng.choice([-2500, 0, 0, 2500])][1]
+    if counts is None:
+        return seen[rng.choice([-2500, 0, 0, 2500])][1]
+    order = sorted(seen, key=lambda d: (counts.get(seen[d][0]["root"], 0), rng.random()))
+    lab, e = seen[order[0]]
+    counts[lab["root"]] = counts.get(lab["root"], 0) + 1
+    return e
 
 
 def main():
@@ -74,6 +81,7 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--boundary", type=int, default=0,
                     help="also write this many fresh events with amounts on a comparison boundary")
+    ap.add_argument("--boundary-out", help="where the boundary events go (default: with the variants)")
     a = ap.parse_args()
     uc = llm_lib.UseCase(a.usecase)
     r = uc.reader(a.reader)
@@ -108,26 +116,34 @@ def main():
     for ev in failed_tests + failed_dev:
         new.extend(jitter(v, rng) if i % 2 else v
                    for i, v in enumerate(uc.plugin.variants(ev, a.per_failure, rng, "V%02d" % a.round)))
+    bnd = []
     if a.boundary:                    # fresh draws, never scored events, moved onto a boundary
         fresh = llm_lib.varied_corpus(uc, 50000 + a.round, 20 * a.boundary)
-        nb = 0
+        counts = {}
         for ev in fresh:
-            if nb >= a.boundary:
+            if len(bnd) >= a.boundary:
                 break
-            ev = on_boundary(ev, rng, lambda e: forge.map_event(uc, r, e))
+            ev = on_boundary(ev, rng, lambda e: forge.map_event(uc, r, e), counts)
             if ev is not None:
-                new.append(ev)
-                nb += 1
-        print("boundary events: %d" % nb)
+                bnd.append(ev)
+        print("boundary events: %d %s" % (len(bnd), counts))
+    if not a.boundary_out:
+        new, bnd = new + bnd, []
     new = [e for e in new if not gates.synthetic_hygiene([e])]
     scored = tests + uc.plugin.corpus(g["holdoutSeed"], g["holdout"], "HOLD") + \
         uc.plugin.corpus(g["examSeed"], g["exam"], "EXAM")
     leaked = {h.split("event ")[1].split(" ")[0] for h in gates.leakage(new, scored, "held")}
+    leaked |= {h.split("event ")[1].split(" ")[0] for h in gates.leakage(bnd, scored, "held")}
     new = [e for e in new if e["event_id"] not in leaked]
-    with open(a.out, "w", encoding="utf-8") as f:
-        for e in new:
-            f.write(json.dumps(e) + "\n")
-    print("wrote %d variants (%d dropped as overlapping a scored event) to %s" % (len(new), len(leaked), a.out))
+    bnd = [e for e in bnd if e["event_id"] not in leaked and not gates.synthetic_hygiene([e])]
+    for path, evs in ((a.out, new), (a.boundary_out, bnd)):
+        if path:
+            with open(path, "w", encoding="utf-8") as f:
+                for e in evs:
+                    f.write(json.dumps(e) + "\n")
+    print("wrote %d variants to %s%s (%d dropped as overlapping a scored event)" % (
+        len(new), a.out, " and %d boundary events to %s" % (len(bnd), a.boundary_out) if a.boundary_out else "",
+        len(leaked)))
 
 
 if __name__ == "__main__":
