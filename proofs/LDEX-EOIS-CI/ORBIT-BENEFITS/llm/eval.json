@@ -1,24 +1,15 @@
 {
  "holdout_failures_sample": [
   {
-   "event_id": "HOLD00007",
+   "event_id": "HOLD00041",
    "problems": [
-    "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+    "oracle: differs from the reference mapping (TransactionDetail[]/EmployeePartyID: None vs 'E899535'; TransactionDetail[]/EmployerPartyID: 'E899535' vs None)"
    ]
   },
   {
-   "event_id": "HOLD00024",
+   "event_id": "HOLD00070",
    "problems": [
-    "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
-   "event_id": "HOLD00051",
-   "problems": [
-    "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+    "oracle: differs from the reference mapping (TransactionDetail[]/EmployeePartyID: None vs 'E168060'; TransactionDetail[]/EmployerPartyID: 'D576357' vs None)"
    ]
   },
   {
@@ -29,27 +20,22 @@
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.96,
+ "holdout_rate": 0.97,
  "model": "ldex-eois-ci-llm-orbit-benefits:v1",
  "payload_problems": {
-  "conformance": 4,
+  "conformance": 0,
   "minimum-necessary": 0,
   "phi-leak": 0,
   "xsd": 0
  },
  "reader": "ORBIT-BENEFITS",
  "test_failures": {
-  "E14": [
-   "conformance: elected amount not above the in-force amount: nothing is pended (EI-1.x #8)",
-   "expect: should be rejected (NothingPended), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-  ],
   "E15": [
    "expect: should be rejected (BadPartialAmount), was accepted",
    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ]
  },
- "tests": "18/20",
+ "tests": "19/20",
  "use_case": "LDEX-EOIS-CI",
  "verdict": "FAIL"
 }
