@@ -10,6 +10,7 @@ must pass synthetic hygiene, and any variant that shares a person or ID with a s
 Then: `train.py lora --resume-adapter ... --extra-events <out>`.
 """
 import argparse
+import copy
 import json
 import random
 
@@ -21,8 +22,9 @@ from ldexforge import forge, gates, llmformat, xmlio
 
 def jitter(ev, rng):
     """Move the event's integer amounts: all by one shared step (orderings kept), one onto or next to
-    another (the boundary case), or each redrawn on its own (every ordering).  Variants alone keep a failure's numbers, so a model can memorize the pair
-    instead of learning the comparison.  The oracle labels the result, whatever it now is."""
+    another (the boundary case), or each redrawn on its own (every ordering).  Variants alone keep a
+    failure's numbers, so a model can memorize the pair instead of learning the comparison.  The
+    oracle labels the result, whatever it now is."""
     keys = [k for k, v in ev.items() if isinstance(v, int) and not isinstance(v, bool)]
     if not keys:
         return ev
@@ -42,6 +44,24 @@ def jitter(ev, rng):
     return ev
 
 
+def on_boundary(ev, rng, label):
+    """Put one integer amount on, or one step either side of, another: the cases a comparison rule
+    ("elected above in force", "partial strictly between") decides.  Kept only if the step matters:
+    the oracle's label must differ somewhere across the three positions.  None otherwise."""
+    keys = [k for k, v in ev.items() if isinstance(v, int) and not isinstance(v, bool)]
+    if len(keys) < 2:
+        return None
+    a, b = rng.sample(keys, 2)
+    seen = {}
+    for d in (-2500, 0, 2500):
+        e = copy.deepcopy(ev)
+        e[a] = max(2500, ev[b] + d)
+        seen[d] = (label(e), e)
+    if len({json.dumps(lab, sort_keys=True) for lab, _ in seen.values()}) < 2:
+        return None
+    return seen[rng.choice([-2500, 0, 0, 2500])][1]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--usecase", required=True)
@@ -52,6 +72,8 @@ def main():
     ap.add_argument("--dev", type=int, default=300)
     ap.add_argument("--per-failure", type=int, default=12)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--boundary", type=int, default=0,
+                    help="also write this many fresh events with amounts on a comparison boundary")
     a = ap.parse_args()
     uc = llm_lib.UseCase(a.usecase)
     r = uc.reader(a.reader)
@@ -85,6 +107,17 @@ def main():
     for ev in failed_tests + failed_dev:
         new.extend(jitter(v, rng) if i % 2 else v
                    for i, v in enumerate(uc.plugin.variants(ev, a.per_failure, rng, "V%02d" % a.round)))
+    if a.boundary:                    # fresh draws, never scored events, moved onto a boundary
+        fresh = llm_lib.varied_corpus(uc, 50000 + a.round, 20 * a.boundary)
+        nb = 0
+        for ev in fresh:
+            if nb >= a.boundary:
+                break
+            ev = on_boundary(ev, rng, lambda e: forge.map_event(uc, r, e))
+            if ev is not None:
+                new.append(ev)
+                nb += 1
+        print("boundary events: %d" % nb)
     new = [e for e in new if not gates.synthetic_hygiene([e])]
     scored = tests + uc.plugin.corpus(g["holdoutSeed"], g["holdout"], "HOLD") + \
         uc.plugin.corpus(g["examSeed"], g["exam"], "EXAM")
