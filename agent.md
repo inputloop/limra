@@ -247,7 +247,26 @@ Copy the adapter before resuming: the run writes its checkpoints over `adapter-<
 Download a base with `huggingface_hub.snapshot_download("HuggingFaceTB/SmolLM2-135M", local_dir=
 "build/hf/SmolLM2-135M")` (the weights come from `*.hf.co`).
 
-**Bigger bases (ready, not yet trained).** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
+**SmolLM2-360M for ORBIT-BENEFITS** (`build/llm-360/`, `round.sh` with `RANK=64 GC=1 TPB=4096
+MINUTES=110 DEV=150 PER_FAILURE=12`; each round about 2.5 hours, ~240 steps):
+
+| Round | Settings | Tests | Holdout | Note |
+|---|---|---|---|---|
+| 0 | lr 5e-4, fresh data | 4/20 | 40% | |
+| 1 | lr 2e-4, 1,200 boundary events | 6/20 | 54% | over-predicted NothingPended (660 of the 1,200) |
+| 2 | no boundary events | 9/20 | 59% | still over-rejecting: undertrained |
+| 3 | lr 4e-4 | 13/20 | 69% | |
+| 4 | lr 4e-4 | 5/20 | 62% | regressed: accept/reject formats mixed; rolled back |
+| 5 | from round 3, lr 2e-4 | 16/20 | 83% | |
+| 6 | + 600 balanced boundary events | 16/20 | 92% | |
+| 7 | same | 17/20 | 94% | left: NothingPended, BadPartialAmount |
+
+Lessons: boundary events only once the basics are learned (from about 80%); a learning rate that
+helps a young adapter (4e-4) overshoots a good one; keep a copy of every round's adapter
+(`FROM_ADAPTER` rolls back). Reports per round are in `build/llm-360/ORBIT-BENEFITS/reports/`;
+`proofs/` keeps the best model across bases.
+
+**Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
 max logit difference 9e-5 and 6e-5 against torch. Measured on this 4-core, 16 GB machine (rank-64
 LoRA, idle CPU):
