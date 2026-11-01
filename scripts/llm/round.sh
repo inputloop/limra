@@ -64,5 +64,7 @@ else
     --tokens-per-batch "$TPB" $GCFLAG --lr "${LR:-2e-4}" --seed "$SEED"
 fi
 # prove-llm.sh gates every reader with a merged model in D; keep D to one reader per directory
-DREAMREADER_SRC=${DREAMREADER_SRC:-../dreamreader/go} sh scripts/llm/prove-llm.sh "$U" "$D" "$HOLDOUT"
+# reports go to <llm-dir>/reports/round-N/<reader>/; copy them to proofs/ only when they are the best
+LLM_REPORTS="$D/reports/round-$N" DREAMREADER_SRC=${DREAMREADER_SRC:-../dreamreader/go} \
+  sh scripts/llm/prove-llm.sh "$U" "$D" "$HOLDOUT"
 echo "round $N done"

@@ -4,7 +4,8 @@
 # For each reader with <llm-dir>/merged-<READER>: write a GGUF and prove llama.cpp matches torch,
 # install it in a throwaway DreamReader store, start DreamReader with scripts/llm/llm_engine.py as
 # its engine (real llama.cpp inference through llama-cpp-python), and run eval-dream.
-# Reports land in proofs/<UC>/<READER>/llm/.  Needs build/llm-venv (see agent.md).
+# Reports land in proofs/<UC>/<READER>/llm/, or in $LLM_REPORTS/<READER>/ when set (round.sh sets it,
+# so an experiment does not overwrite the published report).  Needs build/llm-venv (see agent.md).
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 SRC=${DREAMREADER_SRC:-"$HERE/../dreamreader/go"}
@@ -22,13 +23,13 @@ printf '#!/bin/sh\nexec "%s" "%s/scripts/llm/llm_engine.py" "$@"\n' "$VPY" "$HER
 SLUG=$(echo "$UCID" | tr 'A-Z' 'a-z')
 for r in $READERS; do
   [ -d "$LLM/merged-$r" ] || { echo "skip $r: no $LLM/merged-$r"; continue; }
-  mkdir -p "proofs/$UCID/$r/llm"
+  RD=${LLM_REPORTS:+$LLM_REPORTS/$r}; RD=${RD:-proofs/$UCID/$r/llm}; mkdir -p "$RD"
   TOK="$LLM/tokenizer.model"; [ -f "$LLM/merged-$r/tokenizer.json" ] && TOK="$LLM/merged-$r"   # pretrained base: its own BPE
   if ! "$VPY" scripts/llm/to_gguf.py --model "$LLM/merged-$r" --tokenizer "$TOK" --usecase "$UCX" \
        --reader "$r" --out "$LLM/$r.gguf" > "$T/gguf.out" 2>&1; then
     grep -v -i 'warn\|loading weights' "$T/gguf.out"; echo "GGUF check failed for $r"; exit 1
   fi
-  grep -v -i 'warn\|loading weights\|n_ctx_per_seq' "$T/gguf.out" | tee "proofs/$UCID/$r/llm/gguf-check.txt"
+  grep -v -i 'warn\|loading weights\|n_ctx_per_seq' "$T/gguf.out" | tee "$RD/gguf-check.txt"
   python3 -m ldexforge install-gguf --models "$M" --name "$SLUG-llm-$(echo "$r" | tr 'A-Z' 'a-z'):v1" "$LLM/$r.gguf"
 done
 P=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
@@ -44,9 +45,10 @@ rc=0
 for r in $READERS; do
   [ -d "$LLM/merged-$r" ] || continue
   m="$SLUG-llm-$(echo "$r" | tr 'A-Z' 'a-z'):v1"
+  RD=${LLM_REPORTS:+$LLM_REPORTS/$r}; RD=${RD:-proofs/$UCID/$r/llm}
   echo "== eval-dream $r via $m (holdout $N)"
   if ! python3 -m ldexforge --usecase "$UCX" eval-dream --reader "$r" --model "$m" --dreamreader "http://127.0.0.1:$P" \
-       --holdout "$N" --report "proofs/$UCID/$r/llm/eval.json" > "$T/eval" 2>&1; then rc=1; fi
+       --holdout "$N" --report "$RD/eval.json" > "$T/eval" 2>&1; then rc=1; fi
   tail -n 3 "$T/eval"
 done
 echo "== dreamreader log"; sed 's/^\[[0-9:]*\] //' "$T/se" | sed "s#$T#T#g; s#port [0-9]*#port P#g" | head -20
