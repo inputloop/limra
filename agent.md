@@ -200,6 +200,14 @@ amount on, or one step either side of, another, kept only where that step change
 | + round 3 (192 variants, half with jittered amounts), +95 min | ORBIT-BENEFITS | 18/20 | 94% | no change: E14, E15 and 5 of 6 holdout misses are one rule |
 | + round 4: **rank-64** adapter on the round-3 model, **1,200 boundary events**, +95 min | ORBIT-BENEFITS | 18/20 | 96% | P(reject) on elected = in force rose from 0.08-0.18 to 0.34-0.48 |
 | + round 5: same adapter, 1,200 more boundary events, +95 min | ORBIT-BENEFITS | **19/20** | **97%** | NothingPended fixed; left: BadPartialAmount (E15) and two rejections naming the employee's ID as the employer's |
+| + round 6: same, a third boundary set | ORBIT-BENEFITS | 19/20 | 90% | regressed: rejects valid partial approvals; extra data was ~72% reject |
+| round 7: from round 5's adapter, one balanced boundary set | ORBIT-BENEFITS | 19/20 | 90% | the same nine valid partials rejected as in round 6 |
+
+The published report (`proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/llm/`) is round 5's model, re-merged from its
+saved adapter and re-gated: the same 19/20 and 97%, so the result reproduces. Rounds 6 and 7 share the
+variants of round 5's E15 failure (a partial approval the rules reject, decided = elected); after them
+the model rejects partials whose decided amount is one step below the elected one. On a 135M model
+with about 500 steps a round, fixing one side of the partial rule moved the other.
 
 No run produced a PHI leak or a minimum-necessary problem. The gate, not the loss, decides: the loss
 was below 0.01 from round 1 on while the holdout went from 83% to 94%.
@@ -216,8 +224,11 @@ was below 0.01 from round 1 on while the holdout went from 83% to 94%.
 5. Numeric comparison is what a 135M model learns last, and three CPU rounds did not teach it:
    "reject when the elected amount is not above the in-force amount" (NothingPended) and "a partial
    amount lies strictly between the two" (BadPartialAmount) account for every remaining miss.
-   Untried next steps: a larger base (SmolLM2-360M, Qwen2.5-0.5B) or a GPU for longer runs; a
-   higher LoRA rank; more fresh boundary cases per round.
+   A rank-64 adapter and boundary events fixed the first; the partial rule still flips between
+   its two sides from round to round (rounds 5 to 7).
+6. Training data must stay balanced between accepted and rejected. Boundary sets that were 2:1
+   reject, accumulated over rounds, made the model reject valid events (round 6). `circle.py` now
+   balances each boundary set, and `round.sh` uses only the newest one.
 
 **Run it:**
 
@@ -286,7 +297,8 @@ Other LLM uses that work today:
 ## 6. Known limits and next work
 
 1. **The LLM student does not pass its gate yet** (§4): Orbit Benefits reached 19/20 tests and 97%
-   holdout on CPU; a partial-amount rule and an ID mix-up in rejections are what is left. The enrollment readers have not had the
+   holdout on CPU (round 5, reproduced); the partial-amount rule is what is left, and rounds 6-7 on
+   the 135M base traded one side of it for the other. The next step is a bigger base (§4, ready). The enrollment readers have not had the
    v2 format or circular rounds.
 2. **Batching is assembly, not learning.** The student maps one event at a time; `batch.py` folds
    events into files by declared rules. FullFile and ActivesOnly come from the enrollment book's
