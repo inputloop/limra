@@ -31,13 +31,13 @@
    ]
   },
   {
-   "event_id": "HOLD00058",
+   "event_id": "HOLD00054",
    "problems": [
-    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+    "oracle: differs from the reference mapping (Employer[]/Employee[]/Dependent[] differs)"
    ]
   },
   {
-   "event_id": "HOLD00067",
+   "event_id": "HOLD00058",
    "problems": [
     "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
@@ -72,8 +72,8 @@
  },
  "reader": "ORBIT-BENEFITS",
  "test_failures": {
-  "E02": [
-   "expect: should be accepted, was rejected (BadPartialAmount)",
+  "E01": [
+   "expect: should be accepted, was rejected (NothingPended)",
    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
   ]
  },
