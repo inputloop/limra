@@ -12,7 +12,7 @@
 #
 # Env: BASE (HF dir, round 0 and NEW_STAGE), RANK (16), MINUTES (95), EXAMPLES (3000 per round,
 # 6000 in round 0), LR (5e-4 in round 0, else 2e-4), PER_FAILURE (24), BOUNDARY (0), HOLDOUT (100),
-# FROM_ADAPTER (resume an earlier saved adapter instead of the current one), CTX (1600), TPB (tokens per batch, 4096), GC=1 for gradient checkpointing (any base: 135M at
+# DEV (fresh dev events searched for failures, 300), FROM_ADAPTER (resume an earlier saved adapter instead of the current one), CTX (1600), TPB (tokens per batch, 4096), GC=1 for gradient checkpointing (any base: 135M at
 # 4096 tokens peaks near the 14 GB memory limit without it, and was once killed there),
 # DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
 set -eu
@@ -38,7 +38,7 @@ else
     echo "reusing $D/circle-$R-$N.jsonl"
   else
     "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" \
-      --per-failure "$PER_FAILURE" --boundary "$BOUNDARY" --boundary-out "$D/boundary-$R-$N.jsonl" \
+      --dev "${DEV:-300}" --per-failure "$PER_FAILURE" --boundary "$BOUNDARY" --boundary-out "$D/boundary-$R-$N.jsonl" \
       --out "$D/circle-$R-$N.tmp" && mv "$D/circle-$R-$N.tmp" "$D/circle-$R-$N.jsonl"
   fi
   # every round's failure variants, but only this round's boundary set: piling up boundary sets
