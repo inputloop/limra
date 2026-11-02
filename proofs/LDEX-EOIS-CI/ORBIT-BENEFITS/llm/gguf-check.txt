@@ -1,1 +1,1 @@
-wrote build/llm-v3/ORBIT-BENEFITS/ORBIT-BENEFITS.gguf (653.1 MB); max |logit diff| llama.cpp vs torch = 1.57e-04 (0.0003% of max |logit| 48.9); argmax agreement 100.0% (largest torch margin at a disagreement 0.00e+00: float ties only); tokenizer identical; MATCH
+wrote build/llm-v3/ORBIT-BENEFITS/ORBIT-BENEFITS.gguf (653.1 MB); max |logit diff| llama.cpp vs torch = 3.79e-04 (0.0008% of max |logit| 50.4); argmax agreement 100.0% (largest torch margin at a disagreement 0.00e+00: float ties only); tokenizer identical; MATCH

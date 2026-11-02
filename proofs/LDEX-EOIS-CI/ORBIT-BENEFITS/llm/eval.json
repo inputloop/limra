@@ -1,7 +1,14 @@
 {
- "holdout_failures_sample": [],
+ "holdout_failures_sample": [
+  {
+   "event_id": "HOLD00083",
+   "problems": [
+    "oracle: differs from the reference mapping (Employer[]/Employee[]/Dependent[] differs)"
+   ]
+  }
+ ],
  "holdout_n": 100,
- "holdout_rate": 1.0,
+ "holdout_rate": 0.99,
  "model": "ldex-eois-ci-llm-orbit-benefits:v1",
  "payload_problems": {
   "conformance": 0,
@@ -10,13 +17,8 @@
   "xsd": 0
  },
  "reader": "ORBIT-BENEFITS",
- "test_failures": {
-  "E15": [
-   "expect: should be rejected (BadPartialAmount), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-  ]
- },
- "tests": "19/20",
+ "test_failures": {},
+ "tests": "20/20",
  "use_case": "LDEX-EOIS-CI",
  "verdict": "FAIL"
 }
