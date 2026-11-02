@@ -1,14 +1,7 @@
 {
- "holdout_failures_sample": [
-  {
-   "event_id": "HOLD00098",
-   "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  }
- ],
+ "holdout_failures_sample": [],
  "holdout_n": 100,
- "holdout_rate": 0.99,
+ "holdout_rate": 1.0,
  "model": "ldex-eois-ci-llm-orbit-benefits:v1",
  "payload_problems": {
   "conformance": 0,
