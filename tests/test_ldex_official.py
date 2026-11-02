@@ -177,7 +177,19 @@ class LLMFormat(unittest.TestCase):
                 for e in uc.plugin.corpus(5, 200, "F"):
                     for r in uc.readers:
                         rec = forge.map_event(uc, r, e)
-                        self.assertEqual(xmlio.canon(cb.from_text(cb.to_text(rec))), xmlio.canon(rec))
+                        self.assertEqual(xmlio.canon(cb.from_text(cb.to_text(rec, e))), xmlio.canon(rec))
+
+    def test_v3_notes_come_from_the_event_and_decide_nothing(self):
+        from ldexforge import llmformat
+        uc = UseCase(UCE)
+        cb = llmformat.Codebook(uc, "llmformat-v3")
+        ev = dict(uc.tests[0].event, approved_amount=20000, elected_amount=20000, decided_amount=40000)
+        text = cb.to_text(forge.map_event(uc, uc.readers[0], ev), ev)
+        self.assertEqual(text.split("\n")[:3], ["#approved_amount 20000 < decided_amount 40000",
+                                                 "#approved_amount 20000 = elected_amount 20000",
+                                                 "#decided_amount 40000 > elected_amount 20000"])
+        bad_notes = "\n".join("#nonsense" for _ in range(3)) + "\n" + "\n".join(text.split("\n")[3:])
+        self.assertEqual(xmlio.canon(cb.from_text(bad_notes)), xmlio.canon(cb.from_text(text)))
 
     def test_malformed_model_output_is_refused(self):
         from ldexforge import llmformat

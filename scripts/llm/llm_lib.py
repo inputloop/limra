@@ -60,7 +60,7 @@ def make_examples(uc, reader_ids, n_per_reader, seed, extra=None, fmt="llmformat
         for e in evs:
             if e["event_id"] in leaks:
                 continue
-            out.append((llmformat.prompt(rid, e), cb.to_text(forge.map_event(uc, r, e))))
+            out.append((llmformat.prompt(rid, e), cb.to_text(forge.map_event(uc, r, e), e)))
     random.Random(seed).shuffle(out)
     return out
 

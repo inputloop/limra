@@ -4,6 +4,9 @@ Prompt:  "@<READER>\\n<event as compact JSON>\\n=>\\n"
 Target:  "A" or "R" on the first line (accept or reject root), then one "code=value" line per
          leaf in model order, then one line per group item: "<group code>:<code>=<value>;...".
 
+llmformat-v3 is v2 with working notes first: one "#a 20000 < b 25000" line per pair of integer
+amounts in the event, which the model writes itself and the parser ignores.
+
 Keys are LDEx element names cut to their shortest unique path tail (llmformat-v2, the default), or
 short opaque codes ("f12", "g1", "d3"; llmformat-v1).  v1 was meant to save a small model from
 long names; a pretrained model put values under the wrong numbers, so v2 uses the names.  The format is lossless: text -> record -> XML through the same
@@ -13,7 +16,7 @@ still has to produce every value itself, constants included.
 import json
 
 
-FORMATS = ("llmformat-v1", "llmformat-v2")
+FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3")
 
 
 def _suffixes(paths):
@@ -38,7 +41,8 @@ class Codebook:
         if version not in FORMATS:
             raise ValueError("unknown format %r" % version)
         self.version = version
-        named = version == "llmformat-v2"
+        named = version != "llmformat-v1"
+        self.notes = version == "llmformat-v3"
         prof = uc.profile
         self.roots = {"A": prof.accept_root, "R": prof.reject_root}
         self.groups = {}
@@ -63,9 +67,13 @@ class Codebook:
         self.rev_groups = {v: k for k, v in self.groups.items()}
         self.order = list(self.fields)
 
-    def to_text(self, record):
+    def to_text(self, record, ev=None):
+        """v3 needs the source event: its comparison notes come first."""
         tag = "A" if record["root"] == self.roots["A"] else "R"
-        lines = [tag]
+        if self.notes and ev is None:
+            raise ValueError("llmformat-v3 writes comparison notes from the source event: pass ev")
+        lines = comparisons(ev) if self.notes else []
+        lines.append(tag)
         for (root, code) in self.order:
             path = self.fields[(root, code)]
             if root == record["root"] and path in record["fields"]:
@@ -80,7 +88,7 @@ class Codebook:
 
     def from_text(self, text):
         """Model text -> record.  Raises ValueError on anything malformed (the gate counts it wrong)."""
-        lines = [l for l in text.strip().split("\n") if l.strip()]
+        lines = [l for l in text.strip().split("\n") if l.strip() and not l.startswith("#")]   # notes
         if not lines or lines[0] not in self.roots:
             raise ValueError("first line must be A or R")
         root = self.roots[lines[0]]
@@ -103,6 +111,20 @@ class Codebook:
                     raise ValueError("unknown field code %r" % c)
                 rec["fields"][self.fields[(root, c)]] = _unesc(v)
         return rec
+
+
+def comparisons(ev):
+    """Working notes for v3: every pair of the event's integer amounts, with values and their order
+    ("#approved_amount 20000 = elected_amount 20000").  They come from the input alone and decide
+    nothing (from_text skips them); writing them first puts the comparison a rule turns on in
+    front of the model, where a small model otherwise misread one amount for another."""
+    keys = sorted(k for k, v in ev.items() if isinstance(v, int) and not isinstance(v, bool))
+    out = []
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            op = "<" if ev[a] < ev[b] else ">" if ev[a] > ev[b] else "="
+            out.append("#%s %d %s %s %d" % (a, ev[a], op, b, ev[b]))
+    return out
 
 
 def _esc(v):
