@@ -51,10 +51,29 @@ git-ignored.
 | stand-in | ACME-MUTUAL | 11 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 |
 | stand-in | NORTHWIND-DENTAL | 12 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 |
 
-The **LLM student** runs end to end: a pretrained SmolLM2-135M, LoRA-fine-tuned per reader on CPU,
-improved by circular rounds on its own failures, exported to GGUF (checked against torch), served by
-DreamReader through llama.cpp, and gated. It does **not pass yet**: the best reader (Orbit Benefits,
-EOI) is at 19/20 tests and 99% of the holdout, after it learned to write its amount comparisons before deciding. `agent.md` §4 has every run and what each fix bought.
+## The LLM student
+
+The reference student above is a rule learner. The **LLM student** is a real language model trained
+through the same circular process. It writes each payload as text, which the schema builder turns
+into LDEx XML, and it is served by DreamReader through llama.cpp. The gate is the same as for the
+reference student: every hand-written test and every holdout event exactly right, with no schema,
+PHI or minimum-necessary problem.
+
+Best so far (Orbit Benefits, EOI Status, `proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/llm/`): **20/20 tests,
+99% of a 100-event holdout, through DreamReader. Not yet passing.** One holdout event is wrong.
+
+| Model | Text format | Tests | Holdout |
+|---|---|---|---|
+| Llama-style, 8M parameters, trained from scratch | opaque codes | 0/22 | 0% |
+| SmolLM2-135M + LoRA | LDEx element names, varied IDs | 17/20 | 83% |
+| SmolLM2-135M, rank-64 LoRA, circular rounds, boundary events | the same | 19/20 | 97% |
+| SmolLM2-360M, 9 rounds | the same | 17/20 | 94% |
+| **SmolLM2-135M, comparison notes (llmformat-v3)** | the same, plus one `#a 20000 < b 25000` line per pair of amounts | **20/20** | **99%** |
+
+All of it runs on a 4-core CPU with no GPU. Each round is about 2 hours on SmolLM2-135M. The
+comparison notes made the difference: the model writes the relevant amounts and their order before
+it decides. It writes them itself and the parser ignores them, so the decision stays the model's
+own. `agent.md` §4 has every round, what each change bought, and what failed.
 
 ## Run it
 
@@ -75,6 +94,18 @@ python3 -m ldexforge --usecase usecases/ldex-bem2-vol-ci-dental/usecase.xml forg
 
 ```bash
 DREAMREADER_SRC=../dreamreader/go sh scripts/prove.sh
+```
+
+Train and gate an LLM student (needs `build/llm-venv`, see `agent.md` §4, and a Hugging Face base in
+`build/hf/`). Round 0 trains a first adapter. Each later round finds the served model's failures,
+trains on variants of them, and gates again through DreamReader:
+
+```bash
+BASE=build/hf/SmolLM2-135M FORMAT=llmformat-v3 RANK=64 GC=1 sh scripts/llm/round.sh usecases/ldex-eois-ci/usecase.xml ORBIT-BENEFITS build/llm-v3/ORBIT-BENEFITS 0
+```
+
+```bash
+FORMAT=llmformat-v3 RANK=64 GC=1 sh scripts/llm/round.sh usecases/ldex-eois-ci/usecase.xml ORBIT-BENEFITS build/llm-v3/ORBIT-BENEFITS 1
 ```
 
 `scripts/prove.sh` runs everything for all three use cases: tests, oracle check, HIPAA preflight,
