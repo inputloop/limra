@@ -260,6 +260,15 @@ MINUTES=110 DEV=150 PER_FAILURE=12`; each round about 2.5 hours, ~240 steps):
 | 5 | from round 3, lr 2e-4 | 16/20 | 83% | |
 | 6 | + 600 balanced boundary events | 16/20 | 92% | |
 | 7 | same | 17/20 | 94% | left: NothingPended, BadPartialAmount |
+| 8 | same | 17/20 | 94% | the same three tests and six holdout events as round 7 |
+| 9 | 1,200 boundary events, 24 variants per failure | 15/20 | 87% | regressed; stopped here |
+
+**Where both bases stop.** SmolLM2-135M peaked at 19/20 and 97% (round 5, published), SmolLM2-360M at
+17/20 and 94% (rounds 7-8, adapter kept as `adapter-ORBIT-BENEFITS-round7`). Both stall on the same
+rule, NothingPended, and the misses share one shape: the elected amount is at or below the in-force
+amount, but the event also carries a larger decided amount (in force 20,000, elected 20,000, decided
+40,000), and the model compares against that one. More targeted data moves the error between the two
+sides of the amount rules rather than removing it.
 
 Lessons: boundary events only once the basics are learned (from about 80%); a learning rate that
 helps a young adapter (4e-4) overshoots a good one; keep a copy of every round's adapter
@@ -316,8 +325,10 @@ Other LLM uses that work today:
 ## 6. Known limits and next work
 
 1. **The LLM student does not pass its gate yet** (§4): Orbit Benefits reached 19/20 tests and 97%
-   holdout on CPU (round 5, reproduced); the partial-amount rule is what is left, and rounds 6-7 on
-   the 135M base traded one side of it for the other. The next step is a bigger base (§4, ready). The enrollment readers have not had the
+   holdout with SmolLM2-135M and 17/20, 94% with SmolLM2-360M, both on CPU. Both stall on comparing
+   the elected amount with the in-force amount when a larger decided amount is also present.
+   Untried: have the model write the comparison as its own output line before the decision (a
+   format change; the model still decides), Qwen2.5-0.5B (ready), or a GPU for much longer runs. The enrollment readers have not had the
    v2 format or circular rounds.
 2. **Batching is assembly, not learning.** The student maps one event at a time; `batch.py` folds
    events into files by declared rules. FullFile and ActivesOnly come from the enrollment book's
