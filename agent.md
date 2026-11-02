@@ -275,6 +275,13 @@ helps a young adapter (4e-4) overshoots a good one; keep a copy of every round's
 (`FROM_ADAPTER` rolls back). Reports per round are in `build/llm-360/ORBIT-BENEFITS/reports/`;
 `proofs/` keeps the best model across bases.
 
+**llmformat-v3: comparison notes (SmolLM2-135M, `build/llm-v3/`).** Targets start with one
+`#a 20000 < b 25000` line per pair of the event's integer amounts; the model writes them from its
+input, the parser ignores them. Round 0 (from the best v2 model, rank 64, lr 2e-4, 95 min):
+**19/20 tests, 99% holdout**, no schema, conformance, PHI or minimum-necessary problems; the
+published report. Both misses are one rule: a partial approval whose decided amount equals one end
+of the range (E15: decided 30,000 = elected 30,000; HOLD00098: decided 20,000 = in force 20,000).
+
 **Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
 max logit difference 9e-5 and 6e-5 against torch. Measured on this 4-core, 16 GB machine (rank-64
@@ -324,8 +331,9 @@ Other LLM uses that work today:
 
 ## 6. Known limits and next work
 
-1. **The LLM student does not pass its gate yet** (§4): Orbit Benefits reached 19/20 tests and 97%
-   holdout with SmolLM2-135M and 17/20, 94% with SmolLM2-360M, both on CPU. Both stall on comparing
+1. **The LLM student does not pass its gate yet** (§4): Orbit Benefits reached 19/20 tests and 99%
+   holdout with SmolLM2-135M and comparison notes (llmformat-v3); 97% before them, and 17/20, 94%
+   with SmolLM2-360M, all on CPU. Both stall on comparing
    the elected amount with the in-force amount when a larger decided amount is also present.
    Untried: have the model write the comparison as its own output line before the decision (a
    format change; the model still decides), Qwen2.5-0.5B (ready), or a GPU for much longer runs. The enrollment readers have not had the

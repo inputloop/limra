@@ -54,7 +54,7 @@ git-ignored.
 The **LLM student** runs end to end: a pretrained SmolLM2-135M, LoRA-fine-tuned per reader on CPU,
 improved by circular rounds on its own failures, exported to GGUF (checked against torch), served by
 DreamReader through llama.cpp, and gated. It does **not pass yet**: the best reader (Orbit Benefits,
-EOI) is at 19/20 tests and 97% of the holdout. `agent.md` §4 has every run and what each fix bought.
+EOI) is at 19/20 tests and 99% of the holdout, after it learned to write its amount comparisons before deciding. `agent.md` §4 has every run and what each fix bought.
 
 ## Run it
 
