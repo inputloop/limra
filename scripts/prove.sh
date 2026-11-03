@@ -4,8 +4,8 @@
 #                                     under LDEX_HOME (scripts/ldex_vendor.py), the DreamReader step
 #                                     needs Go and a dreamreader checkout
 #   DREAMREADER_SRC=/path/to/dreamreader/go LDEX_HOME=/path/to/ldex sh scripts/prove.sh
-#   LLM_PROVE=1 ... also gates the trained LLM students (scripts/llm/), which as of this commit FAIL
-#   their gate: a measurement of an unfinished model, kept out of ALL PASS on purpose
+#   LLM_PROVE=1 ... also gates the trained LLM students (scripts/llm/).  Opt-in because it needs the
+#   ML venv and trained models; ORBIT-BENEFITS has a passing one (agent.md §4), the others none yet
 # Exit status is non-zero if any step fails.  Re-run it rather than trusting the committed log.
 set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)

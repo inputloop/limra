@@ -59,10 +59,11 @@ into LDEx XML, and it is served by DreamReader through llama.cpp. The gate is th
 reference student: every hand-written test and every holdout event exactly right, with no schema,
 PHI or minimum-necessary problem.
 
-Best so far (Orbit Benefits, EOI Status, `proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/llm/`): **20/20 tests,
-99% of a 100-event holdout, through DreamReader. Not yet passing.** One holdout event is wrong.
-The decision rules are learned. The misses left are copying slips on IDs with repeated digits, such
-as `E338383` written as `E33833`, about one event in a hundred, a different one each round.
+**Orbit Benefits (EOI Status) passes** (`proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/llm/`): SmolLM2-135M with
+comparison notes, served by DreamReader through llama.cpp, gets **all 20 tests and all 300 holdout
+events exactly right**, with no schema, conformance, PHI or minimum-necessary problem. That is the use
+case's own gate, the same one the reference student meets. The other three readers have no LLM student
+yet.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
@@ -70,9 +71,10 @@ as `E338383` written as `E33833`, about one event in a hundred, a different one 
 | SmolLM2-135M + LoRA | LDEx element names, varied IDs | 17/20 | 83% |
 | SmolLM2-135M, rank-64 LoRA, circular rounds, boundary events | the same | 19/20 | 97% |
 | SmolLM2-360M, 9 rounds | the same | 17/20 | 94% |
-| **SmolLM2-135M, comparison notes (llmformat-v3)** | the same, plus one `#a 20000 < b 25000` line per pair of amounts | **20/20** | **99%** |
+| SmolLM2-135M, comparison notes (llmformat-v3), rounds 0-3 | the same, plus one `#a 20000 < b 25000` line per pair of amounts | 20/20 | 99% |
+| **the same, round 4 (110 minutes, 6,000 fresh events)** | the same | **20/20** | **300/300: PASS** |
 
-All of it runs on a 4-core CPU with no GPU. Each round is about 2 hours on SmolLM2-135M. The
+All of it runs on a 4-core CPU with no GPU: five v3 rounds of about 2 hours each on SmolLM2-135M. The
 comparison notes made the difference: the model writes the relevant amounts and their order before
 it decides. It writes them itself and the parser ignores them, so the decision stays the model's
 own. `agent.md` §4 has every round, what each change bought, and what failed.

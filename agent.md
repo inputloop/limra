@@ -105,8 +105,9 @@ DREAMREADER_SRC=../dreamreader/go sh scripts/prove.sh
 | stand-in | ACME-MUTUAL | 11 | 674 | 20/20 | 100% | 12/12 (no F12) | n/a | 20/20, 300/300 | `ab7078e4accd29e9` |
 | stand-in | NORTHWIND-DENTAL | 12 | 646 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 | `d57560174ebe2ed6` |
 
-**LLM students** (opt-in step, `LLM_PROVE=1`; reports in `proofs/<UC>/<READER>/llm/`): **FAIL**, but
-close for one reader. A pretrained SmolLM2-135M fine-tuned on CPU reached 18/20 tests and 94% of a
+**LLM students** (opt-in step, `LLM_PROVE=1`; reports in `proofs/<UC>/<READER>/llm/`): **PASS for
+ORBIT-BENEFITS** (SmolLM2-135M with comparison notes: 20/20, 300/300 through DreamReader); none yet
+for the other readers. Earlier, before the notes, a pretrained SmolLM2-135M fine-tuned on CPU reached 18/20 tests and 94% of a
 100-event holdout for ORBIT-BENEFITS (EOI), with no PHI or minimum-necessary problems; amount
 comparisons are what is left. ACME-MUTUAL (enrollment) is at 0/22 and 10% from an early run. See §4.
 
@@ -284,6 +285,10 @@ of the range (E15: decided 30,000 = elected 30,000; HOLD00098: decided 20,000 = 
 Round 1 (variants of those two): 19/20, holdout 100%; E15 left. Round 2 (48 variants per failure):
 **20/20, 99%**, the published report. Round 3: 20/20, 99% again, a different event: the model copied
 `E338383` as `E33833`. From here the misses are copying slips on repeated digits, not decisions.
+Round 4 (110 minutes, 6,000 fresh events, 24 variants of the one dev miss): **20/20 tests, holdout
+100/100, then re-gated at the use case's own 300: 300/300. PASS**, through DreamReader, with no
+schema, conformance, PHI or minimum-necessary problem. This is the published report; the adapter and
+merged model are kept as `build/llm-v3/ORBIT-BENEFITS/{adapter,merged}-ORBIT-BENEFITS-round4`.
 
 **Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
@@ -334,13 +339,10 @@ Other LLM uses that work today:
 
 ## 6. Known limits and next work
 
-1. **The LLM student does not pass its gate yet** (§4): Orbit Benefits reached 19/20 tests and 99%
-   holdout with SmolLM2-135M and comparison notes (llmformat-v3); 97% before them, and 17/20, 94%
-   with SmolLM2-360M, all on CPU. Both stall on comparing
-   the elected amount with the in-force amount when a larger decided amount is also present.
-   Untried: have the model write the comparison as its own output line before the decision (a
-   format change; the model still decides), Qwen2.5-0.5B (ready), or a GPU for much longer runs. The enrollment readers have not had the
-   v2 format or circular rounds.
+1. **One reader has a passing LLM student** (§4): Orbit Benefits, SmolLM2-135M with comparison
+   notes, 20/20 tests and 300/300 holdout through DreamReader. Beacon HR and the two enrollment
+   readers have none yet; enrollment payloads are about five times longer, so each CPU round
+   teaches them less. Qwen2.5-0.5B is downloaded and verified but untrained.
 2. **Batching is assembly, not learning.** The student maps one event at a time; `batch.py` folds
    events into files by declared rules. FullFile and ActivesOnly come from the enrollment book's
    state, not from a full re-extract of the source system.
