@@ -191,6 +191,15 @@ class LLMFormat(unittest.TestCase):
         bad_notes = "\n".join("#nonsense" for _ in range(3)) + "\n" + "\n".join(text.split("\n")[3:])
         self.assertEqual(xmlio.canon(cb.from_text(bad_notes)), xmlio.canon(cb.from_text(text)))
 
+    def test_v4_date_notes(self):
+        from ldexforge import llmformat
+        ev = {"eff": "07/01/2027", "hire_date": "11/19/2015", "received_at": "2027-05-27T17:53:00Z", "amount": 1,
+              "dependents": [{"dob": "05/22/2001"}, {"dob": "07/02/2001"}]}
+        self.assertEqual(llmformat.date_comparisons(ev), [
+            "#eff 07/01/2027 > hire_date 11/19/2015",
+            "#dependents.1.dob 05/22/2001 +26y eff", "#dependents.1.dob 05/22/2001 +14y hire_date",
+            "#dependents.2.dob 07/02/2001 +25y eff", "#dependents.2.dob 07/02/2001 +14y hire_date"])
+
     def test_malformed_model_output_is_refused(self):
         from ldexforge import llmformat
         cb = llmformat.Codebook(UseCase(UCX), "llmformat-v1")

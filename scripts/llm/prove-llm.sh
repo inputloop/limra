@@ -35,7 +35,7 @@ done
 P=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
 KEY=$(python3 -c 'import secrets;print(secrets.token_hex(16))')
 HOME="$H" DREAMREADER_HOME="$H/.dreamreader" DREAMREADER_ENGINE="$ENG" DREAMREADER_BACKEND=cpu \
-  DREAMREADER_GITHUB_API=http://127.0.0.1:9/offline DREAMREADER_API_KEY="$KEY" DREAMREADER_CTX=2048 \
+  DREAMREADER_GITHUB_API=http://127.0.0.1:9/offline DREAMREADER_API_KEY="$KEY" DREAMREADER_CTX=4096 \
   DREAMREADER_LOAD_TIMEOUT=5m "$HERE/build/dreamreader" serve --host 127.0.0.1 --port "$P" > "$T/so" 2> "$T/se" & SRV=$!
 i=0; until curl -sf "http://127.0.0.1:$P/health" >/dev/null 2>&1; do
   i=$((i+1)); [ $i -lt 100 ] || { echo "dreamreader did not start:"; cat "$T/se"; exit 1; }; sleep 0.1; done

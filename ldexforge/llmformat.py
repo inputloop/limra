@@ -4,7 +4,7 @@ Prompt:  "@<READER>\\n<event as compact JSON>\\n=>\\n"
 Target:  "A" or "R" on the first line (accept or reject root), then one "code=value" line per
          leaf in model order, then one line per group item: "<group code>:<code>=<value>;...".
 
-llmformat-v3 is v2 with working notes first: one "#a 20000 < b 25000" line per pair of integer
+llmformat-v4 adds date notes to v3 (see date_comparisons).  llmformat-v3 is v2 with working notes first: one "#a 20000 < b 25000" line per pair of integer
 amounts in the event, which the model writes itself and the parser ignores.
 
 Keys are LDEx element names cut to their shortest unique path tail (llmformat-v2, the default), or
@@ -16,7 +16,7 @@ still has to produce every value itself, constants included.
 import json
 
 
-FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3")
+FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3", "llmformat-v4")
 
 
 def _suffixes(paths):
@@ -42,7 +42,8 @@ class Codebook:
             raise ValueError("unknown format %r" % version)
         self.version = version
         named = version != "llmformat-v1"
-        self.notes = version == "llmformat-v3"
+        self.notes = version in ("llmformat-v3", "llmformat-v4")
+        self.date_notes = version == "llmformat-v4"
         prof = uc.profile
         self.roots = {"A": prof.accept_root, "R": prof.reject_root}
         self.groups = {}
@@ -72,7 +73,7 @@ class Codebook:
         tag = "A" if record["root"] == self.roots["A"] else "R"
         if self.notes and ev is None:
             raise ValueError("llmformat-v3 writes comparison notes from the source event: pass ev")
-        lines = comparisons(ev) if self.notes else []
+        lines = (comparisons(ev) + (date_comparisons(ev) if self.date_notes else [])) if self.notes else []
         lines.append(tag)
         for (root, code) in self.order:
             path = self.fields[(root, code)]
@@ -124,6 +125,45 @@ def comparisons(ev):
         for b in keys[i + 1:]:
             op = "<" if ev[a] < ev[b] else ">" if ev[a] > ev[b] else "="
             out.append("#%s %d %s %s %d" % (a, ev[a], op, b, ev[b]))
+    return out
+
+
+def _date(v):
+    """MM/DD/YYYY -> (y, m, d), else None (ISO timestamps are not compared)."""
+    if isinstance(v, str) and len(v) == 10 and v[2] == "/" and v[5] == "/":
+        try:
+            return int(v[6:]), int(v[:2]), int(v[3:5])
+        except ValueError:
+            return None
+    return None
+
+
+def _years(a, b):
+    """Whole years from date a to a later date b (an age)."""
+    return b[0] - a[0] - ((b[1], b[2]) < (a[1], a[2]))
+
+
+def date_comparisons(ev):
+    """Working notes added in v4: the order of every pair of the event's own dates
+    ("#eff 07/01/2027 > hire_date 11/19/2015"), and for each date inside a list (a dependent's birth
+    date) the whole years to each later top-level date ("#dependents.2.dob 05/22/2001 +26y eff").
+    Like v3's amount notes they come from the input alone and decide nothing."""
+    top = sorted((k, _date(v), v) for k, v in ev.items() if _date(v))
+    out = []
+    for i, (a, da, va) in enumerate(top):
+        for b, db, vb in top[i + 1:]:
+            op = "<" if da < db else ">" if da > db else "="
+            out.append("#%s %s %s %s %s" % (a, va, op, b, vb))
+    for k, v in sorted(ev.items()):
+        if isinstance(v, list):
+            for n, item in enumerate(v, 1):
+                if not isinstance(item, dict):
+                    continue
+                for f, fv in sorted(item.items()):
+                    d = _date(fv)
+                    if d:
+                        out.extend("#%s.%d.%s %s +%dy %s" % (k, n, f, fv, _years(d, db), b)
+                                   for b, db, _ in top if db >= d)
     return out
 
 
