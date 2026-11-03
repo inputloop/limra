@@ -281,6 +281,9 @@ input, the parser ignores them. Round 0 (from the best v2 model, rank 64, lr 2e-
 **19/20 tests, 99% holdout**, no schema, conformance, PHI or minimum-necessary problems; the
 published report. Both misses are one rule: a partial approval whose decided amount equals one end
 of the range (E15: decided 30,000 = elected 30,000; HOLD00098: decided 20,000 = in force 20,000).
+Round 1 (variants of those two): 19/20, holdout 100%; E15 left. Round 2 (48 variants per failure):
+**20/20, 99%**, the published report. Round 3: 20/20, 99% again, a different event: the model copied
+`E338383` as `E33833`. From here the misses are copying slips on repeated digits, not decisions.
 
 **Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,

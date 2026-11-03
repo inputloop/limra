@@ -61,6 +61,8 @@ PHI or minimum-necessary problem.
 
 Best so far (Orbit Benefits, EOI Status, `proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/llm/`): **20/20 tests,
 99% of a 100-event holdout, through DreamReader. Not yet passing.** One holdout event is wrong.
+The decision rules are learned. The misses left are copying slips on IDs with repeated digits, such
+as `E338383` written as `E33833`, about one event in a hundred, a different one each round.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
