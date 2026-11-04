@@ -6,6 +6,7 @@ structure and HIPAA's minimum-necessary rule as part of what it learns. Training
 circular, test-driven process, and the result is served through **DreamReader**.
 
 - **Hand-back for an agent:** [`agent.md`](agent.md)
+- **How to test, in detail (every check, how to run it, how to read it):** [`docs/HOW-TO-TEST.md`](docs/HOW-TO-TEST.md)
 - **The LDEx standard as read from LIMRA's packages, with the defects we measured:** [`docs/LDEX-STANDARD.md`](docs/LDEX-STANDARD.md)
 - **Research (LIMRA, HIPAA, DreamReader, with sources):** [`docs/RESEARCH.md`](docs/RESEARCH.md)
 - **Compliance mapping:** [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
