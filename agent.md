@@ -290,6 +290,21 @@ Round 4 (110 minutes, 6,000 fresh events, 24 variants of the one dev miss): **20
 schema, conformance, PHI or minimum-necessary problem. This is the published report; the adapter and
 merged model are kept as `build/llm-v3/ORBIT-BENEFITS/{adapter,merged}-ORBIT-BENEFITS-round4`.
 
+**ACME-MUTUAL (enrollment, `build/llm-v3/ACME-MUTUAL/`, SmolLM2-135M, rank 64, `CTX=1800`-`2400`).**
+
+| Round | Format, settings | Tests | Holdout | Note |
+|---|---|---|---|---|
+| 0 | v3, lr 5e-4, 110 min | 0/22 | 0% | rejects everything, well formed |
+| 1 | v3, lr 4e-4, 714 variants | 3/22 | 19% | still rejecting accepts (EffectiveBeforeHire) |
+| 2 | **v4 date notes** | 3/22 | 18% | notes written exactly right, but rejects accepts (TierDependentMismatch) |
+| 3 | v4, **`DECISION_WEIGHT=20`** | **11/22** | **51%** | now accepts some rejects; one PHI/minimum-necessary failure (published) |
+
+The cause of rounds 0-2: the loss is averaged over tokens, and the A/R decision is one token in an
+accept of about 53 lines or a rejection of about 19, so accepts' decisions counted about a third as
+much, and short rejections pack more per batch. `--decision-weight` fixes the weight of that token.
+In round 3 the model also copied a health answer the plan does not ask (HQ-STROKE): the gate failed
+the event for a PHI leak and minimum necessary, which is what it is for.
+
 **Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
 max logit difference 9e-5 and 6e-5 against torch. Measured on this 4-core, 16 GB machine (rank-64

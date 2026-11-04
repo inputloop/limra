@@ -62,8 +62,14 @@ PHI or minimum-necessary problem.
 **Orbit Benefits (EOI Status) passes** (`proofs/LDEX-EOIS-CI/ORBIT-BENEFITS/llm/`): SmolLM2-135M with
 comparison notes, served by DreamReader through llama.cpp, gets **all 20 tests and all 300 holdout
 events exactly right**, with no schema, conformance, PHI or minimum-necessary problem. That is the use
-case's own gate, the same one the reference student meets. The other three readers have no LLM student
-yet.
+case's own gate, the same one the reference student meets.
+
+**Acme Mutual (enrollment) is in progress**: 11/22 tests and 51% of the holdout after four rounds,
+not passing. Enrollment payloads are about five times longer than EOI ones and their rules turn on
+dates, so it uses date notes as well (llmformat-v4) and a heavier loss weight on the accept/reject
+token. Its latest report also shows the gate doing its job: on one holdout event the model copied
+an answer to a health question the plan does not ask, and the gate failed it for both a PHI leak and
+minimum necessary. Beacon HR and Northwind Dental have no LLM student yet.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
