@@ -13,7 +13,8 @@
 # Env: BASE (HF dir, round 0 and NEW_STAGE), RANK (16), MINUTES (95), EXAMPLES (3000 per round,
 # 6000 in round 0), LR (5e-4 in round 0, else 2e-4), PER_FAILURE (24), BOUNDARY (0), HOLDOUT (100),
 # DEV (fresh dev events searched for failures, 300), FROM_ADAPTER (resume an earlier saved adapter
-# instead of the current one), FORMAT (llmformat-v2; v3 adds comparison notes), CTX (1600),
+# instead of the current one), FORMAT (llmformat-v2; v3 adds comparison notes, v4 date notes),
+# DECISION_WEIGHT (loss weight of the A/R token, 1), CTX (1600),
 # TPB (tokens per batch, 4096), GC=1 for gradient checkpointing (any base: 135M at 4096 tokens
 # peaks near the 14 GB memory limit without it, and was once killed there),
 # DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
@@ -25,7 +26,7 @@ VPY=build/llm-venv/bin/python
 RANK=${RANK:-16}; MINUTES=${MINUTES:-95}; PER_FAILURE=${PER_FAILURE:-24}; BOUNDARY=${BOUNDARY:-0}
 HOLDOUT=${HOLDOUT:-100}; CTX=${CTX:-1600}; SEED=$((9001 + 100 * N)); TPB=${TPB:-4096}
 GCFLAG=""; [ "${GC:-0}" = 1 ] && GCFLAG="--grad-checkpoint"
-FMT="--format ${FORMAT:-llmformat-v2}"
+FMT="--format ${FORMAT:-llmformat-v2} --decision-weight ${DECISION_WEIGHT:-1}"
 mkdir -p "$D"
 LOG="$D/round-$N.log"
 exec > "$LOG" 2>&1

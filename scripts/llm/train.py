@@ -56,14 +56,20 @@ class HFTok:
 
 
 def encode(sp, pairs, max_len, bos=BOS, eos=EOS):
+    """Rows of (ids, prompt length, decision position).  The decision is the first token of the first
+    target line that is not a '#' note: the A/R line.  The notes and the rest are encoded apart so
+    that position is exact (a newline is its own token in these tokenizers)."""
     rows = []
     for p, t in pairs:
         a = ([bos] if bos is not None else []) + sp.encode(p)
-        b = sp.encode(t) + [eos]
+        lines = t.split("\n")
+        k = next((i for i, l in enumerate(lines) if not l.startswith("#")), 0)
+        notes = sp.encode("\n".join(lines[:k]) + "\n") if k else []
+        b = notes + sp.encode("\n".join(lines[k:])) + [eos]
         ids = a + b
         if len(ids) > max_len:
             continue
-        rows.append((ids, len(a)))
+        rows.append((ids, len(a), len(a) + len(notes)))
     return rows
 
 
@@ -83,20 +89,33 @@ def batches(rows, tokens_per_batch, rng):
     return groups
 
 
-def collate(group):
-    n = max(len(ids) for ids, _ in group)
+def collate(group, decision_weight=1.0):
+    n = max(len(r[0]) for r in group)
     x = torch.zeros((len(group), n), dtype=torch.long)
     y = torch.full((len(group), n), -100, dtype=torch.long)
+    w = torch.zeros((len(group), n))
     att = torch.zeros((len(group), n), dtype=torch.long)
-    for i, (ids, plen) in enumerate(group):
+    for i, (ids, plen, dpos) in enumerate(group):
         t = torch.tensor(ids)
         x[i, :len(ids)] = t
         att[i, :len(ids)] = 1
         y[i, plen:len(ids)] = t[plen:]          # loss on the target only
-    return x, y, att
+        w[i, plen:len(ids)] = 1.0
+        w[i, dpos] = decision_weight            # the A/R token: one per example, however long the rest
+    return x, y, att, w
 
 
-def run(model, rows, epochs, lr, tokens_per_batch, seed, log, minutes=None, params=None, save=None, save_every=15):
+def weighted_loss(model, x, y, att, w):
+    """Token cross-entropy, weighted.  With every weight 1 it equals the model's own loss."""
+    logits = model(input_ids=x, attention_mask=att).logits[:, :-1]
+    ce = torch.nn.functional.cross_entropy(logits.reshape(-1, logits.size(-1)), y[:, 1:].reshape(-1),
+                                           ignore_index=-100, reduction="none")
+    wt = w[:, 1:].reshape(-1)
+    return (ce * wt).sum() / wt.sum()
+
+
+def run(model, rows, epochs, lr, tokens_per_batch, seed, log, minutes=None, params=None, save=None, save_every=15,
+        decision_weight=1.0):
     """Train; `save` (a callable) runs every `save_every` minutes so a killed run keeps its progress."""
     rng = random.Random(seed)
     params = params if params is not None else [p for p in model.parameters() if p.requires_grad]
@@ -112,8 +131,8 @@ def run(model, rows, epochs, lr, tokens_per_batch, seed, log, minutes=None, para
     for ep in range(epochs):
         tot, n = 0.0, 0
         for g in batches(rows, tokens_per_batch, rng):
-            x, y, att = collate(g)
-            loss = model(input_ids=x, attention_mask=att, labels=y).loss
+            x, y, att, w = collate(g, decision_weight)
+            loss = weighted_loss(model, x, y, att, w)
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(params, 1.0)
@@ -162,6 +181,9 @@ def main():
     ap.add_argument("--seed", type=int, default=9001)
     ap.add_argument("--format", default="llmformat-v2", choices=llm_lib.llmformat.FORMATS)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--decision-weight", type=float, default=1.0,
+                    help="loss weight of the A/R token (the decision) against 1 for every other target token; "
+                         "long accepts otherwise dilute it (enrollment)")
     ap.add_argument("--grad-checkpoint", action="store_true",
                     help="recompute activations in backward: far less memory, about a third more time "
                          "(needed for 360M+ bases on a 16 GB machine)")
@@ -244,7 +266,9 @@ def main():
     log("LoRA r=%d: %d trainable parameters" % (a.rank, trainable))
     adapter = os.path.join(a.out, "adapter-" + a.reader)
     ckpt = lambda: model.save_pretrained(adapter)  # noqa: E731
-    run(model, rows, a.epochs, a.lr or 1e-3, a.tokens_per_batch, a.seed, log, a.minutes, save=ckpt)
+    log("decision weight %g" % a.decision_weight)
+    run(model, rows, a.epochs, a.lr or 1e-3, a.tokens_per_batch, a.seed, log, a.minutes, save=ckpt,
+        decision_weight=a.decision_weight)
     ckpt()
     merged = model.merge_and_unload()
     dest = os.path.join(a.out, "merged-" + a.reader)
