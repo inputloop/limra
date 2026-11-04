@@ -3,29 +3,11 @@
   {
    "event_id": "HOLD00000",
    "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
-   "event_id": "HOLD00004",
-   "problems": [
-    "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/CoverageInsured[] differs)"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'CoverageEffectiveDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'EffectiveBeforeHire')"
    ]
   },
   {
    "event_id": "HOLD00007",
-   "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
-   "event_id": "HOLD00008",
-   "problems": [
-    "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount: None vs '20001')"
-   ]
-  },
-  {
-   "event_id": "HOLD00009",
    "problems": [
     "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
    ]
@@ -41,7 +23,7 @@
   {
    "event_id": "HOLD00018",
    "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Dependent' vs 'Coverage'; TransactionDetail[]/TransactionRemark[]/FieldName: 'DependentBirthDate' vs 'CoverageTierCode'; TransactionDetail[]/TransactionRemark[]/MessageText: 'DependentOverAge' vs 'TierDependentMismatch')"
    ]
   },
   {
@@ -57,60 +39,53 @@
    ]
   },
   {
-   "event_id": "HOLD00030",
+   "event_id": "HOLD00033",
    "problems": [
     "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
+   ]
+  },
+  {
+   "event_id": "HOLD00042",
+   "problems": [
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   ]
+  },
+  {
+   "event_id": "HOLD00051",
+   "problems": [
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   ]
+  },
+  {
+   "event_id": "HOLD00058",
+   "problems": [
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
    ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.63,
+ "holdout_rate": 0.79,
  "model": "ldex-bem2-vol-ci-dental-llm-acme-mutual:v1",
  "payload_problems": {
-  "conformance": 0,
-  "minimum-necessary": 2,
-  "phi-leak": 4,
+  "conformance": 1,
+  "minimum-necessary": 1,
+  "phi-leak": 2,
   "xsd": 0
  },
  "reader": "ACME-MUTUAL",
  "test_failures": {
-  "T07": [
-   "expect: 2 of Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[], got 1",
-   "expect: Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[][1]/AnswerIndicator = 'false', got None",
-   "expect: Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount = '25000', got None"
-  ],
   "T11": [
-   "expect: should be rejected (MissingRequired), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-  ],
-  "T12": [
-   "expect: should be rejected (EffectiveBeforeHire), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceValue: '21 Larch Lane' vs 'CV-TC11')"
   ],
   "T13": [
    "expect: should be rejected (TierDependentMismatch), was accepted",
    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ],
-  "T14": [
-   "expect: should be rejected (DependentOverAge), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-  ],
-  "T16": [
-   "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceValue: '26Larch Lane' vs 'CV-TC16')"
-  ],
-  "T19": [
-   "parse: not XML: syntax error: line 1, column 0"
-  ],
-  "T20": [
-   "expect: Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount = '20001', got None",
-   "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount: None vs '20001')"
-  ],
-  "T22": [
-   "expect: should be rejected (MissingRequired), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+  "T18": [
+   "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceValue: '28Larch Lane' vs 'CV-TC18')"
   ]
  },
- "tests": "13/22",
+ "tests": "19/22",
  "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
  "verdict": "FAIL"
 }
