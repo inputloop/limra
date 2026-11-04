@@ -302,6 +302,12 @@ merged model are kept as `build/llm-v3/ORBIT-BENEFITS/{adapter,merged}-ORBIT-BEN
 | 5 | from round 3, weight 15, lr 2e-4 | 13/22 | 63% | HOLD00012 still carries the unasked HQ-STROKE answer |
 | 6 | same | 11/22 | 70% | errors now both ways |
 | 7 | same | **19/22** | **79%** | published; T11 and T18 copy the address where the coverage ID belongs; T13 accepts a tier/dependent mismatch; HOLD00012 as before |
+| 8 | same | 14/22 | 83% | no PHI or minimum-necessary problem; fewer tests right; paused here |
+
+Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
+between better tests and better holdout, at about 2.5 hours a round. Resume with
+`FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
+holdout), `FORMAT=llmformat-v4 DECISION_WEIGHT=15 LR=2e-4 CTX=2400`.
 
 The cause of rounds 0-2: the loss is averaged over tokens, and the A/R decision is one token in an
 accept of about 53 lines or a rejection of about 19, so accepts' decisions counted about a third as
