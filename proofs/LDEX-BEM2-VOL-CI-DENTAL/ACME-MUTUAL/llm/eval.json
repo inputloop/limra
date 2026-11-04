@@ -7,9 +7,9 @@
    ]
   },
   {
-   "event_id": "HOLD00002",
+   "event_id": "HOLD00004",
    "problems": [
-    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+    "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/CoverageInsured[] differs)"
    ]
   },
   {
@@ -39,16 +39,8 @@
    ]
   },
   {
-   "event_id": "HOLD00016",
+   "event_id": "HOLD00018",
    "problems": [
-    "xsd: <payload>:77: element DependentBirthDate: Schemas validity error : Element 'DependentBirthDate': '2019-18-19' is not a valid value of the atomic type 'xs:date'.",
-    "oracle: differs from the reference mapping (Employer[]/Employee[]/Dependent[] differs)"
-   ]
-  },
-  {
-   "event_id": "HOLD00021",
-   "problems": [
-    "conformance: plan 'ACM-EPO-27' is not in ACME-MUTUAL's BCM",
     "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
    ]
   },
@@ -59,27 +51,29 @@
    ]
   },
   {
-   "event_id": "HOLD00024",
+   "event_id": "HOLD00025",
    "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'ProductTypeCode'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'UnsupportedProduct')"
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   ]
+  },
+  {
+   "event_id": "HOLD00030",
+   "problems": [
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
    ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.51,
+ "holdout_rate": 0.63,
  "model": "ldex-bem2-vol-ci-dental-llm-acme-mutual:v1",
  "payload_problems": {
-  "conformance": 6,
-  "minimum-necessary": 3,
-  "phi-leak": 6,
-  "xsd": 1
+  "conformance": 0,
+  "minimum-necessary": 2,
+  "phi-leak": 4,
+  "xsd": 0
  },
  "reader": "ACME-MUTUAL",
  "test_failures": {
-  "T06": [
-   "expect: Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount = '30000', got None",
-   "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount: None vs '30000')"
-  ],
   "T07": [
    "expect: 2 of Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[], got 1",
    "expect: Employer[]/Employee[]/Coverage[]/CoverageQuestionAnswer[][1]/AnswerIndicator = 'false', got None",
@@ -102,16 +96,10 @@
    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ],
   "T16": [
-   "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceValue: 'TC16' vs 'CV-TC16')"
-  ],
-  "T18": [
-   "conformance: plan 'ACM-DOT-27' is not in ACME-MUTUAL's BCM",
-   "expect: should be rejected (UnsupportedProduct), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceValue: '26Larch Lane' vs 'CV-TC16')"
   ],
   "T19": [
-   "expect: should be rejected (MissingRequired), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   "parse: not XML: syntax error: line 1, column 0"
   ],
   "T20": [
    "expect: Employer[]/Employee[]/Coverage[]/ElectedCoverage/ElectedBenefitAmount = '20001', got None",
@@ -122,7 +110,7 @@
    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
   ]
  },
- "tests": "11/22",
+ "tests": "13/22",
  "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
  "verdict": "FAIL"
 }

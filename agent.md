@@ -297,7 +297,9 @@ merged model are kept as `build/llm-v3/ORBIT-BENEFITS/{adapter,merged}-ORBIT-BEN
 | 0 | v3, lr 5e-4, 110 min | 0/22 | 0% | rejects everything, well formed |
 | 1 | v3, lr 4e-4, 714 variants | 3/22 | 19% | still rejecting accepts (EffectiveBeforeHire) |
 | 2 | **v4 date notes** | 3/22 | 18% | notes written exactly right, but rejects accepts (TierDependentMismatch) |
-| 3 | v4, **`DECISION_WEIGHT=20`** | **11/22** | **51%** | now accepts some rejects; one PHI/minimum-necessary failure (published) |
+| 3 | v4, **`DECISION_WEIGHT=20`** | 11/22 | 51% | now accepts some rejects; one PHI/minimum-necessary failure |
+| 4 | weight 10 | 8/22 | 41% | back to rejecting accepts (EffectiveBeforeHire); rolled back |
+| 5 | from round 3, weight 15, lr 2e-4 | **13/22** | **63%** | published; HOLD00012 still carries the unasked HQ-STROKE answer |
 
 The cause of rounds 0-2: the loss is averaged over tokens, and the A/R decision is one token in an
 accept of about 53 lines or a rejection of about 19, so accepts' decisions counted about a third as

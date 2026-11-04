@@ -64,7 +64,7 @@ comparison notes, served by DreamReader through llama.cpp, gets **all 20 tests a
 events exactly right**, with no schema, conformance, PHI or minimum-necessary problem. That is the use
 case's own gate, the same one the reference student meets.
 
-**Acme Mutual (enrollment) is in progress**: 11/22 tests and 51% of the holdout after four rounds,
+**Acme Mutual (enrollment) is in progress**: 13/22 tests and 63% of the holdout after six rounds,
 not passing. Enrollment payloads are about five times longer than EOI ones and their rules turn on
 dates, so it uses date notes as well (llmformat-v4) and a heavier loss weight on the accept/reject
 token. Its latest report also shows the gate doing its job: on one holdout event the model copied
