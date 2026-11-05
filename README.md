@@ -80,6 +80,7 @@ minimum necessary. Beacon HR and Northwind Dental have no LLM student yet.
 | SmolLM2-360M, 9 rounds | the same | 17/20 | 94% |
 | SmolLM2-135M, comparison notes (llmformat-v3), rounds 0-3 | the same, plus one `#a 20000 < b 25000` line per pair of amounts | 20/20 | 99% |
 | **the same, round 4 (110 minutes, 6,000 fresh events)** | the same | **20/20** | **300/300: PASS** |
+| Qwen2.5-0.5B, comparison notes, rounds 0-3 (in progress) | the same | 17/20 | 93% |
 
 All of it runs on a 4-core CPU with no GPU: five v3 rounds of about 2 hours each on SmolLM2-135M. The
 comparison notes made the difference: the model writes the relevant amounts and their order before

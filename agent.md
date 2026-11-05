@@ -315,6 +315,16 @@ much, and short rejections pack more per batch. `--decision-weight` fixes the we
 In round 3 the model also copied a health answer the plan does not ask (HQ-STROKE): the gate failed
 the event for a PHI leak and minimum necessary, which is what it is for.
 
+**Qwen2.5-0.5B for ORBIT-BENEFITS** (`build/llm-qwen/`, v3 notes, rank 64, `GC=1 TPB=2048`, 110
+minutes a round, about 2.5-3 hours with search and gate on CPU):
+
+| Round | Settings | Tests | Holdout | Note |
+|---|---|---|---|---|
+| 0 | fresh base, lr 5e-4 | 3/20 | 39% | 14 schema errors |
+| 1 | lr 4e-4, 1,212 variants | 6/20 | 45% | rejects valid events as UnknownCoverage |
+| 2 | lr 4e-4 | 16/20 | 68% | misses: plan not in the BCM, NothingPended, BadPartialAmount |
+| 3 | lr 2e-4 | 17/20 | 93% | |
+
 **Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
 max logit difference 9e-5 and 6e-5 against torch. Measured on this 4-core, 16 GB machine (rank-64
