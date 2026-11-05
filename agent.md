@@ -331,6 +331,11 @@ Stopped after round 5 (about 15 CPU hours). On this machine Qwen2.5-0.5B reached
 SmolLM2-135M with the same notes passed (20/20, 300/300); each Qwen round costs about 3.6 times as
 much compute, so it was not the faster route here.
 
+**BEACON-HR (EOI Status, `build/llm-v3/BEACON-HR/`).** Round 0 starts from Orbit's passing merged
+model (`merged-ORBIT-BENEFITS-round4`) with a fresh rank-64 adapter: the format and the decision rules
+carry over, and the new adapter learns Beacon's terms (its employers; no names or SSN). Round 0
+(lr 4e-4, 110 min): **20/20 tests, holdout 99%** (published), the one miss a dependent list.
+
 **Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
 max logit difference 9e-5 and 6e-5 against torch. Measured on this 4-core, 16 GB machine (rank-64
