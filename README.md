@@ -70,9 +70,10 @@ not passing. Enrollment payloads are about five times longer than EOI ones and t
 dates, so it uses date notes as well (llmformat-v4) and a heavier loss weight on the accept/reject
 token. Its latest report also shows the gate doing its job: on one holdout event the model copied
 an answer to a health question the plan does not ask, and the gate failed it for both a PHI leak and
-minimum necessary. **Beacon HR (EOI Status)**, trained from Orbit's passing model, reached 20/20 tests and 99% of the
-holdout in its first round; one holdout event is wrong (a dependent list). Northwind Dental has no LLM
-student yet.
+minimum necessary. **Beacon HR (EOI Status) passes too** (`proofs/LDEX-EOIS-CI/BEACON-HR/llm/`): trained from Orbit's
+passing model, it got 20/20 tests and 99% of the holdout in its first round and **20/20 and 300/300**
+in its second, through DreamReader. Starting from a passing reader of the same standard made a new
+reader a two-round job. Northwind Dental has no LLM student yet.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|

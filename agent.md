@@ -106,8 +106,8 @@ DREAMREADER_SRC=../dreamreader/go sh scripts/prove.sh
 | stand-in | NORTHWIND-DENTAL | 12 | 646 | 20/20 | 100% | 12/12 | n/a | 20/20, 300/300 | `d57560174ebe2ed6` |
 
 **LLM students** (opt-in step, `LLM_PROVE=1`; reports in `proofs/<UC>/<READER>/llm/`): **PASS for
-ORBIT-BENEFITS** (SmolLM2-135M with comparison notes: 20/20, 300/300 through DreamReader); none yet
-for the other readers. Earlier, before the notes, a pretrained SmolLM2-135M fine-tuned on CPU reached 18/20 tests and 94% of a
+ORBIT-BENEFITS and BEACON-HR** (SmolLM2-135M with comparison notes: 20/20, 300/300 through
+DreamReader); ACME-MUTUAL at 19/22, 79%; none yet for NORTHWIND-DENTAL. Earlier, before the notes, a pretrained SmolLM2-135M fine-tuned on CPU reached 18/20 tests and 94% of a
 100-event holdout for ORBIT-BENEFITS (EOI), with no PHI or minimum-necessary problems; amount
 comparisons are what is left. ACME-MUTUAL (enrollment) is at 0/22 and 10% from an early run. See §4.
 
@@ -334,7 +334,10 @@ much compute, so it was not the faster route here.
 **BEACON-HR (EOI Status, `build/llm-v3/BEACON-HR/`).** Round 0 starts from Orbit's passing merged
 model (`merged-ORBIT-BENEFITS-round4`) with a fresh rank-64 adapter: the format and the decision rules
 carry over, and the new adapter learns Beacon's terms (its employers; no names or SSN). Round 0
-(lr 4e-4, 110 min): **20/20 tests, holdout 99%** (published), the one miss a dependent list.
+(lr 4e-4, 110 min): 20/20 tests, holdout 99%, the one miss a dependent list. Round 1 (lr 2e-4, 24
+variants of that miss): **20/20, 100/100, then 300/300 at the use case's own holdout: PASS**, published;
+kept as `adapter-BEACON-HR-round1` and `merged-BEACON-HR-round1`. To add a reader to a standard that
+already has a passing LLM student, start round 0 from that student's merged model.
 
 **Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
@@ -385,10 +388,10 @@ Other LLM uses that work today:
 
 ## 6. Known limits and next work
 
-1. **One reader has a passing LLM student** (§4): Orbit Benefits, SmolLM2-135M with comparison
-   notes, 20/20 tests and 300/300 holdout through DreamReader. Beacon HR and the two enrollment
-   readers have none yet; enrollment payloads are about five times longer, so each CPU round
-   teaches them less. Qwen2.5-0.5B is downloaded and verified but untrained.
+1. **Two readers have a passing LLM student** (§4): Orbit Benefits and Beacon HR (both EOI Status,
+   SmolLM2-135M with comparison notes, 20/20 tests and 300/300 holdout through DreamReader). Acme
+   Mutual (enrollment) is at 19/22 and 79% (paused); Northwind Dental has none. Enrollment payloads
+   are about five times longer, so each CPU round teaches them less. Qwen2.5-0.5B reached 17/20, 93%.
 2. **Batching is assembly, not learning.** The student maps one event at a time; `batch.py` folds
    events into files by declared rules. FullFile and ActivesOnly come from the enrollment book's
    state, not from a full re-extract of the source system.

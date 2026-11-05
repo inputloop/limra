@@ -1,14 +1,7 @@
 {
- "holdout_failures_sample": [
-  {
-   "event_id": "HOLD00025",
-   "problems": [
-    "oracle: differs from the reference mapping (Employer[]/Employee[]/Dependent[] differs)"
-   ]
-  }
- ],
- "holdout_n": 100,
- "holdout_rate": 0.99,
+ "holdout_failures_sample": [],
+ "holdout_n": 300,
+ "holdout_rate": 1.0,
  "model": "ldex-eois-ci-llm-beacon-hr:v1",
  "payload_problems": {
   "conformance": 0,
@@ -20,5 +13,5 @@
  "test_failures": {},
  "tests": "20/20",
  "use_case": "LDEX-EOIS-CI",
- "verdict": "FAIL"
+ "verdict": "PASS"
 }

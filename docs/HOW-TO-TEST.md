@@ -428,5 +428,5 @@ committed log.
 - **Coverage is the tests' coverage.** The gate is exact on what it scores: the hand-written tests,
   300 holdout events and a 2,000-event exam from the same generator. Behaviour on events unlike any
   of these is not proven.
-- **The LLM student passes for one reader so far** (Orbit Benefits). The others are in progress or
-  not started; their latest reports say where each stands. See `agent.md` §4 for every round.
+- **The LLM student passes for two readers so far** (Orbit Benefits and Beacon HR, both EOI Status).
+  Acme Mutual is in progress and Northwind Dental not started; their reports say where each stands. See `agent.md` §4 for every round.
