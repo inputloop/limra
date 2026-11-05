@@ -323,7 +323,13 @@ minutes a round, about 2.5-3 hours with search and gate on CPU):
 | 0 | fresh base, lr 5e-4 | 3/20 | 39% | 14 schema errors |
 | 1 | lr 4e-4, 1,212 variants | 6/20 | 45% | rejects valid events as UnknownCoverage |
 | 2 | lr 4e-4 | 16/20 | 68% | misses: plan not in the BCM, NothingPended, BadPartialAmount |
-| 3 | lr 2e-4 | 17/20 | 93% | |
+| 3 | lr 2e-4 | **17/20** | **93%** | best; adapter kept as `adapter-ORBIT-BENEFITS-round3` |
+| 4 | lr 2e-4, 24 variants per failure | 16/20 | 92% | same misses: plan not in the BCM, NothingPended, BadPartialAmount |
+| 5 | from round 3, + 600 balanced boundary events | 12/20 | 64% | regressed: 39 schema errors in dates and the schema version; stopped |
+
+Stopped after round 5 (about 15 CPU hours). On this machine Qwen2.5-0.5B reached 17/20 and 93% where
+SmolLM2-135M with the same notes passed (20/20, 300/300); each Qwen round costs about 3.6 times as
+much compute, so it was not the faster route here.
 
 **Bigger bases.** SmolLM2-360M and Qwen2.5-0.5B (both Apache-2.0) are
 downloaded to `build/hf/`, and `to_gguf.py` writes both: tokenizer identical, every top token the same,
