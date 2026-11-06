@@ -73,7 +73,9 @@ an answer to a health question the plan does not ask, and the gate failed it for
 minimum necessary. **Beacon HR (EOI Status) passes too** (`proofs/LDEX-EOIS-CI/BEACON-HR/llm/`): trained from Orbit's
 passing model, it got 20/20 tests and 99% of the holdout in its first round and **20/20 and 300/300**
 in its second, through DreamReader. Starting from a passing reader of the same standard made a new
-reader a two-round job. Northwind Dental has no LLM student yet.
+reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mutual's best model, reached 12/22 tests and 90% of the
+holdout in its first round, not passing. Acme Mutual's longer-budget round 9 reached 15/22 and 83%.
+Both are in progress.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|

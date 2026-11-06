@@ -304,6 +304,19 @@ merged model are kept as `build/llm-v3/ORBIT-BENEFITS/{adapter,merged}-ORBIT-BEN
 | 7 | same | **19/22** | **79%** | published; T11 and T18 copy the address where the coverage ID belongs; T13 accepts a tier/dependent mismatch; HOLD00012 as before |
 | 8 | same | 14/22 | 83% | no PHI or minimum-necessary problem; fewer tests right; paused here |
 
+| 9 | from round 7, **330 min at 2 threads, 10,000 fresh events** (longer budget) | 15/22 | 83% | ties the best holdout; HOLD00012 still carries the unasked health answer |
+
+Round 9 onward ran beside NORTHWIND-DENTAL on the same machine (`THREADS=2` each). A DreamReader gate
+must run alone: two gates, or a gate beside training, oversubscribe the cores, llama.cpp's threads
+spin, and requests hit the 600-second client timeout (Northwind's first gate timed out on all 22
+tests). So both readers train together with `NO_GATE=1` and are gated one at a time.
+
+**NORTHWIND-DENTAL (enrollment, `build/llm-v3/NORTHWIND-DENTAL/`).** Round 0 starts from Acme's best
+model merged (`scripts/llm/merge.py`: `merged-ACME-MUTUAL-round7`), v4, `DECISION_WEIGHT=15`, lr 4e-4,
+220 min at 2 threads: **12/22 tests, holdout 90%** (gated alone; published), no PHI or
+minimum-necessary problem. Misses: remark reference values, coverage-insured lists, and accepting a
+dependent over age or a tier mismatch.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
