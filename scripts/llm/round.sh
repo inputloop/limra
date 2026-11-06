@@ -17,6 +17,7 @@
 # DECISION_WEIGHT (loss weight of the A/R token, 1), CTX (1600),
 # TPB (tokens per batch, 4096), GC=1 for gradient checkpointing (any base: 135M at 4096 tokens
 # peaks near the 14 GB memory limit without it, and was once killed there),
+# THREADS (CPU threads for search and training, 4; halve it when two rounds share the machine),
 # DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -26,6 +27,7 @@ VPY=build/llm-venv/bin/python
 RANK=${RANK:-16}; MINUTES=${MINUTES:-95}; PER_FAILURE=${PER_FAILURE:-24}; BOUNDARY=${BOUNDARY:-0}
 HOLDOUT=${HOLDOUT:-100}; CTX=${CTX:-1600}; SEED=$((9001 + 100 * N)); TPB=${TPB:-4096}
 GCFLAG=""; [ "${GC:-0}" = 1 ] && GCFLAG="--grad-checkpoint"
+THREADS=${THREADS:-4}
 FMT="--format ${FORMAT:-llmformat-v2} --decision-weight ${DECISION_WEIGHT:-1}"
 mkdir -p "$D"
 LOG="$D/round-$N.log"
@@ -35,13 +37,13 @@ if [ "$N" = 0 ]; then
   : "${BASE:?round 0 needs BASE=<HF checkpoint dir>}"
   "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$BASE" --rank "$RANK" \
     --examples "${EXAMPLES:-6000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" --tokens-per-batch "$TPB" $GCFLAG \
-    $FMT --lr "${LR:-5e-4}" --seed "$SEED"
+    $FMT --lr "${LR:-5e-4}" --seed "$SEED" --threads "$THREADS"
   echo "$BASE" > "$D/base-$R.txt"
 else
   if [ -s "$D/circle-$R-$N.jsonl" ]; then     # a rerun of a killed round keeps its search
     echo "reusing $D/circle-$R-$N.jsonl"
   else
-    "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" \
+    "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" --threads "$THREADS" \
       --dev "${DEV:-300}" --per-failure "$PER_FAILURE" --boundary "$BOUNDARY" --boundary-out "$D/boundary-$R-$N.jsonl" \
       --out "$D/circle-$R-$N.tmp" && mv "$D/circle-$R-$N.tmp" "$D/circle-$R-$N.jsonl"
   fi
@@ -65,7 +67,7 @@ else
   # shellcheck disable=SC2086
   "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$(cat "$D/base-$R.txt")" \
     --rank "$RANK" $RESUME $EXTRA --examples "${EXAMPLES:-3000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" \
-    --tokens-per-batch "$TPB" $GCFLAG $FMT --lr "${LR:-2e-4}" --seed "$SEED"
+    --tokens-per-batch "$TPB" $GCFLAG $FMT --lr "${LR:-2e-4}" --seed "$SEED" --threads "$THREADS"
 fi
 # prove-llm.sh gates every reader with a merged model in D; keep D to one reader per directory
 # reports go to <llm-dir>/reports/round-N/<reader>/; copy them to proofs/ only when they are the best
