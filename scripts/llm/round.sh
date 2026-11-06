@@ -43,9 +43,15 @@ else
   if [ -s "$D/circle-$R-$N.jsonl" ]; then     # a rerun of a killed round keeps its search
     echo "reusing $D/circle-$R-$N.jsonl"
   else
-    "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" --threads "$THREADS" \
+    # the search runs on <dir>/<reader>.gguf: after a FROM_ADAPTER rollback, write that adapter's GGUF
+    # first (scripts/llm/to_gguf.py), or the search looks at the wrong model
+    [ -f "$D/$R.gguf" ] || { echo "no $D/$R.gguf to search with (write it with scripts/llm/to_gguf.py)"; exit 1; }
+    if ! "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" --threads "$THREADS" \
       --dev "${DEV:-300}" --per-failure "$PER_FAILURE" --boundary "$BOUNDARY" --boundary-out "$D/boundary-$R-$N.jsonl" \
-      --out "$D/circle-$R-$N.tmp" && mv "$D/circle-$R-$N.tmp" "$D/circle-$R-$N.jsonl"
+      --out "$D/circle-$R-$N.tmp"; then
+      echo "failure search failed: not training on a round with no search"; exit 1
+    fi
+    mv "$D/circle-$R-$N.tmp" "$D/circle-$R-$N.jsonl"
   fi
   # every round's failure variants, but only this round's boundary set: piling up boundary sets
   # (each 2:1 reject before they were balanced) taught the model to over-reject (Orbit round 6)
