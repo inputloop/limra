@@ -18,6 +18,8 @@
 # TPB (tokens per batch, 4096), GC=1 for gradient checkpointing (any base: 135M at 4096 tokens
 # peaks near the 14 GB memory limit without it, and was once killed there),
 # THREADS (CPU threads for search and training, 4; halve it when two rounds share the machine),
+# NO_GATE=1 (stop after training: a DreamReader gate must run alone, since anything else on the CPU
+# makes its llama.cpp threads spin and its requests time out),
 # DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -74,6 +76,10 @@ else
   "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$(cat "$D/base-$R.txt")" \
     --rank "$RANK" $RESUME $EXTRA --examples "${EXAMPLES:-3000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" \
     --tokens-per-batch "$TPB" $GCFLAG $FMT --lr "${LR:-2e-4}" --seed "$SEED" --threads "$THREADS"
+fi
+if [ "${NO_GATE:-0}" = 1 ]; then              # training shares the machine; gates run alone, one at a time
+  echo "round $N trained; gate skipped (NO_GATE=1): run prove-llm.sh with LLM_REPORTS=$D/reports/round-$N"
+  exit 0
 fi
 # prove-llm.sh gates every reader with a merged model in D; keep D to one reader per directory
 # reports go to <llm-dir>/reports/round-N/<reader>/; copy them to proofs/ only when they are the best
