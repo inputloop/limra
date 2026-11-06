@@ -65,7 +65,7 @@ comparison notes, served by DreamReader through llama.cpp, gets **all 20 tests a
 events exactly right**, with no schema, conformance, PHI or minimum-necessary problem. That is the use
 case's own gate, the same one the reference student meets.
 
-**Acme Mutual (enrollment) is in progress**: 19/22 tests and 79% of the holdout after eight rounds,
+**Acme Mutual (enrollment) is in progress**: 21/22 tests and 91% of the holdout after eleven rounds,
 not passing. Enrollment payloads are about five times longer than EOI ones and their rules turn on
 dates, so it uses date notes as well (llmformat-v4) and a heavier loss weight on the accept/reject
 token. Its latest report also shows the gate doing its job: on one holdout event the model copied
@@ -73,9 +73,10 @@ an answer to a health question the plan does not ask, and the gate failed it for
 minimum necessary. **Beacon HR (EOI Status) passes too** (`proofs/LDEX-EOIS-CI/BEACON-HR/llm/`): trained from Orbit's
 passing model, it got 20/20 tests and 99% of the holdout in its first round and **20/20 and 300/300**
 in its second, through DreamReader. Starting from a passing reader of the same standard made a new
-reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mutual's best model, reached 12/22 tests and 90% of the
-holdout in its first round, not passing. Acme Mutual's longer-budget round 9 reached 15/22 and 83%.
-Both are in progress.
+reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mutual's best model, is at 15/22 tests and 95% of the
+holdout after two rounds. **Acme Mutual** is at **21/22 tests and 91%** after two longer-budget rounds
+(330 minutes, 10,000 fresh events each), up from 19/22 and 79%, with no PHI or minimum-necessary
+problem. Neither passes yet; both are in progress.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
