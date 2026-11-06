@@ -1,1 +1,1 @@
-wrote build/llm/LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL.gguf (32.2 MB); max |logit diff| llama.cpp vs torch = 1.72e-02 (0.087% of max |logit| 19.7); argmax agreement 100.0%; tokenizer identical; MATCH
+wrote build/llm-v3/NORTHWIND-DENTAL/NORTHWIND-DENTAL.gguf (653.1 MB); max |logit diff| llama.cpp vs torch = 1.96e-04 (0.0003% of max |logit| 56.4); argmax agreement 100.0% (largest torch margin at a disagreement 0.00e+00: float ties only); tokenizer identical; MATCH
