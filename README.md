@@ -73,8 +73,9 @@ an answer to a health question the plan does not ask, and the gate failed it for
 minimum necessary. **Beacon HR (EOI Status) passes too** (`proofs/LDEX-EOIS-CI/BEACON-HR/llm/`): trained from Orbit's
 passing model, it got 20/20 tests and 99% of the holdout in its first round and **20/20 and 300/300**
 in its second, through DreamReader. Starting from a passing reader of the same standard made a new
-reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mutual's best model, is at **20/22 tests and 97%** of the
-holdout after three rounds, with no PHI or minimum-necessary problem. **Acme Mutual** is at **21/22 tests and 91%** after two longer-budget rounds
+reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mutual's best model, gets **all 22 tests right and 95%** of the
+holdout after four rounds, with no PHI or minimum-necessary problem; the five holdout misses are all
+accept/reject decisions. **Acme Mutual** is at **21/22 tests and 91%** after two longer-budget rounds
 (330 minutes, 10,000 fresh events each), up from 19/22 and 79%, with no PHI or minimum-necessary
 problem. Neither passes yet; both are in progress.
 

@@ -1,9 +1,21 @@
 {
  "holdout_failures_sample": [
   {
+   "event_id": "HOLD00006",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
+   ]
+  },
+  {
    "event_id": "HOLD00017",
    "problems": [
     "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+   ]
+  },
+  {
+   "event_id": "HOLD00043",
+   "problems": [
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   },
   {
@@ -13,14 +25,14 @@
    ]
   },
   {
-   "event_id": "HOLD00074",
+   "event_id": "HOLD00055",
    "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.97,
+ "holdout_rate": 0.95,
  "model": "ldex-bem2-vol-ci-dental-llm-northwind-dental:v1",
  "payload_problems": {
   "conformance": 0,
@@ -29,16 +41,8 @@
   "xsd": 0
  },
  "reader": "NORTHWIND-DENTAL",
- "test_failures": {
-  "T11": [
-   "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceValue: '21 Larch Lane' vs 'CV-TC11')"
-  ],
-  "T15": [
-   "expect: should be rejected (DependentOverAge), was accepted",
-   "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-  ]
- },
- "tests": "20/22",
+ "test_failures": {},
+ "tests": "22/22",
  "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
  "verdict": "FAIL"
 }
