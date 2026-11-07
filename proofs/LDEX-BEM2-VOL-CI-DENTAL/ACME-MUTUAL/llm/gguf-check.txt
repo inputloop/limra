@@ -1,1 +1,1 @@
-wrote build/llm-v3/ACME-MUTUAL/ACME-MUTUAL.gguf (653.1 MB); max |logit diff| llama.cpp vs torch = 3.20e-04 (0.0006% of max |logit| 53.1); argmax agreement 100.0% (largest torch margin at a disagreement 0.00e+00: float ties only); tokenizer identical; MATCH
+wrote build/llm-v3/ACME-MUTUAL/ACME-MUTUAL.gguf (653.1 MB); max |logit diff| llama.cpp vs torch = 1.49e-04 (0.0003% of max |logit| 54.9); argmax agreement 100.0% (largest torch margin at a disagreement 0.00e+00: float ties only); tokenizer identical; MATCH

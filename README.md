@@ -65,19 +65,20 @@ comparison notes, served by DreamReader through llama.cpp, gets **all 20 tests a
 events exactly right**, with no schema, conformance, PHI or minimum-necessary problem. That is the use
 case's own gate, the same one the reference student meets.
 
-**Acme Mutual (enrollment) is in progress**: 21/22 tests and 91% of the holdout after eleven rounds,
-not passing. Enrollment payloads are about five times longer than EOI ones and their rules turn on
+**Acme Mutual (enrollment) is in progress**: all 22 tests and 98% of the holdout after fourteen rounds,
+not passing yet. Enrollment payloads are about five times longer than EOI ones and their rules turn on
 dates, so it uses date notes as well (llmformat-v4) and a heavier loss weight on the accept/reject
 token. Its latest report also shows the gate doing its job: on one holdout event the model copied
 an answer to a health question the plan does not ask, and the gate failed it for both a PHI leak and
 minimum necessary. **Beacon HR (EOI Status) passes too** (`proofs/LDEX-EOIS-CI/BEACON-HR/llm/`): trained from Orbit's
 passing model, it got 20/20 tests and 99% of the holdout in its first round and **20/20 and 300/300**
 in its second, through DreamReader. Starting from a passing reader of the same standard made a new
-reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mutual's best model, gets **all 22 tests right and 95%** of the
-holdout after four rounds, with no PHI or minimum-necessary problem; the five holdout misses are all
-accept/reject decisions. **Acme Mutual** is at **21/22 tests and 91%** after two longer-budget rounds
-(330 minutes, 10,000 fresh events each), up from 19/22 and 79%, with no PHI or minimum-necessary
-problem. Neither passes yet; both are in progress.
+reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mutual's best model, gets **all 22 tests right and 99%** of the
+holdout after five rounds, with no schema, PHI or minimum-necessary problem; its one holdout miss is an
+accept/reject decision. **Acme Mutual** gets **all 22 tests right and 98%** after four longer-budget rounds
+(330 minutes, 10,000 fresh events each), up from 19/22 and 79%; its two misses are one accept/reject
+decision and one rejection that names the wrong one of two reasons that apply. Neither passes yet;
+both are in progress.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|

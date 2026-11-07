@@ -1,62 +1,20 @@
 {
  "holdout_failures_sample": [
   {
-   "event_id": "HOLD00030",
+   "event_id": "HOLD00018",
    "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
+    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Dependent' vs 'Coverage'; TransactionDetail[]/TransactionRemark[]/FieldName: 'DependentBirthDate' vs 'CoverageTierCode'; TransactionDetail[]/TransactionRemark[]/MessageText: 'DependentOverAge' vs 'TierDependentMismatch')"
    ]
   },
   {
-   "event_id": "HOLD00032",
+   "event_id": "HOLD00079",
    "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
-   ]
-  },
-  {
-   "event_id": "HOLD00033",
-   "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
-   "event_id": "HOLD00040",
-   "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
-   ]
-  },
-  {
-   "event_id": "HOLD00051",
-   "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  },
-  {
-   "event_id": "HOLD00061",
-   "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
-   ]
-  },
-  {
-   "event_id": "HOLD00071",
-   "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
-   ]
-  },
-  {
-   "event_id": "HOLD00072",
-   "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
-   ]
-  },
-  {
-   "event_id": "HOLD00085",
-   "problems": [
-    "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/CoverageTerminationDate: '2026-01-23' vs '2027-01-23'; Employer[]/Employee[]/Coverage[]/CoverageInsured[] differs)"
+    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
    ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.91,
+ "holdout_rate": 0.98,
  "model": "ldex-bem2-vol-ci-dental-llm-acme-mutual:v1",
  "payload_problems": {
   "conformance": 0,
@@ -65,14 +23,8 @@
   "xsd": 0
  },
  "reader": "ACME-MUTUAL",
- "test_failures": {
-  "T14": [
-   "expect: reason DependentOverAge, got TierDependentMismatch",
-   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Dependent', got 'Coverage'",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'DependentBirthDate', got 'CoverageTierCode'"
-  ]
- },
- "tests": "21/22",
+ "test_failures": {},
+ "tests": "22/22",
  "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
  "verdict": "FAIL"
 }
