@@ -1,21 +1,9 @@
 {
  "holdout_failures_sample": [
   {
-   "event_id": "HOLD00006",
-   "problems": [
-    "oracle: differs from the reference mapping (root TransmissionResponse vs Transmission)"
-   ]
-  },
-  {
    "event_id": "HOLD00017",
    "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
-   ]
-  },
-  {
-   "event_id": "HOLD00043",
-   "problems": [
-    "oracle: differs from the reference mapping (Employer[]/Employee[]/Dependent[] differs)"
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
    ]
   },
   {
@@ -27,12 +15,12 @@
   {
    "event_id": "HOLD00074",
    "problems": [
-    "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityCode: 'Coverage' vs 'Dependent'; TransactionDetail[]/TransactionRemark[]/FieldName: 'CoverageTierCode' vs 'DependentBirthDate'; TransactionDetail[]/TransactionRemark[]/MessageText: 'TierDependentMismatch' vs 'DependentOverAge')"
+    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
    ]
   }
  ],
  "holdout_n": 100,
- "holdout_rate": 0.95,
+ "holdout_rate": 0.97,
  "model": "ldex-bem2-vol-ci-dental-llm-northwind-dental:v1",
  "payload_problems": {
   "conformance": 0,
@@ -42,33 +30,15 @@
  },
  "reader": "NORTHWIND-DENTAL",
  "test_failures": {
-  "T02": [
-   "expect: Employer[]/Employee[]/Coverage[]/CoverageInsured[][1]/InsuredPartyID = 'D-TC02-1', got 'D-TC02'",
-   "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/CoverageInsured[] differs; Employer[]/Employee[]/Dependent[] differs)"
-  ],
-  "T03": [
-   "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/CoverageInsured[] differs; Employer[]/Employee[]/Dependent[] differs)"
-  ],
-  "T04": [
-   "oracle: differs from the reference mapping (Employer[]/Employee[]/Dependent[] differs)"
-  ],
-  "T09": [
-   "oracle: differs from the reference mapping (Employer[]/Employee[]/Coverage[]/CoverageInsured[] differs; Employer[]/Employee[]/Dependent[] differs)"
-  ],
-  "T14": [
-   "expect: reason DependentOverAge, got TierDependentMismatch",
-   "expect: TransactionDetail[]/TransactionRemark[]/EntityCode = 'Dependent', got 'Coverage'",
-   "expect: TransactionDetail[]/TransactionRemark[]/FieldName = 'DependentBirthDate', got 'CoverageTierCode'"
+  "T11": [
+   "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceValue: '21 Larch Lane' vs 'CV-TC11')"
   ],
   "T15": [
    "expect: should be rejected (DependentOverAge), was accepted",
    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-  ],
-  "T17": [
-   "oracle: differs from the reference mapping (TransactionDetail[]/TransactionRemark[]/EntityReferenceValue: '27' vs 'CV-TC17')"
   ]
  },
- "tests": "15/22",
+ "tests": "20/22",
  "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
  "verdict": "FAIL"
 }

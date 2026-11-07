@@ -306,6 +306,7 @@ merged model are kept as `build/llm-v3/ORBIT-BENEFITS/{adapter,merged}-ORBIT-BEN
 
 | 9 | from round 7, **330 min at 2 threads, 10,000 fresh events** (longer budget) | 15/22 | 83% | ties the best holdout; HOLD00012 still carries the unasked health answer |
 | 10 | same, resumed | **21/22** | **91%** | published; no PHI or minimum-necessary problem (HOLD00012 fixed); left: T14 (DependentOverAge reported as TierDependentMismatch), remark EntityCode, two accept/reject flips |
+| 11 | same, resumed (restart) | 19/22 | 85% | regressed: seven holdout outputs not XML; HOLD00012's unasked health answer back (gate fails it); round 12 rolls back to round 10 |
 
 Round 9 onward ran beside NORTHWIND-DENTAL on the same machine (`THREADS=2` each). A DreamReader gate
 must run alone: two gates, or a gate beside training, oversubscribe the cores, llama.cpp's threads
@@ -318,7 +319,9 @@ model merged (`scripts/llm/merge.py`: `merged-ACME-MUTUAL-round7`), v4, `DECISIO
 minimum-necessary problem. Misses: remark reference values, coverage-insured lists, and accepting a
 dependent over age or a tier mismatch. Round 1 (lr 2e-4, 220 min, trained beside Acme, gated alone):
 **15/22, holdout 95%** (published), no PHI or minimum-necessary problem; misses: covered-person and
-dependent lists, remark EntityCode, T14. Round 2 uses Acme's longer budget (330 min, 10,000 events).
+dependent lists, remark EntityCode, T14. Round 2 (Acme's longer budget, 330 min, 10,000 events; resumed
+after a container restart): **20/22, holdout 97%** (published), no PHI or minimum-necessary problem;
+left: T11, T15 and three accept/reject flips (a dependent over age accepted).
 
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
