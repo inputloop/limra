@@ -20,6 +20,7 @@
 # THREADS (CPU threads for search and training, 4; halve it when two rounds share the machine),
 # NO_GATE=1 (stop after training: a DreamReader gate must run alone, since anything else on the CPU
 # makes its llama.cpp threads spin and its requests time out),
+# FOCUS (fresh events on the cases the plugin marks rare, written to focus-<R>-<N>.jsonl; 0),
 # DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -50,6 +51,7 @@ else
     [ -f "$D/$R.gguf" ] || { echo "no $D/$R.gguf to search with (write it with scripts/llm/to_gguf.py)"; exit 1; }
     if ! "$VPY" scripts/llm/circle.py --usecase "$U" --reader "$R" --gguf "$D/$R.gguf" --round "$N" --threads "$THREADS" \
       --dev "${DEV:-300}" --per-failure "$PER_FAILURE" --boundary "$BOUNDARY" --boundary-out "$D/boundary-$R-$N.jsonl" \
+      --focus "${FOCUS:-0}" --focus-out "$D/focus-$R-$N.jsonl" \
       --out "$D/circle-$R-$N.tmp"; then
       echo "failure search failed: not training on a round with no search"; exit 1
     fi
@@ -60,6 +62,7 @@ else
   EXTRA=""
   for f in "$D"/circle-"$R"-*.jsonl; do EXTRA="$EXTRA --extra-events $f"; done
   [ -s "$D/boundary-$R-$N.jsonl" ] && EXTRA="$EXTRA --extra-events $D/boundary-$R-$N.jsonl"
+  [ -s "$D/focus-$R-$N.jsonl" ] && EXTRA="$EXTRA --extra-events $D/focus-$R-$N.jsonl"
   if [ "${NEW_STAGE:-0}" = 1 ]; then          # freeze what was learned, then a fresh adapter on top
     rm -rf "$D/stage$N-$R"; cp -r "$D/merged-$R" "$D/stage$N-$R"
     echo "$D/stage$N-$R" > "$D/base-$R.txt"

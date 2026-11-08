@@ -82,6 +82,10 @@ def main():
     ap.add_argument("--boundary", type=int, default=0,
                     help="also write this many fresh events with amounts on a comparison boundary")
     ap.add_argument("--boundary-out", help="where the boundary events go (default: with the variants)")
+    ap.add_argument("--focus", type=int, default=0,
+                    help="also write this many fresh events built on the cases the use case's plugin marks "
+                         "as rare (its focus_events: date limits, two rejection reasons at once, ...)")
+    ap.add_argument("--focus-out", help="where the focus events go (default: with the variants)")
     a = ap.parse_args()
     uc = llm_lib.UseCase(a.usecase)
     r = uc.reader(a.reader)
@@ -127,6 +131,20 @@ def main():
             if ev is not None:
                 bnd.append(ev)
         print("boundary events: %d %s" % (len(bnd), counts))
+    foc = []
+    if a.focus:                       # fresh draws in chunks, each with its own ID prefix (as varied_corpus)
+        if not hasattr(uc.plugin, "focus_events"):
+            raise SystemExit("--focus: this use case's plugin has no focus_events")
+        prng = random.Random(70000 + a.round)
+        while len(foc) < a.focus:
+            while True:
+                pre = "".join(prng.choice("ABCFGJKMNPQRTUVWXYZ") for _ in range(prng.randint(1, 4)))
+                if not any(g.startswith(pre) or pre.startswith(g) for g in llm_lib.GATE_PREFIXES):
+                    break
+            foc += uc.plugin.focus_events(uc, r, prng.randint(0, 10 ** 9), min(20, a.focus - len(foc)), pre)
+        print("focus events: %d" % len(foc))
+    if not a.focus_out:
+        new, foc = new + foc, []
     if not a.boundary_out:
         new, bnd = new + bnd, []
     new = [e for e in new if not gates.synthetic_hygiene([e])]
@@ -134,16 +152,18 @@ def main():
         uc.plugin.corpus(g["examSeed"], g["exam"], "EXAM")
     leaked = {h.split("event ")[1].split(" ")[0] for h in gates.leakage(new, scored, "held")}
     leaked |= {h.split("event ")[1].split(" ")[0] for h in gates.leakage(bnd, scored, "held")}
+    leaked |= {h.split("event ")[1].split(" ")[0] for h in gates.leakage(foc, scored, "held")}
     new = [e for e in new if e["event_id"] not in leaked]
     bnd = [e for e in bnd if e["event_id"] not in leaked and not gates.synthetic_hygiene([e])]
-    for path, evs in ((a.out, new), (a.boundary_out, bnd)):
+    foc = [e for e in foc if e["event_id"] not in leaked and not gates.synthetic_hygiene([e])]
+    for path, evs in ((a.out, new), (a.boundary_out, bnd), (a.focus_out, foc)):
         if path:
             with open(path, "w", encoding="utf-8") as f:
                 for e in evs:
                     f.write(json.dumps(e) + "\n")
     print("wrote %d variants to %s%s (%d dropped as overlapping a scored event)" % (
         len(new), a.out, " and %d boundary events to %s" % (len(bnd), a.boundary_out) if a.boundary_out else "",
-        len(leaked)))
+        len(leaked)) + (" and %d focus events to %s" % (len(foc), a.focus_out) if a.focus_out else ""))
 
 
 if __name__ == "__main__":

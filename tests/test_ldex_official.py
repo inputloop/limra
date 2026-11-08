@@ -64,6 +64,31 @@ class Official(unittest.TestCase):
              "AnswerPartyID": "E100007"})
         self.assertTrue(any("minimum-necessary" in p for p in gates.conformance(self.uc, self.acme, bad)))
 
+    def test_focus_events_sit_on_the_rare_cases(self):
+        """focus_events (LLM training only): synthetic, deterministic, about half accepted at each
+        date limit, two-reason events rejected for the reason checked first, and health answers that
+        mix asked and unasked questions; Northwind, with no questions configured, gets no health kind."""
+        from collections import Counter
+        p = self.uc.plugin
+        for r in (self.acme, self.nwd):
+            evs = p.focus_events(self.uc, r, 7, 200, "FZ")
+            self.assertEqual(evs, p.focus_events(self.uc, r, 7, 200, "FZ"))
+            self.assertEqual(gates.synthetic_hygiene(evs), [])
+            kinds = [k for k in p.FOCUS_KINDS if k != "health" or any(x["questions"] for x in r.plans.values())]
+            lab = Counter()
+            for i, ev in enumerate(evs):
+                m = forge.map_event(self.uc, r, ev)
+                lab[(kinds[i % len(kinds)], m["fields"].get(p.R + "MessageText", "accept"))] += 1
+            for kind, reason in (("child_age", "DependentOverAge"), ("hire", "EffectiveBeforeHire")):
+                n = sum(v for (k, _), v in lab.items() if k == kind)
+                self.assertTrue(0.25 < lab[(kind, reason)] / n < 0.75, (kind, lab))
+            self.assertEqual(lab[("two_reasons", "accept")], 0)
+            self.assertGreater(lab[("two_reasons", "TierDependentMismatch")], 0)
+            self.assertEqual("health" in kinds, r is self.acme)
+        evs = p.focus_events(self.uc, self.acme, 7, 200, "FZ")[3::4]
+        asked = [sum(a["q"] in self.acme.plan_for(e["plan"])[1]["questions"] for a in e["health_answers"]) for e in evs]
+        self.assertTrue(any(n < len(e["health_answers"]) for n, e in zip(asked, evs)))
+
     def test_rejection_is_an_rsp_document(self):
         rec = forge.map_event(self.uc, self.nwd, self.t["T05"].event)
         self.assertEqual(rec["root"], "TransmissionResponse")

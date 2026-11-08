@@ -548,3 +548,88 @@ def batch_events(seed, n_employees, prefix="BT"):
                      event_date=_mdy(eff + dt.timedelta(days=rng.randint(1, 20))))
             day2.append(t)
     return day1, day2
+
+
+# ---------------------------------------------------------------- focus events (LLM training)
+FOCUS_KINDS = ("child_age", "hire", "two_reasons", "health")
+
+
+def _clean(uc, reader, rng, prefix, n, need=None):
+    """A fresh event the oracle accepts (and, with `need`, that passes need(ev, plan))."""
+    while True:
+        ev = random_event(rng, n, prefix, fault_rate=0.0)
+        if reject_reason(uc, reader, ev) is None:
+            plan = reader.plan_for(ev["plan"])[1]
+            if need is None or need(ev, plan):
+                return ev, plan
+
+
+def _add_child(ev, rng, dob):
+    ev["tier"] = {"EE": "EC", "ES": "FAM"}.get(ev["tier"], ev["tier"])
+    ev["dependents"].append(dict(_person(rng, ev["last"], dob), rel="CH", id="D%06d" % rng.randint(1, 999999)))
+
+
+def _fault(ev, plan, rng, kind):
+    eff = mdy(ev["eff"])
+    if kind == "missing":
+        ev[rng.choice(["first", "last", "dob", "emp_id", "eff"])] = ""
+    elif kind == "unknown_plan":
+        ev["plan"] = rng.choice(UNKNOWN_PLANS[ev["product"]])
+    elif kind == "before_hire":
+        ev["hire_date"] = _mdy(eff + dt.timedelta(days=rng.randint(1, 200)))
+    elif kind == "tier":
+        ev["tier"] = rng.choice([t for t in ["EE", "ES", "EC", "FAM"] if t != ev["tier"]])
+    elif kind == "over_age":
+        _add_child(ev, rng, _child_dob(rng, eff, plan["max_child_age"] + rng.randint(1, 4)))
+
+
+def focus_events(uc, reader, seed, n, prefix):
+    """Fresh events built on the cases a model finds rare, for an LLM student's training set (never
+    scored; the oracle labels each one):
+      child_age    a child whose age on the effective date is the plan's limit or one past it, with
+                   a birthday within three days of that date (accept and reject, about evenly);
+      hire         an effective date from two days before to two days after the hire date;
+      two_reasons  two faults at once, so the reject reason is whichever the rules check first;
+      health       critical-illness answers to a mix of questions the plan asks and does not ask
+                   (only the asked ones may reach the carrier)."""
+    rng = random.Random(seed)
+    kinds = [k for k in FOCUS_KINDS if k != "health" or any(p["questions"] for p in reader.plans.values())]
+    out = []
+    for i in range(n):
+        kind = kinds[i % len(kinds)]
+        if kind == "child_age":
+            ev, plan = _clean(uc, reader, rng, prefix, i, lambda e, p: p["max_child_age"] is not None)
+            eff = mdy(ev["eff"])
+            if rng.random() < 0.5:                  # turns one past the limit on or before eff: reject
+                age, shift = plan["max_child_age"] + 1, rng.randint(-3, 0)
+            elif rng.random() < 0.5:                # turns one past it just after eff: accept
+                age, shift = plan["max_child_age"] + 1, rng.randint(1, 3)
+            else:                                   # at the limit: accept
+                age, shift = plan["max_child_age"], rng.randint(-3, 3)
+            bday = eff + dt.timedelta(days=shift)
+            try:
+                dob = bday.replace(year=bday.year - age)
+            except ValueError:                      # 29 February
+                dob = (bday - dt.timedelta(days=1)).replace(year=bday.year - age)
+            _add_child(ev, rng, dob)
+        elif kind == "hire":
+            ev, plan = _clean(uc, reader, rng, prefix, i)
+            ev["hire_date"] = _mdy(mdy(ev["eff"]) + dt.timedelta(days=rng.randint(-2, 2)))
+        elif kind == "two_reasons":
+            ev, plan = _clean(uc, reader, rng, prefix, i, lambda e, p: p["max_child_age"] is not None)
+            if rng.random() < 0.4:                  # the pair students confuse: tier is checked first
+                pair = ["tier", "over_age"]
+            else:
+                pair = rng.sample(["unknown_plan", "before_hire", "tier", "over_age"] +
+                                  ["missing"] * (rng.random() < 0.2), 2)
+            order = ["over_age", "unknown_plan", "before_hire", "tier", "missing"]  # tier after a child is added,
+            for k in sorted(pair, key=order.index):                                # a blanked date last
+                _fault(ev, plan, rng, k)
+        else:
+            ev, plan = _clean(uc, reader, rng, prefix, i, lambda e, p: bool(p["questions"]))
+            ev["health_answers"] = [{"id": "QA%05d" % rng.randint(0, 99999), "q": q, "a": rng.choice("YN")}
+                                    for q in rng.sample(QUESTIONS, rng.randint(2, 4))]
+        ev["event_id"] = "%s%05d" % (prefix, i)
+        _relink(ev)
+        out.append(ev)
+    return out
