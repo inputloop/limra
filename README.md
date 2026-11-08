@@ -77,8 +77,11 @@ reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mut
 holdout after five rounds, with no schema, PHI or minimum-necessary problem; its one holdout miss is an
 accept/reject decision. **Acme Mutual** gets **all 22 tests right and 98%** after four longer-budget rounds
 (330 minutes, 10,000 fresh events each), up from 19/22 and 79%; its two misses are one accept/reject
-decision and one rejection that names the wrong one of two reasons that apply. Neither passes yet;
-both are in progress.
+decision and one rejection that names the wrong one of two reasons that apply. Neither passes; three further
+rounds (lower learning rate, a four-times-wider failure search) held both at 97-99%, so they are
+stopped there. What is left is rare cases: accept/reject decisions at a date or amount limit, which of
+two rejection reasons comes first, and (Acme) health-question answer lists. `agent.md` lists the next
+steps worth trying.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
