@@ -310,6 +310,7 @@ merged model are kept as `build/llm-v3/ORBIT-BENEFITS/{adapter,merged}-ORBIT-BEN
 | 12 | from round 10 (its GGUF rewritten for the search), same settings | 20/22 | 93% | no PHI or minimum-necessary problem; misses: health-question answer lists, T07, T13, two flips |
 | 13 | from round 12, same settings (four container restarts, resumed from checkpoints) | **22/22** | **98%** | published; no schema, PHI or minimum-necessary problem; misses: HOLD00079 accept/reject flip, HOLD00018 rejected for the wrong reason (DependentOverAge where TierDependentMismatch is first) |
 | 14 | from round 13, same settings (lr 2e-4, 330 min) | 21/22 | 94% | regressed: T07 and two holdout health-answer lists, HOLD00012's unasked answer back (PHI leak, minimum necessary), two dependent counts; round 15 polishes round 13 at lr 5e-5 for 150 min instead |
+| 15 | from round 13, lr 5e-5, 150 min (polish) | 22/22 | 98% | as round 13 but HOLD00012's unasked health answer is back (PHI leak); round 13 stays published. Round 16: the same polish with a 400-event search and 12 variants per failure, since the misses left are rare cases a 100-event draw seldom contains |
 
 Round 9 onward ran beside NORTHWIND-DENTAL on the same machine (`THREADS=2` each). A DreamReader gate
 must run alone: two gates, or a gate beside training, oversubscribe the cores, llama.cpp's threads
@@ -329,7 +330,8 @@ no PHI or minimum-necessary problem; the five holdout misses are accept/reject f
 **22/22 tests, holdout 99%** (published); the one miss, HOLD00017, is an accept/reject flip. Round 5 (same settings): 22/22, holdout 97%, regressed (three misses);
 its base, Acme's round-7 merged model, now lives in `NORTHWIND-DENTAL/base-from-acme-round7` (rebuilt
 with `merge.py` after the Acme copy was cleaned up). Round 6 polishes round 4 at lr 5e-5 for 150 min:
-at lr 2e-4 each further round moves both students around their best rather than closer to it.
+at lr 2e-4 each further round moves both students around their best rather than closer to it. Round 6 (polish): 22/22, holdout 99%, the same one miss (HOLD00017) as
+round 4. Round 7: the same polish with a 400-event search, 12 variants per failure.
 
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
