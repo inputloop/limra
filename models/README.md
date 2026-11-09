@@ -1,0 +1,26 @@
+# Trained models
+
+The language-model students whose gate reports are in `proofs/<USE CASE>/<READER>/llm/`, as the GGUF
+files DreamReader served for those reports. They are stored with Git LFS (`git lfs pull` after
+cloning; `GIT_LFS_SKIP_SMUDGE=1 git clone ...` skips the 2.6 GB download).
+
+| File | Base | Format | Gate result |
+|---|---|---|---|
+| `LDEX-EOIS-CI/ORBIT-BENEFITS.gguf` | SmolLM2-135M | llmformat-v3 | PASS, 300/300 holdout |
+| `LDEX-EOIS-CI/BEACON-HR.gguf` | SmolLM2-135M | llmformat-v3 | PASS, 300/300 holdout |
+| `LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL.gguf` | SmolLM2-135M | llmformat-v4 | FAIL: 22/22 tests, 98% of 100 holdout (round 13) |
+| `LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL.gguf` | SmolLM2-135M | llmformat-v4 | FAIL: 22/22 tests, 99% of 100 holdout (round 4) |
+
+The two enrollment models do not pass the gate. They are stored as the best so far, not as models to
+use.
+
+Each file is float32, fine-tuned from SmolLM2-135M (Apache-2.0) on synthetic events only, and carries
+its use case, reader and text format in its GGUF metadata. `SHA256SUMS` lists the checksums:
+
+    (cd models && sha256sum -c SHA256SUMS)
+
+Gate a stored model again, without training anything (needs `build/llm-venv` for llama.cpp and a
+DreamReader checkout; reports go to the directory named by `LLM_REPORTS`):
+
+    LLM_REPORTS=build/regate DREAMREADER_SRC=../dreamreader/go \
+      sh scripts/llm/prove-llm.sh usecases/ldex-eois-ci/usecase.xml models/LDEX-EOIS-CI 300

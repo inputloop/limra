@@ -123,6 +123,13 @@ python3 -m ldexforge --usecase usecases/ldex-bem2-vol-ci-dental/usecase.xml forg
 DREAMREADER_SRC=../dreamreader/go sh scripts/prove.sh
 ```
 
+The trained LLM students behind the published reports are stored in `models/` with Git LFS
+(`models/README.md` lists them and their gate results). Gate a stored model again without training:
+
+```bash
+LLM_REPORTS=build/regate DREAMREADER_SRC=../dreamreader/go sh scripts/llm/prove-llm.sh usecases/ldex-eois-ci/usecase.xml models/LDEX-EOIS-CI 300
+```
+
 Train and gate an LLM student (needs `build/llm-venv`, see `agent.md` §4, and a Hugging Face base in
 `build/hf/`). Round 0 trains a first adapter. Each later round finds the served model's failures,
 trains on variants of them, and gates again through DreamReader:

@@ -1,7 +1,8 @@
 #!/bin/sh
 # prove-llm.sh -- serve the trained LLM students through DreamReader and gate them like any model.
 #   DREAMREADER_SRC=../dreamreader/go sh scripts/llm/prove-llm.sh <usecase.xml> <llm-dir> [holdout]
-# For each reader with <llm-dir>/merged-<READER>: write a GGUF and prove llama.cpp matches torch,
+# For each reader with <llm-dir>/merged-<READER>: write a GGUF and prove llama.cpp matches torch
+# (or, with only <llm-dir>/<READER>.gguf, as in models/<UC>/, take that file as it is),
 # install it in a throwaway DreamReader store, start DreamReader with scripts/llm/llm_engine.py as
 # its engine (real llama.cpp inference through llama-cpp-python), and run eval-dream.
 # Reports land in proofs/<UC>/<READER>/llm/, or in $LLM_REPORTS/<READER>/ when set (round.sh sets it,
@@ -22,8 +23,13 @@ ENG="$T/engine/llama-server"
 printf '#!/bin/sh\nexec "%s" "%s/scripts/llm/llm_engine.py" "$@"\n' "$VPY" "$HERE" > "$ENG"; chmod +x "$ENG"
 SLUG=$(echo "$UCID" | tr 'A-Z' 'a-z')
 for r in $READERS; do
-  [ -d "$LLM/merged-$r" ] || { echo "skip $r: no $LLM/merged-$r"; continue; }
+  [ -d "$LLM/merged-$r" ] || [ -f "$LLM/$r.gguf" ] || { echo "skip $r: no $LLM/merged-$r or $LLM/$r.gguf"; continue; }
   RD=${LLM_REPORTS:+$LLM_REPORTS/$r}; RD=${RD:-proofs/$UCID/$r/llm}; mkdir -p "$RD"
+  if [ ! -d "$LLM/merged-$r" ]; then      # a stored GGUF (models/<UC>/): gate the file itself, no conversion
+    echo "stored $LLM/$r.gguf sha256 $(sha256sum "$LLM/$r.gguf" | cut -d' ' -f1)" | tee "$RD/gguf-check.txt"
+    python3 -m ldexforge install-gguf --models "$M" --name "$SLUG-llm-$(echo "$r" | tr 'A-Z' 'a-z'):v1" "$LLM/$r.gguf"
+    continue
+  fi
   TOK="$LLM/tokenizer.model"; [ -f "$LLM/merged-$r/tokenizer.json" ] && TOK="$LLM/merged-$r"   # pretrained base: its own BPE
   if ! "$VPY" scripts/llm/to_gguf.py --model "$LLM/merged-$r" --tokenizer "$TOK" --usecase "$UCX" \
        --reader "$r" --out "$LLM/$r.gguf" > "$T/gguf.out" 2>&1; then
