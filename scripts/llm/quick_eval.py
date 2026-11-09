@@ -40,7 +40,7 @@ def main():
     shown = 0
     for ev in evs:
         want = llm_lib.forge.map_event(uc, r, ev)
-        ids = ([bos] if bos is not None else []) + enc(llm_lib.llmformat.prompt(r.id, ev))
+        ids = ([bos] if bos is not None else []) + enc(cb.prompt(r, ev))
         with torch.no_grad():
             out = m.generate(torch.tensor([ids]), max_new_tokens=max(64, 1800 - len(ids)), do_sample=False,
                              eos_token_id=eos, pad_token_id=eos)

@@ -550,6 +550,35 @@ def batch_events(seed, n_employees, prefix="BT"):
     return day1, day2
 
 
+# ---------------------------------------------------------------- LLM prompt context (llmformat-v5)
+def prompt_context(uc, reader, ev):
+    """Facts for an LLM student's prompt (llmformat-v5), from the event and the reader's BCM only:
+    each dependent's relationship and whole-year age on the effective date, and for the plan the
+    event's source code maps to, the child age limit and the health questions it asks.  The student
+    still decides everything; a v4 student had to remember each carrier's limits, and mistook a
+    spouse's age for a child's in a long list."""
+    out = []
+    pid, plan = reader.plan_for(ev.get("plan"))
+    if plan is not None:
+        out.append("#plan %s %s children to age %s; asks %s" % (
+            ev.get("plan"), plan["type"], plan["max_child_age"] if plan["max_child_age"] is not None else "any",
+            " ".join(plan["questions"]) or "no questions"))
+    else:
+        out.append("#plan %s not offered by %s" % (ev.get("plan"), reader.id))
+    try:
+        eff = mdy(ev["eff"])
+    except (KeyError, TypeError, ValueError):
+        eff = None
+    for n, d in enumerate(ev.get("dependents") or [], 1):
+        try:
+            age = age_on(mdy(d["dob"]), eff) if eff else None
+        except (KeyError, TypeError, ValueError):
+            age = None
+        out.append("#dependents.%d %s %s" % (n, {"SP": "spouse", "CH": "child"}.get(d.get("rel"), d.get("rel")),
+                                              "age %d on eff" % age if age is not None else "age unknown"))
+    return out
+
+
 # ---------------------------------------------------------------- focus events (LLM training)
 FOCUS_KINDS = ("child_age", "hire", "two_reasons", "health")
 

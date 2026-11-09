@@ -45,7 +45,7 @@ def main():
         sys.stderr.write("%s is not an ldexforge LLM student (no ldexforge.format)\n" % o["-m"])
         sys.exit(2)
     uc = UseCase(os.path.join(HERE, meta["ldexforge.usecase"]))
-    reader = meta["ldexforge.reader"]
+    reader = uc.reader(meta["ldexforge.reader"])
     cb = llmformat.Codebook(uc, meta["ldexforge.format"])
     bos = [llm.token_bos()] if "tokenizer.ggml.bos_token_id" in meta else []      # Qwen2.5 has none
     lock = threading.Lock()
@@ -53,7 +53,7 @@ def main():
 
     def generate(ev):
         # BOS is put in explicitly (when the model has one): a BPE model's GGUF says not to add it
-        ids = bos + llm.tokenize(llmformat.prompt(reader, ev).encode("utf-8"), add_bos=False, special=False)
+        ids = bos + llm.tokenize(cb.prompt(reader, ev).encode("utf-8"), add_bos=False, special=False)
         out = []
         with lock:
             llm.reset()

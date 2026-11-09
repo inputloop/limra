@@ -4,6 +4,10 @@ Prompt:  "@<READER>\\n<event as compact JSON>\\n=>\\n"
 Target:  "A" or "R" on the first line (accept or reject root), then one "code=value" line per
          leaf in model order, then one line per group item: "<group code>:<code>=<value>;...".
 
+llmformat-v5 is v4 with facts about the reader in the prompt, after the event: the plugin's
+prompt_context (for enrollment, each dependent's relationship and age on the effective date, the
+plan's child age limit and the health questions it asks).  They come from the event and the reader's
+configuration, both of which the serving side has; the model still makes every decision.
 llmformat-v4 adds date notes to v3 (see date_comparisons).  llmformat-v3 is v2 with working notes first: one "#a 20000 < b 25000" line per pair of integer
 amounts in the event, which the model writes itself and the parser ignores.
 
@@ -16,7 +20,7 @@ still has to produce every value itself, constants included.
 import json
 
 
-FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3", "llmformat-v4")
+FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3", "llmformat-v4", "llmformat-v5")
 
 
 def _suffixes(paths):
@@ -41,9 +45,11 @@ class Codebook:
         if version not in FORMATS:
             raise ValueError("unknown format %r" % version)
         self.version = version
+        self.uc = uc
         named = version != "llmformat-v1"
-        self.notes = version in ("llmformat-v3", "llmformat-v4")
-        self.date_notes = version == "llmformat-v4"
+        self.notes = version in ("llmformat-v3", "llmformat-v4", "llmformat-v5")
+        self.date_notes = version in ("llmformat-v4", "llmformat-v5")
+        self.context = version == "llmformat-v5"
         prof = uc.profile
         self.roots = {"A": prof.accept_root, "R": prof.reject_root}
         self.groups = {}
@@ -67,6 +73,14 @@ class Codebook:
                 self.items[(gc, names[path] if named else "d%d" % k)] = path
         self.rev_groups = {v: k for k, v in self.groups.items()}
         self.order = list(self.fields)
+
+    def prompt(self, reader, ev):
+        """The prompt for `reader` (the use case's reader object): v5 adds the plugin's
+        prompt_context lines after the event, every earlier format is prompt() unchanged."""
+        if not self.context:
+            return prompt(reader.id, ev)
+        ctx = getattr(self.uc.plugin, "prompt_context", None)
+        return prompt(reader.id, ev, ctx(self.uc, reader, ev) if ctx else ())
 
     def to_text(self, record, ev=None):
         """v3 needs the source event: its comparison notes come first."""
@@ -200,5 +214,6 @@ def _split(s):
     return parts
 
 
-def prompt(reader_id, ev):
-    return "@%s\n%s\n=>\n" % (reader_id, json.dumps(ev, sort_keys=True, separators=(",", ":")))
+def prompt(reader_id, ev, context=()):
+    return "@%s\n%s\n%s=>\n" % (reader_id, json.dumps(ev, sort_keys=True, separators=(",", ":")),
+                                "".join(c + "\n" for c in context))

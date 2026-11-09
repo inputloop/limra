@@ -95,7 +95,7 @@ def main():
     bos = [ll.token_bos()] if "tokenizer.ggml.bos_token_id" in ll.metadata else []      # Qwen2.5 has none
 
     def wrong(ev):
-        ids = bos + ll.tokenize(llmformat.prompt(r.id, ev).encode("utf-8"), add_bos=False, special=False)
+        ids = bos + ll.tokenize(cb.prompt(r, ev).encode("utf-8"), add_bos=False, special=False)
         out = []
         ll.reset()
         for t in ll.generate(ids, temp=0.0, top_k=1, repeat_penalty=1.0):

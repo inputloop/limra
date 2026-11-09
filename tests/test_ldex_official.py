@@ -89,6 +89,25 @@ class Official(unittest.TestCase):
         asked = [sum(a["q"] in self.acme.plan_for(e["plan"])[1]["questions"] for a in e["health_answers"]) for e in evs]
         self.assertTrue(any(n < len(e["health_answers"]) for n, e in zip(asked, evs)))
 
+    def test_v5_prompt_context(self):
+        """llmformat-v5 adds reader facts after the event in the prompt (from the event and the BCM
+        only); earlier formats' prompts are unchanged, and the target is v4's."""
+        from ldexforge import llmformat
+        ev = next(e for e in self.uc.plugin.corpus(5, 300, "S") if len(e["dependents"]) > 1)
+        v4, v5 = llmformat.Codebook(self.uc, "llmformat-v4"), llmformat.Codebook(self.uc, "llmformat-v5")
+        self.assertEqual(v4.prompt(self.nwd, ev), llmformat.prompt(self.nwd.id, ev))
+        p = v5.prompt(self.nwd, ev)
+        self.assertTrue(p.startswith(llmformat.prompt(self.nwd.id, ev)[:-3]) and p.endswith("\n=>\n"))
+        ctx = self.uc.plugin.prompt_context(self.uc, self.nwd, ev)
+        self.assertEqual(len(ctx), 1 + len(ev["dependents"]))
+        if self.nwd.plan_for(ev["plan"])[1]:
+            self.assertIn("children to age 24", ctx[0])
+        self.assertTrue(any(" spouse " in c or " child " in c for c in ctx[1:]))
+        rec = forge.map_event(self.uc, self.nwd, ev)
+        self.assertEqual(v5.to_text(rec, ev), v4.to_text(rec, ev))
+        acme_ci = next(e for e in self.uc.plugin.corpus(6, 300, "S") if e["plan"] == "CI-STD")
+        self.assertIn("asks HQ-CANCER-10Y HQ-HEART", self.uc.plugin.prompt_context(self.uc, self.acme, acme_ci)[0])
+
     def test_rejection_is_an_rsp_document(self):
         rec = forge.map_event(self.uc, self.nwd, self.t["T05"].event)
         self.assertEqual(rec["root"], "TransmissionResponse")
