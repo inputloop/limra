@@ -358,6 +358,16 @@ is in no input it sees, and keep relationship apart from age in a list; v4's dat
 (`#dependents.2 CH 26y eff, plan limit 25`) would put the reader's limit in the prompt, a change to
 what notes are (today they come from the event alone and decide nothing), so it is left for a decision.
 
+**llmformat-v5 (Acme round 18, Northwind round 9).** Chosen by the user: the prompt carries the
+plan's child age limit and questions and each dependent's relationship and age (see
+`docs/HOW-TO-TEST.md` 10.1). From rounds 13 and 4, `FOCUS=1500`, lr 2e-4, 240 min: Acme **20/22, 96%**
+(T07, T14, HOLD00018 reason order, two health-answer lists, HOLD00094 a termination date), Northwind
+**22/22, 98%** (HOLD00017 still accepted with "children to age 24" and "child age 25 on eff" in its
+prompt; HOLD00011 rejected EffectiveBeforeHire right after writing `#eff 01/01/2026 > hire_date
+05/04/2018` itself). The facts are in front of the model and its decision still goes against them:
+what is left is noise in a 135M model's decision, not missing information. One more v5 round (lr 1e-4)
+before judging it.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
