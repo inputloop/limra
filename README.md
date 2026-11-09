@@ -123,6 +123,11 @@ python3 -m ldexforge --usecase usecases/ldex-bem2-vol-ci-dental/usecase.xml forg
 DREAMREADER_SRC=../dreamreader/go sh scripts/prove.sh
 ```
 
+GitHub Actions (`.github/workflows/ci.yml`) runs the unit tests and the circular build of the
+self-contained use case on every push. LIMRA's packages cannot be in the repository, so the steps
+that need them run only locally, through `scripts/prove.sh`. The DreamReader steps were last run
+against `inputloop/dreamreader` at commit `23302df`.
+
 The trained LLM students behind the published reports are stored in `models/` with Git LFS
 (`models/README.md` lists them and their gate results). Gate a stored model again without training:
 
@@ -130,7 +135,7 @@ The trained LLM students behind the published reports are stored in `models/` wi
 LLM_REPORTS=build/regate DREAMREADER_SRC=../dreamreader/go sh scripts/llm/prove-llm.sh usecases/ldex-eois-ci/usecase.xml models/LDEX-EOIS-CI 300
 ```
 
-Train and gate an LLM student (needs `build/llm-venv`, see `agent.md` §4, and a Hugging Face base in
+Train and gate an LLM student (needs `build/llm-venv` from `requirements-llm.txt`, see `agent.md` §4, and a Hugging Face base in
 `build/hf/`). Round 0 trains a first adapter. Each later round finds the served model's failures,
 trains on variants of them, and gates again through DreamReader:
 
@@ -140,6 +145,18 @@ BASE=build/hf/SmolLM2-135M FORMAT=llmformat-v3 RANK=64 GC=1 sh scripts/llm/round
 
 ```bash
 FORMAT=llmformat-v3 RANK=64 GC=1 sh scripts/llm/round.sh usecases/ldex-eois-ci/usecase.xml ORBIT-BENEFITS build/llm-v3/ORBIT-BENEFITS 1
+```
+
+To train two readers at once, `scripts/llm/run-round.sh` wraps a round with the published defaults
+and marks its end in the log, and `scripts/llm/gate-rounds.sh` waits for the listed rounds and gates
+them one at a time:
+
+```bash
+NO_GATE=1 THREADS=2 TPB=2048 sh scripts/llm/run-round.sh usecases/ldex-bem2-vol-ci-dental/usecase.xml ACME-MUTUAL build/llm-v3/ACME-MUTUAL 19
+```
+
+```bash
+DREAMREADER_SRC=../dreamreader/go sh scripts/llm/gate-rounds.sh usecases/ldex-bem2-vol-ci-dental/usecase.xml 100 build/llm-v3/ACME-MUTUAL:19 build/llm-v3/NORTHWIND-DENTAL:10
 ```
 
 `scripts/prove.sh` runs everything for all three use cases: tests, oracle check, HIPAA preflight,

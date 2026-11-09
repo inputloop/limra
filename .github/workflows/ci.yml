@@ -1,0 +1,37 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4        # no Git LFS: the models in models/ are not needed here
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+      # LIMRA's LDEx packages cannot be in this repository, so the tests and use cases that need
+      # them skip here.  Run scripts/prove.sh locally with LDEX_HOME set for the full proof.
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests
+      - name: Shell syntax
+        run: for f in scripts/*.sh scripts/llm/*.sh; do sh -n "$f"; done
+      - name: Python compiles
+        run: python3 -m compileall -q ldexforge scripts tests
+      - name: Circular build of the self-contained use case
+        run: |
+          U=usecases/vol-ci-dental/usecase.xml
+          python3 -m ldexforge --usecase $U check-oracle
+          python3 -m ldexforge --usecase $U compliance
+          python3 -m ldexforge --usecase $U forge --out "$RUNNER_TEMP/proofs"
+          for l in "$RUNNER_TEMP"/proofs/*/*/ledger.jsonl; do python3 -m ldexforge verify-ledger "$l"; done
+      - name: Stored model checksums are listed
+        run: |
+          for f in models/*/*.gguf; do
+            oid=$(sed -n 's/^oid sha256://p' "$f")
+            grep -q "^$oid  ${f#models/}$" models/SHA256SUMS
+          done

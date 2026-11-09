@@ -82,8 +82,10 @@ python3 -m venv build/llm-venv
 ```
 
 ```bash
-build/llm-venv/bin/pip install torch transformers peft sentencepiece safetensors numpy "protobuf<6" "llama-cpp-python[server]==0.3.16" gguf
+build/llm-venv/bin/pip install -r requirements-llm.txt
 ```
+
+`requirements-llm.txt` pins the versions the published models were trained and gated with.
 
 And a pretrained base model from Hugging Face. The network policy must allow `huggingface.co` and
 `*.hf.co` (the weights are served from the second):

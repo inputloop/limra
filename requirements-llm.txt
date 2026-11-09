@@ -1,0 +1,17 @@
+# The LLM student pipeline (scripts/llm/), as installed in build/llm-venv on Python 3.13 when the
+# published models were trained and gated.  The core toolchain (ldexforge/, tests/, scripts/prove.sh)
+# needs only the Python standard library and xmllint.
+#   python3 -m venv build/llm-venv && build/llm-venv/bin/pip install -r requirements-llm.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+transformers==5.22.0
+peft==0.21.2
+accelerate==1.15.0
+safetensors==0.8.0
+tokenizers==0.23.3
+sentencepiece==0.2.2
+numpy==2.5.4
+gguf==0.19.0
+llama_cpp_python==0.3.16
+protobuf==5.29.6
+huggingface_hub==2.4.0
