@@ -15,7 +15,8 @@ The two enrollment models do not pass the gate. They are stored as the best so f
 use.
 
 Each file is float32, fine-tuned from SmolLM2-135M (Apache-2.0) on synthetic events only, and carries
-its use case, reader and text format in its GGUF metadata. `SHA256SUMS` lists the checksums:
+its use case, reader and text format in its GGUF metadata. The models are released under GPL-3.0-or-later,
+like the rest of the repository (see `LICENSE`). `SHA256SUMS` lists the checksums:
 
     (cd models && sha256sum -c SHA256SUMS)
 

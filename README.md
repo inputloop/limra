@@ -166,3 +166,20 @@ With `LLM_PROVE=1` it also gates the trained LLM students. It writes
 
 Every person in this repository is synthetic: names come from fixed pools, and SSNs are in the
 never-issued 900–999 area.
+
+## License
+
+Copyright (C) 2026 the ldexforge authors.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the License,
+or (at your option) any later version. It is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See `LICENSE` for the full text (SPDX: `GPL-3.0-or-later`).
+
+That covers everything in this repository: the code, the use cases, the documentation, the proofs
+and the trained models in `models/`. The models are fine-tuned from SmolLM2-135M, which Hugging Face
+publishes under the Apache License 2.0.
+
+LIMRA's LDEx schemas and guides are not part of this repository and are not covered by this license.
+They stay under LIMRA's own terms, and you need your own copy from LIMRA to run the official use cases.
