@@ -109,7 +109,7 @@ when they are absent. What they cover:
 | `tests/test_ldex_official.py` | official BEM 2.0 | the model is the official schema; readers come from BCM files; the oracle matches the tests and the official XSDs; round trip with groups and singletons; minimum necessary for health answers; a rejection is an RSP document; the schema gate agrees with LIMRA's artifacts |
 | | batch files | one valid file with correct audit counts; round trip and split; a broken file is caught; snapshots report terminations once |
 | | official EOIS 1.1 | the oracle matches the tests; rejections use LIMRA's error codes; Beacon gets no names or SSN; the schema gate agrees with LIMRA's artifacts |
-| | LLM text format | every format (v1 to v4) round-trips losslessly; v3 notes come from the event and decide nothing (garbage notes give the same record); v4 date notes are exact; malformed model output is refused |
+| | LLM text format | every format (v1 to v5) round-trips losslessly; v3 notes come from the event and decide nothing (garbage notes give the same record); v4 date notes are exact; v5 adds reader facts to the prompt and leaves earlier prompts and every target unchanged; focus events are synthetic, deterministic and balanced at each limit; malformed model output is refused |
 
 Run one file or one test with, for example,
 `python3 -m unittest tests.test_ldex_official.LLMFormat.test_round_trip -v`.
@@ -287,9 +287,25 @@ TransactionRemark[]/MessageText=NothingPended
 | v2 | LDEx element names as keys | a pretrained model wrote right values under wrong opaque codes |
 | v3 | one `#` note per pair of the event's integer amounts | the model compared the wrong pair of amounts |
 | v4 | `#` notes for date order, and years from each listed date (a dependent's birth date) | enrollment rules turn on dates |
+| v5 | `#` lines in the **prompt**, after the event: the plan's child age limit and the health questions it asks (or that the reader does not offer it), and each dependent's relationship and age on the effective date | the v4 students' last misses turned on each carrier's limit, which no input stated, and on a spouse's age read as a child's |
 
-The notes come from the input alone. The model writes them itself and the parser skips them, so they
-decide nothing; a unit test feeds garbage notes and checks the record is unchanged.
+The v3 and v4 notes come from the input alone. The model writes them itself and the parser skips
+them, so they decide nothing; a unit test feeds garbage notes and checks the record is unchanged.
+The v5 lines are different: the serving side writes them, from the event and the reader's BCM
+(the plugin's `prompt_context`), before the model sees the event. They state facts; the model still
+compares the age with the limit and writes every decision. For an enrollment event:
+
+```
+@NORTHWIND-DENTAL
+{"dependents":[...],"eff":"01/01/2027",...}
+#plan DEN-PPO-HI Dental children to age 24; asks no questions
+#dependents.1 child age 25 on eff
+#dependents.2 child age 14 on eff
+=>
+```
+
+`Codebook.prompt` builds every prompt (training, the failure search, the serving engine), so the
+served model sees exactly what it was trained on.
 
 ### 10.2 One round
 
@@ -304,7 +320,12 @@ FORMAT=llmformat-v3 RANK=64 GC=1 sh scripts/llm/round.sh usecases/ldex-eois-ci/u
    fresh dev draw, never the holdout or exam. It writes oracle-labelled variants of every failure,
    half with jittered amounts, plus (with `BOUNDARY=N`) fresh events with amounts set on or one step
    either side of each other, kept only where that step changes the oracle's answer and balanced
-   between accept and reject.
+   between accept and reject, plus (with `FOCUS=N`) fresh events from the plugin's `focus_events`,
+   built on the cases a model finds rare (enrollment: a child at or one past the age limit with a
+   birthday within three days of the effective date, an effective date within two days of hire, two
+   rejection reasons at once, health answers to questions the plan does and does not ask). Both
+   sets are synthetic, labelled by the oracle, and dropped where they share a person or ID with a
+   scored event.
 2. **Trains.** `train.py lora` resumes the adapter on fresh events plus every round's variants, for
    `MINUTES`, saving a checkpoint every 15 minutes.
 3. **Gates.** `prove-llm.sh` converts to GGUF, checks the GGUF against torch, serves it through
@@ -323,7 +344,8 @@ Settings (environment variables) that mattered, all measured on a 4-core, 16 GB 
 | `LR` | 5e-4 for round 0, 2e-4 after; 4e-4 overshot a model that was already good |
 | `DECISION_WEIGHT` | loss weight of the A/R token; 15 for enrollment, whose long accepts otherwise dilute the decision and leave the model rejecting everything |
 | `FROM_ADAPTER` | resume an earlier round's saved adapter: the way to roll back a regression |
-| `CTX` | longest example in tokens; 2400 for enrollment with v4 notes |
+| `CTX` | longest example in tokens; 2400 for enrollment with v4 or v5 notes |
+| `FOCUS` | fresh events on the plugin's rare cases (above); 1500 for enrollment |
 | `DEV`, `PER_FAILURE` | dev events searched, and variants per failure; smaller for slow bases or long outputs |
 
 ### 10.3 The GGUF check
