@@ -65,7 +65,7 @@ comparison notes, served by DreamReader through llama.cpp, gets **all 20 tests a
 events exactly right**, with no schema, conformance, PHI or minimum-necessary problem. That is the use
 case's own gate, the same one the reference student meets.
 
-**Acme Mutual (enrollment) is in progress**: all 22 tests and 98% of the holdout after fourteen rounds,
+**Acme Mutual (enrollment) is in progress**: all 22 tests and 99% of the holdout after nineteen rounds,
 not passing yet. Enrollment payloads are about five times longer than EOI ones and their rules turn on
 dates, so it uses date notes as well (llmformat-v4) and a heavier loss weight on the accept/reject
 token. Its latest report also shows the gate doing its job: on one holdout event the model copied
@@ -84,8 +84,15 @@ two rejection reasons comes first, and (Acme) health-question answer lists. A ro
 events built on exactly those cases (`ldex_bem2.focus_events`, `FOCUS=` in `round.sh`) did not move
 either one (Acme 21/22, 97%; Northwind 20/22, 99%): the misses that remain turn on each carrier's
 dependent age limit, which the model must remember because no input states it, and on telling a
-spouse from a child in a list. `agent.md` has the details and the option of putting that limit in the
-prompt.
+spouse from a child in a list. **llmformat-v5** therefore puts those facts in the prompt: the plan's
+child age limit and health questions, and each dependent's relationship and age on the effective date
+(`docs/HOW-TO-TEST.md` 10.1). After two v5 rounds **Acme Mutual gets all 22 tests and 99%** of the
+holdout with no schema, PHI or minimum-necessary problem, its best result and the one now published;
+its one miss is a rejection that names the second of two reasons that apply. Northwind Dental's v5
+rounds reached 22/22 with 98% and 97%, no better than its published v4 model (99%), so that one
+stays. Neither passes the gate. The misses that remain are decisions that go against facts stated in
+the model's own prompt, which points at the size of a 135M model, not at missing information; the
+next step is a larger base. `agent.md` has the details.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|

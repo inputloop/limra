@@ -365,8 +365,16 @@ plan's child age limit and questions and each dependent's relationship and age (
 **22/22, 98%** (HOLD00017 still accepted with "children to age 24" and "child age 25 on eff" in its
 prompt; HOLD00011 rejected EffectiveBeforeHire right after writing `#eff 01/01/2026 > hire_date
 05/04/2018` itself). The facts are in front of the model and its decision still goes against them:
-what is left is noise in a 135M model's decision, not missing information. One more v5 round (lr 1e-4)
-before judging it.
+what is left is noise in a 135M model's decision, not missing information.
+
+**Second v5 round (Acme round 19, Northwind round 10).** Resumed from the round 18 and 9 adapters,
+`FOCUS=1500`, lr 1e-4, 240 min. Acme **22/22, 99%**, no payload problems: its best, published in
+`proofs/` and `models/` (replacing round 13). Its one miss is HOLD00018 again (names DependentOverAge
+where TierDependentMismatch comes first). Northwind **22/22, 97%** (HOLD00006 a wrong accept/reject
+root; HOLD00071 and HOLD00074 name TierDependentMismatch where DependentOverAge is right), so round 4
+(v4, 99%) stays published. Stopped here: five rounds since round 13/4 with focus events and v5 have
+moved Acme by one event and Northwind by none. Next lever: a larger base (SmolLM2-360M is in
+`build/hf/`), started on v5 with focus events.
 
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with

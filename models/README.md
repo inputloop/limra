@@ -8,7 +8,7 @@ cloning; `GIT_LFS_SKIP_SMUDGE=1 git clone ...` skips the 2.6 GB download).
 |---|---|---|---|
 | `LDEX-EOIS-CI/ORBIT-BENEFITS.gguf` | SmolLM2-135M | llmformat-v3 | PASS, 300/300 holdout |
 | `LDEX-EOIS-CI/BEACON-HR.gguf` | SmolLM2-135M | llmformat-v3 | PASS, 300/300 holdout |
-| `LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL.gguf` | SmolLM2-135M | llmformat-v4 | FAIL: 22/22 tests, 98% of 100 holdout (round 13) |
+| `LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL.gguf` | SmolLM2-135M | llmformat-v5 | FAIL: 22/22 tests, 99% of 100 holdout (round 19) |
 | `LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL.gguf` | SmolLM2-135M | llmformat-v4 | FAIL: 22/22 tests, 99% of 100 holdout (round 4) |
 
 The two enrollment models do not pass the gate. They are stored as the best so far, not as models to
