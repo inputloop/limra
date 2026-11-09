@@ -341,9 +341,22 @@ schema, PHI or minimum-necessary problem, at 98% (Acme, round 13) and 99% (North
 holdout; the gate needs 100%. Neither more training at lr 2e-4, nor polishing at lr 5e-5, nor a wider
 failure search moved them. What is left is rare: an accept/reject decision near a date or amount limit,
 the order between two rejection reasons that both apply, and (Acme) health-question answer lists,
-including a stray answer to a question the plan does not ask. Next steps worth trying: generate
-those cases on purpose (a boundary set for dates and for two-reason rejections, as amount boundaries
-did for Orbit), or a larger base (SmolLM2-360M) with the v4 format.
+including a stray answer to a question the plan does not ask.
+
+**Focus events (Acme round 17, Northwind round 8).** `ldex_bem2.focus_events` (`FOCUS=1500`) builds
+those cases on purpose: a child at or one past the plan's age limit with a birthday within three days
+of the effective date, an effective date within two days of hire, two faults at once (40% tier
+mismatch plus an over-age child), and health answers mixing asked and unasked questions. From rounds
+13 and 4, lr 1e-4, 240 min: Acme **21/22, 97%** (T14, HOLD00018, HOLD00061, one output not XML; no PHI
+problem), Northwind **20/22, 99%** (T04, T09, HOLD00017). Neither beats the published rounds.
+What the persistent misses share is not a near-limit date: Northwind accepts a child of 25 (its limit
+is 24; Acme's, which it started from, is 25), rejects an accept because a 25-year-old *spouse* reads as
+an over-age child, and Acme accepts a fourth child of 27 and names the over-age child before the
+tier mismatch (an EC tier with a spouse). The student has to remember each carrier's age limit, which
+is in no input it sees, and keep relationship apart from age in a list; v4's date notes give the age
+(`#dependents.2.dob ... +26y eff`) but neither the relationship nor the limit. A v5 note per dependent
+(`#dependents.2 CH 26y eff, plan limit 25`) would put the reader's limit in the prompt, a change to
+what notes are (today they come from the event alone and decide nothing), so it is left for a decision.
 
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with

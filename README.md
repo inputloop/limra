@@ -80,8 +80,12 @@ accept/reject decision. **Acme Mutual** gets **all 22 tests right and 98%** afte
 decision and one rejection that names the wrong one of two reasons that apply. Neither passes; three further
 rounds (lower learning rate, a four-times-wider failure search) held both at 97-99%, so they are
 stopped there. What is left is rare cases: accept/reject decisions at a date or amount limit, which of
-two rejection reasons comes first, and (Acme) health-question answer lists. `agent.md` lists the next
-steps worth trying.
+two rejection reasons comes first, and (Acme) health-question answer lists. A round trained on 1,500
+events built on exactly those cases (`ldex_bem2.focus_events`, `FOCUS=` in `round.sh`) did not move
+either one (Acme 21/22, 97%; Northwind 20/22, 99%): the misses that remain turn on each carrier's
+dependent age limit, which the model must remember because no input states it, and on telling a
+spouse from a child in a list. `agent.md` has the details and the option of putting that limit in the
+prompt.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
