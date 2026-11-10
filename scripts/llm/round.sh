@@ -21,14 +21,15 @@
 # NO_GATE=1 (stop after training: a DreamReader gate must run alone, since anything else on the CPU
 # makes its llama.cpp threads spin and its requests time out),
 # FOCUS (fresh events on the cases the plugin marks rare, written to focus-<R>-<N>.jsonl; 0),
-# DREAMREADER_SRC.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
+# SEED (training data seed; set a new one when resuming a killed round, so it sees fresh events),
+# DREAMREADER_SRC.  In round 0, FROM_ADAPTER resumes a killed run from its checkpoint.  Writes <llm-dir>/round-<N>.log; the gate report goes to proofs/.
 set -eu
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$HERE"
 U=$1; R=$2; D=$3; N=$4
 VPY=build/llm-venv/bin/python
 RANK=${RANK:-16}; MINUTES=${MINUTES:-95}; PER_FAILURE=${PER_FAILURE:-24}; BOUNDARY=${BOUNDARY:-0}
-HOLDOUT=${HOLDOUT:-100}; CTX=${CTX:-1600}; SEED=$((9001 + 100 * N)); TPB=${TPB:-4096}
+HOLDOUT=${HOLDOUT:-100}; CTX=${CTX:-1600}; SEED=${SEED:-$((9001 + 100 * N))}; TPB=${TPB:-4096}
 GCFLAG=""; [ "${GC:-0}" = 1 ] && GCFLAG="--grad-checkpoint"
 THREADS=${THREADS:-4}
 FMT="--format ${FORMAT:-llmformat-v2} --decision-weight ${DECISION_WEIGHT:-1}"
@@ -38,7 +39,13 @@ exec > "$LOG" 2>&1
 echo "round $N for $R in $D: rank $RANK, $MINUTES min, boundary $BOUNDARY, base ${BASE:-(current)}"
 if [ "$N" = 0 ]; then
   : "${BASE:?round 0 needs BASE=<HF checkpoint dir>}"
-  "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$BASE" --rank "$RANK" \
+  RESUME=""
+  if [ -n "${FROM_ADAPTER:-}" ]; then          # a killed round 0: carry on from its last checkpoint
+    rm -rf "$D/adapter-$R-prev"; cp -r "$FROM_ADAPTER" "$D/adapter-$R-prev"
+    RESUME="--resume-adapter $D/adapter-$R-prev"
+  fi
+  # shellcheck disable=SC2086
+  "$VPY" scripts/llm/train.py lora --usecase "$U" --out "$D" --reader "$R" --base-model "$BASE" --rank "$RANK" $RESUME \
     --examples "${EXAMPLES:-6000}" --epochs 2 --minutes "$MINUTES" --ctx "$CTX" --tokens-per-batch "$TPB" $GCFLAG \
     $FMT --lr "${LR:-5e-4}" --seed "$SEED" --threads "$THREADS"
   echo "$BASE" > "$D/base-$R.txt"
