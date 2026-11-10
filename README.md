@@ -138,7 +138,9 @@ that need them run only locally, through `scripts/prove.sh`. The DreamReader ste
 against `inputloop/dreamreader` at commit `23302df`.
 
 The trained LLM students behind the published reports are stored in `models/` with Git LFS
-(`models/README.md` lists them and their gate results). Gate a stored model again without training:
+(`models/README.md` lists them, their gate results and their speed: 5-6 seconds an event for EOI
+Status and 11-14 for enrollment on a 4-thread CPU). All four reproduce their published results when
+gated from the stored files. Gate a stored model again without training:
 
 ```bash
 LLM_REPORTS=build/regate DREAMREADER_SRC=../dreamreader/go sh scripts/llm/prove-llm.sh usecases/ldex-eois-ci/usecase.xml models/LDEX-EOIS-CI 300

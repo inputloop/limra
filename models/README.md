@@ -14,6 +14,19 @@ cloning; `GIT_LFS_SKIP_SMUDGE=1 git clone ...` skips the 2.6 GB download).
 The two enrollment models do not pass the gate. They are stored as the best so far, not as models to
 use.
 
+All four were gated again from these files on 2026-11-10 and gave the results above. Time per event
+through DreamReader, one request at a time, llama.cpp on 4 CPU threads, no GPU:
+
+| Model | Events | Seconds | Per event |
+|---|---|---|---|
+| Orbit Benefits | 320 | 1,782 | 5.6 s |
+| Beacon HR | 320 | 1,617 | 5.1 s |
+| Acme Mutual | 122 | 1,739 | 14.3 s |
+| Northwind Dental | 122 | 1,341 | 11.0 s |
+
+Enrollment events take longer because the payloads and the notes the model writes first are several
+times longer. `prove-llm.sh` writes the figure for each run to `timing.txt` beside the report.
+
 Each file is float32, fine-tuned from SmolLM2-135M (Apache-2.0) on synthetic events only, and carries
 its use case, reader and text format in its GGUF metadata. The models are released under GPL-3.0-or-later,
 like the rest of the repository (see `LICENSE`). `SHA256SUMS` lists the checksums:
