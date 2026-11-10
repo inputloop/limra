@@ -89,6 +89,38 @@ class Official(unittest.TestCase):
         asked = [sum(a["q"] in self.acme.plan_for(e["plan"])[1]["questions"] for a in e["health_answers"]) for e in evs]
         self.assertTrue(any(n < len(e["health_answers"]) for n, e in zip(asked, evs)))
 
+    def test_v6_decision_steps(self):
+        """llmformat-v6 targets carry the oracle's walk through its rules, ending at the first check
+        that fails; the failing check is the reject reason; the prompt is v5's and has no steps."""
+        from ldexforge import llmformat
+        plugin = self.uc.plugin
+        v5, v6 = llmformat.Codebook(self.uc, "llmformat-v5"), llmformat.Codebook(self.uc, "llmformat-v6")
+        by_check = {"required": "MissingRequired", "product": "UnsupportedProduct", "plan": "UnknownPlan",
+                    "eff": "EffectiveBeforeHire", "tier": "TierDependentMismatch", "child": "DependentOverAge"}
+        seen = set()
+        evs = plugin.corpus(8, 400, "S")
+        for r in self.uc.readers:
+            for ev in evs + plugin.focus_events(self.uc, r, 3, 200, "Q"):
+                steps = plugin.decision_steps(self.uc, r, ev)
+                reason = plugin.reject_reason(self.uc, r, ev)
+                self.assertEqual([s.split(" ")[0] for s in steps], ["#%d" % i for i in range(1, len(steps) + 1)])
+                last = steps[-1].split(" ")[1]
+                if reason:
+                    self.assertEqual(by_check[last], reason, steps)
+                    seen.add(reason)
+                else:
+                    self.assertEqual((len(steps), last), (7, "answers"))
+                for s in steps[:-1]:
+                    self.assertTrue(s.endswith(" ok") or " hire" in s, s)
+                rec = forge.map_event(self.uc, r, ev)
+                text = v6.to_text(rec, ev, r)
+                self.assertEqual([l for l in text.split("\n") if l not in steps], v5.to_text(rec, ev).split("\n"))
+                self.assertEqual(v6.prompt(r, ev), v5.prompt(r, ev))
+                self.assertFalse(any(s in v6.prompt(r, ev) for s in steps))
+        self.assertEqual(seen, set(by_check.values()))
+        with self.assertRaises(ValueError):
+            v6.to_text(rec, ev)
+
     def test_v5_prompt_context(self):
         """llmformat-v5 adds reader facts after the event in the prompt (from the event and the BCM
         only); earlier formats' prompts are unchanged, and the target is v4's."""
@@ -221,7 +253,7 @@ class LLMFormat(unittest.TestCase):
                 for e in uc.plugin.corpus(5, 200, "F"):
                     for r in uc.readers:
                         rec = forge.map_event(uc, r, e)
-                        self.assertEqual(xmlio.canon(cb.from_text(cb.to_text(rec, e))), xmlio.canon(rec))
+                        self.assertEqual(xmlio.canon(cb.from_text(cb.to_text(rec, e, r))), xmlio.canon(rec))
 
     def test_v3_notes_come_from_the_event_and_decide_nothing(self):
         from ldexforge import llmformat

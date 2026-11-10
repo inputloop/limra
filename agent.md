@@ -393,6 +393,14 @@ the same would not help. Stopped here. In about 14 hours of CPU the 360M reached
 larger base is not a practical lever: it would need a GPU, or different settings (lower decision
 weight, higher rank or full fine-tuning) tried at a cost of about 8 hours a round.
 
+**llmformat-v6 (Acme round 20, Northwind round 11).** The user needs both to pass. v6 has the model
+write the decision out before making it: `ldex_bem2.decision_steps` gives one `#n check outcome` line
+per rule in rule order, ending at the first failure, and they go in the target between the notes and
+the A/R line (prompt unchanged from v5; nothing supplies the steps at serving time). Aimed at the
+misses left: reason order (HOLD00018) and decisions against a stated fact. Resumed from the round 19
+and round 10 v5 adapters, `FORMAT=llmformat-v6 FOCUS=1500 LR=2e-4 MINUTES=300`, two at once with
+`run-round.sh`, gated by `gate-rounds.sh` at 100; a 100% is re-gated at 300 before it counts.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

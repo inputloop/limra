@@ -112,7 +112,7 @@ when they are absent. What they cover:
 | `tests/test_llm_pipeline.py` | self-contained | the LLM pipeline's training examples, without the ML libraries: every target parses back to the oracle's record in all five formats; no gate event or person in the training data; same seed, same examples; malformed model output is rejected, not repaired; notes decide nothing |
 | | batch files | one valid file with correct audit counts; round trip and split; a broken file is caught; snapshots report terminations once |
 | | official EOIS 1.1 | the oracle matches the tests; rejections use LIMRA's error codes; Beacon gets no names or SSN; the schema gate agrees with LIMRA's artifacts |
-| | LLM text format | every format (v1 to v5) round-trips losslessly; v3 notes come from the event and decide nothing (garbage notes give the same record); v4 date notes are exact; v5 adds reader facts to the prompt and leaves earlier prompts and every target unchanged; focus events are synthetic, deterministic and balanced at each limit; malformed model output is refused |
+| | LLM text format | every format (v1 to v6) round-trips losslessly; v6 decision steps end at the check that gives the reject reason and never appear in a prompt; v3 notes come from the event and decide nothing (garbage notes give the same record); v4 date notes are exact; v5 adds reader facts to the prompt and leaves earlier prompts and every target unchanged; focus events are synthetic, deterministic and balanced at each limit; malformed model output is refused |
 
 Run one file or one test with, for example,
 `python3 -m unittest tests.test_ldex_official.LLMFormat.test_round_trip -v`.
@@ -291,9 +291,14 @@ TransactionRemark[]/MessageText=NothingPended
 | v3 | one `#` note per pair of the event's integer amounts | the model compared the wrong pair of amounts |
 | v4 | `#` notes for date order, and years from each listed date (a dependent's birth date) | enrollment rules turn on dates |
 | v5 | `#` lines in the **prompt**, after the event: the plan's child age limit and the health questions it asks (or that the reader does not offer it), and each dependent's relationship and age on the effective date | the v4 students' last misses turned on each carrier's limit, which no input stated, and on a spouse's age read as a child's |
+| v6 | v5, plus the decision written out in the **target**: one `#n check outcome` line per rule, in the order the rules apply, ending at the first that fails (`#5 tier EC spouse 1 child 1 mismatch`); for an accepted event the last line lists the health questions whose answers are kept | the v5 students' last misses were a rejection naming the second of two reasons, and a decision that went against a fact in the prompt: writing each check in order puts the first failing rule on the page before the decision |
 
 The v3 and v4 notes come from the input alone. The model writes them itself and the parser skips
 them, so they decide nothing; a unit test feeds garbage notes and checks the record is unchanged.
+The v6 steps are in the target only: the model is trained to write them and writes them itself when
+served; nothing supplies them, and the parser skips them like any note. They are the oracle's own walk
+through its rules (`decision_steps` in the plugin), so they are a label, as the decision is.
+
 The v5 lines are different: the serving side writes them, from the event and the reader's BCM
 (the plugin's `prompt_context`), before the model sees the event. They state facts; the model still
 compares the age with the limit and writes every decision. For an enrollment event:

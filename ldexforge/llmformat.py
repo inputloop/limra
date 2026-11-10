@@ -4,6 +4,10 @@ Prompt:  "@<READER>\\n<event as compact JSON>\\n=>\\n"
 Target:  "A" or "R" on the first line (accept or reject root), then one "code=value" line per
          leaf in model order, then one line per group item: "<group code>:<code>=<value>;...".
 
+llmformat-v6 is v5 with the decision written out: before its A or R line the model writes the
+plugin's decision_steps, one "#n check outcome" line per rule in the order the rules apply, ending at
+the first that fails.  They are in the target, so the model writes them itself and nothing supplies
+them at serving time; the parser skips them like every note.
 llmformat-v5 is v4 with facts about the reader in the prompt, after the event: the plugin's
 prompt_context (for enrollment, each dependent's relationship and age on the effective date, the
 plan's child age limit and the health questions it asks).  They come from the event and the reader's
@@ -20,7 +24,7 @@ still has to produce every value itself, constants included.
 import json
 
 
-FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3", "llmformat-v4", "llmformat-v5")
+FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3", "llmformat-v4", "llmformat-v5", "llmformat-v6")
 
 
 def _suffixes(paths):
@@ -47,9 +51,10 @@ class Codebook:
         self.version = version
         self.uc = uc
         named = version != "llmformat-v1"
-        self.notes = version in ("llmformat-v3", "llmformat-v4", "llmformat-v5")
-        self.date_notes = version in ("llmformat-v4", "llmformat-v5")
-        self.context = version == "llmformat-v5"
+        self.notes = version in ("llmformat-v3", "llmformat-v4", "llmformat-v5", "llmformat-v6")
+        self.date_notes = version in ("llmformat-v4", "llmformat-v5", "llmformat-v6")
+        self.context = version in ("llmformat-v5", "llmformat-v6")
+        self.steps = version == "llmformat-v6"
         prof = uc.profile
         self.roots = {"A": prof.accept_root, "R": prof.reject_root}
         self.groups = {}
@@ -82,12 +87,18 @@ class Codebook:
         ctx = getattr(self.uc.plugin, "prompt_context", None)
         return prompt(reader.id, ev, ctx(self.uc, reader, ev) if ctx else ())
 
-    def to_text(self, record, ev=None):
-        """v3 needs the source event: its comparison notes come first."""
+    def to_text(self, record, ev=None, reader=None):
+        """v3 needs the source event: its comparison notes come first.  v6 needs the reader object
+        too: the plugin's decision_steps for it come after the notes, before the decision."""
         tag = "A" if record["root"] == self.roots["A"] else "R"
         if self.notes and ev is None:
             raise ValueError("llmformat-v3 writes comparison notes from the source event: pass ev")
         lines = (comparisons(ev) + (date_comparisons(ev) if self.date_notes else [])) if self.notes else []
+        if self.steps:
+            if reader is None:
+                raise ValueError("llmformat-v6 writes the reader's decision steps: pass reader")
+            steps = getattr(self.uc.plugin, "decision_steps", None)
+            lines += steps(self.uc, reader, ev) if steps else []
         lines.append(tag)
         for (root, code) in self.order:
             path = self.fields[(root, code)]

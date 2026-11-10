@@ -579,6 +579,53 @@ def prompt_context(uc, reader, ev):
     return out
 
 
+# ---------------------------------------------------------------- LLM decision steps (llmformat-v6)
+def decision_steps(uc, reader, ev):
+    """The checks behind the decision, one line each in the order the rules apply, ending at the
+    first that fails ("#5 tier EC spouse 1 child 1 mismatch").  An llmformat-v6 student is trained to
+    write these itself, before its accept/reject line; the parser skips them like every note.  They
+    are part of the label (the oracle's own walk through its rules, as the decision is), never of
+    the prompt: nothing gives them to the student at serving time.  For an accepted event the last
+    line lists the health questions whose answers go to the carrier."""
+    out = []
+
+    def step(text, ok=True):
+        out.append("#%d %s" % (len(out) + 1, text))
+        return ok
+    missing = [k for k in uc.required if not ev.get(k)]
+    if not step("required " + ("missing " + " ".join(missing) if missing else "ok"), not missing):
+        return out
+    product = uc.codemaps["product"].get(ev.get("product"))
+    sold = product in reader.products
+    if not step("product %s %s" % (ev.get("product"), "ok" if sold else "not sold"), sold):
+        return out
+    pid, plan = reader.plan_for(ev.get("plan"))
+    known = plan is not None and plan["type"] == product
+    if not step("plan %s %s" % (ev.get("plan"), "ok" if known else "unknown"), known):
+        return out
+    late = not (ev.get("hire_date") and mdy(ev["eff"]) < mdy(ev["hire_date"]))
+    if not step("eff %s hire" % ("on or after" if late else "before"), late):
+        return out
+    deps = ev.get("dependents") or []
+    sp = sum(1 for d in deps if d.get("rel") == "SP")
+    ch = sum(1 for d in deps if d.get("rel") == "CH")
+    fits = {"EE": sp == 0 and ch == 0, "ES": sp == 1 and ch == 0,
+            "EC": sp == 0 and ch >= 1, "FAM": sp == 1 and ch >= 1}.get(ev.get("tier"), False)
+    fits = fits and uc.codemaps["tier"].get(ev.get("tier")) in plan["tiers"]
+    if not step("tier %s spouse %d child %d %s" % (ev.get("tier"), sp, ch, "ok" if fits else "mismatch"), fits):
+        return out
+    eff = mdy(ev["eff"])
+    ages = [age_on(mdy(d["dob"]), eff) for d in deps if d.get("rel") == "CH" and d.get("dob")]
+    limit = plan["max_child_age"]
+    young = limit is None or all(a <= limit for a in ages)
+    if not step("child ages %s limit %s %s" % (" ".join(map(str, ages)) or "none", limit if limit is not None else "none",
+                                               "ok" if young else "over"), young):
+        return out
+    keep = [a["q"] for a in ev.get("health_answers") or [] if a["q"] in plan["questions"]]
+    step("answers " + (" ".join(keep) or "none"))
+    return out
+
+
 # ---------------------------------------------------------------- focus events (LLM training)
 FOCUS_KINDS = ("child_age", "hire", "two_reasons", "health")
 

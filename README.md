@@ -94,7 +94,10 @@ stays. Neither passes the gate. The misses that remain are decisions that go aga
 the model's own prompt, which points at the size of a 135M model, not at missing information; the
 next step tried was a larger base. SmolLM2-360M on v5 for Acme Mutual got 14/22 tests and 58% in its
 first round and 12/22 and 53% in its second, with a training loss that stopped falling; at about
-eight hours a round on a CPU it is not a practical route here, so the 135M models stay published. `agent.md` has the details.
+eight hours a round on a CPU it is not a practical route here, so the 135M models stay published.
+**llmformat-v6** is the current attempt: the model writes each rule check in order, ending at the
+first that fails, before its accept/reject line (`docs/HOW-TO-TEST.md` 10.1); both enrollment models
+are being retrained on it. `agent.md` has the details.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
