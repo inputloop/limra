@@ -49,13 +49,16 @@ echo "models: $(curl -s -H "Authorization: Bearer $KEY" "http://127.0.0.1:$P/v1/
 export DREAMREADER_API_KEY="$KEY"
 rc=0
 for r in $READERS; do
-  [ -d "$LLM/merged-$r" ] || continue
+  [ -d "$LLM/merged-$r" ] || [ -f "$LLM/$r.gguf" ] || continue
   m="$SLUG-llm-$(echo "$r" | tr 'A-Z' 'a-z'):v1"
   RD=${LLM_REPORTS:+$LLM_REPORTS/$r}; RD=${RD:-proofs/$UCID/$r/llm}
   echo "== eval-dream $r via $m (holdout $N)"
+  t0=$(date +%s)
   if ! python3 -m ldexforge --usecase "$UCX" eval-dream --reader "$r" --model "$m" --dreamreader "http://127.0.0.1:$P" \
        --holdout "$N" --report "$RD/eval.json" > "$T/eval" 2>&1; then rc=1; fi
   tail -n 3 "$T/eval"
+  NT=$(python3 -c 'import sys;from ldexforge.spec import UseCase;print(len(UseCase(sys.argv[1]).tests))' "$UCX")
+  echo "timing: $((NT + N)) events in $(( $(date +%s) - t0 )) s, one at a time, $(nproc) CPU threads" | tee "$RD/timing.txt"
 done
 echo "== dreamreader log"; sed 's/^\[[0-9:]*\] //' "$T/se" | sed "s#$T#T#g; s#port [0-9]*#port P#g" | head -20
 exit $rc
