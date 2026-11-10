@@ -384,6 +384,15 @@ and most holdout misses, are a rejection accepted), so it is under-trained, not 
 step the 360M sees about a third of the data the 135M did in the same time. Round 1 (`FOCUS=1500`,
 `PER_FAILURE=6`, 360 min) follows.
 
+Round 1 (search: 8/22 tests and 41/100 dev wrong; 12,677 examples, 652 steps): **12/22, 53%**, worse,
+and now with 7 PHI leaks and 21 minimum-necessary problems (health answers copied for plans that do
+not ask them) on top of the accepted rejections. The training loss sat at 0.022 from step 200 to the
+end (the 135M reaches 0.004 with the same settings), so the adapter stopped learning; more rounds of
+the same would not help. Stopped here. In about 14 hours of CPU the 360M reached roughly where the
+135M was after its first rounds, as it did on Orbit (see "Where both bases stop"). On this machine the
+larger base is not a practical lever: it would need a GPU, or different settings (lower decision
+weight, higher rank or full fine-tuning) tried at a cost of about 8 hours a round.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
