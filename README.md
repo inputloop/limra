@@ -92,7 +92,9 @@ its one miss is a rejection that names the second of two reasons that apply. Nor
 rounds reached 22/22 with 98% and 97%, no better than its published v4 model (99%), so that one
 stays. Neither passes the gate. The misses that remain are decisions that go against facts stated in
 the model's own prompt, which points at the size of a 135M model, not at missing information; the
-next step is a larger base. `agent.md` has the details.
+next step is a larger base. SmolLM2-360M on v5 is in training for Acme Mutual: its first round, cut
+short of one pass over the data, got 14/22 tests and 58%, mostly rejections it accepted; more rounds
+follow. `agent.md` has the details.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|

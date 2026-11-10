@@ -376,6 +376,14 @@ root; HOLD00071 and HOLD00074 name TierDependentMismatch where DependentOverAge 
 moved Acme by one event and Northwind by none. Next lever: a larger base (SmolLM2-360M is in
 `build/hf/`), started on v5 with focus events.
 
+**SmolLM2-360M on v5 (Acme, `build/llm-360v5/ACME-MUTUAL`).** Round 0 (rank 64, lr 2e-4, CTX 2400,
+decision weight 15, 10,000 examples, 360 min; killed by a container restart at step 157 and resumed
+with `FROM_ADAPTER` and a new `SEED`, about 710 steps in all, under one epoch): **14/22, 58%**, one
+XSD and three conformance problems. It accepts most events it should reject (6 of the 8 failed tests,
+and most holdout misses, are a rejection accepted), so it is under-trained, not stuck: at 23-37 s a
+step the 360M sees about a third of the data the 135M did in the same time. Round 1 (`FOCUS=1500`,
+`PER_FAILURE=6`, 360 min) follows.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
