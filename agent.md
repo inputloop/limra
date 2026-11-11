@@ -401,6 +401,20 @@ misses left: reason order (HOLD00018) and decisions against a stated fact. Resum
 and round 10 v5 adapters, `FORMAT=llmformat-v6 FOCUS=1500 LR=2e-4 MINUTES=300`, two at once with
 `run-round.sh`, gated by `gate-rounds.sh` at 100; a 100% is re-gated at 300 before it counts.
 
+Result: Acme round 20 **21/22, 97%**, Northwind round 11 **22/22, 99%** (equal to its published v4
+model), no payload problems; training loss about 0.002 by the end. HOLD00018, Acme's miss in every
+round since 13, is right. Reading what the served models wrote on each miss (a script like
+`llm_engine.generate` on the GGUF) showed three things the first step lines left implicit:
+- T14 (Acme): steps right through `#6 child ages 27 limit 25 over`, then R, then the remark named the
+  tier reason. The failing step did not name the reason.
+- HOLD00033, HOLD00072 (Acme): `#6 child ages 28 4 limit 25 ok`. A list of ages against a limit in
+  one line, and the conclusion was wrong.
+- HOLD00051 (Northwind): `#5 tier FAM spouse 1 child 0 ok`. Counts right, what FAM needs not stated.
+- HOLD00006 (Acme): one birth year copied wrong in a four-dependent list (2004 written 2000); noise.
+So the steps were revised in place (no published model uses v6): the failing step ends with the
+reason name, step 5 states what the tier needs beside what the event has, and step 6 compares each
+child's age with the limit (`18<=25 29>25`). Rounds 21 and 12 retrain on that (same settings, 240 min).
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

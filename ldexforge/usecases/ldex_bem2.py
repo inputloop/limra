@@ -580,46 +580,64 @@ def prompt_context(uc, reader, ev):
 
 
 # ---------------------------------------------------------------- LLM decision steps (llmformat-v6)
+TIER_NEEDS = {"EE": "spouse 0 child 0", "ES": "spouse 1 child 0", "EC": "spouse 0 child 1+", "FAM": "spouse 1 child 1+"}
+
+
 def decision_steps(uc, reader, ev):
     """The checks behind the decision, one line each in the order the rules apply, ending at the
-    first that fails ("#5 tier EC spouse 1 child 1 mismatch").  An llmformat-v6 student is trained to
-    write these itself, before its accept/reject line; the parser skips them like every note.  They
-    are part of the label (the oracle's own walk through its rules, as the decision is), never of
-    the prompt: nothing gives them to the student at serving time.  For an accepted event the last
-    line lists the health questions whose answers go to the carrier."""
+    first that fails, which also names the reject reason
+    ("#5 tier FAM needs spouse 1 child 1+ has spouse 1 child 0 mismatch TierDependentMismatch").
+    An llmformat-v6 student is trained to write these itself, before its accept/reject line; the
+    parser skips them like every note.  They are part of the label (the oracle's own walk through
+    its rules, as the decision is), never of the prompt: nothing gives them to the student at
+    serving time.  Each line spells out what it compares (what the tier needs against what the
+    event has, every child's age against the limit), because a student that wrote only the
+    conclusion got the comparison wrong.  For an accepted event the last line lists the health
+    questions whose answers go to the carrier."""
     out = []
 
-    def step(text, ok=True):
-        out.append("#%d %s" % (len(out) + 1, text))
-        return ok
+    def step(text, reason=None):
+        out.append("#%d %s %s" % (len(out) + 1, text, reason or "ok"))
+        return not reason
     missing = [k for k in uc.required if not ev.get(k)]
-    if not step("required " + ("missing " + " ".join(missing) if missing else "ok"), not missing):
+    if not step("required" + (" missing " + " ".join(missing) if missing else ""), missing and "MissingRequired"):
         return out
     product = uc.codemaps["product"].get(ev.get("product"))
     sold = product in reader.products
-    if not step("product %s %s" % (ev.get("product"), "ok" if sold else "not sold"), sold):
+    if not step("product %s%s" % (ev.get("product"), "" if sold else " not sold"), not sold and "UnsupportedProduct"):
         return out
     pid, plan = reader.plan_for(ev.get("plan"))
     known = plan is not None and plan["type"] == product
-    if not step("plan %s %s" % (ev.get("plan"), "ok" if known else "unknown"), known):
+    if not step("plan %s%s" % (ev.get("plan"), "" if known else " unknown"), not known and "UnknownPlan"):
         return out
-    late = not (ev.get("hire_date") and mdy(ev["eff"]) < mdy(ev["hire_date"]))
-    if not step("eff %s hire" % ("on or after" if late else "before"), late):
+    early = bool(ev.get("hire_date")) and mdy(ev["eff"]) < mdy(ev["hire_date"])
+    if not step("eff %s hire" % ("before" if early else "on or after"), early and "EffectiveBeforeHire"):
         return out
     deps = ev.get("dependents") or []
     sp = sum(1 for d in deps if d.get("rel") == "SP")
     ch = sum(1 for d in deps if d.get("rel") == "CH")
+    tier = ev.get("tier")
     fits = {"EE": sp == 0 and ch == 0, "ES": sp == 1 and ch == 0,
-            "EC": sp == 0 and ch >= 1, "FAM": sp == 1 and ch >= 1}.get(ev.get("tier"), False)
-    fits = fits and uc.codemaps["tier"].get(ev.get("tier")) in plan["tiers"]
-    if not step("tier %s spouse %d child %d %s" % (ev.get("tier"), sp, ch, "ok" if fits else "mismatch"), fits):
+            "EC": sp == 0 and ch >= 1, "FAM": sp == 1 and ch >= 1}.get(tier, False)
+    offered = uc.codemaps["tier"].get(tier) in plan["tiers"]
+    text = "tier %s needs %s has spouse %d child %d" % (tier, TIER_NEEDS.get(tier, "unknown"), sp, ch)
+    if fits and not offered:
+        text += " not in plan"
+    elif not fits:
+        text += " mismatch"
+    if not step(text, not (fits and offered) and "TierDependentMismatch"):
         return out
     eff = mdy(ev["eff"])
     ages = [age_on(mdy(d["dob"]), eff) for d in deps if d.get("rel") == "CH" and d.get("dob")]
     limit = plan["max_child_age"]
-    young = limit is None or all(a <= limit for a in ages)
-    if not step("child ages %s limit %s %s" % (" ".join(map(str, ages)) or "none", limit if limit is not None else "none",
-                                               "ok" if young else "over"), young):
+    if limit is None:
+        text, over = "child ages %s no limit" % (" ".join(map(str, ages)) or "none"), False
+    else:
+        over = any(a > limit for a in ages)
+        text = "child ages %s" % (" ".join("%d%s%d" % (a, ">" if a > limit else "<=", limit) for a in ages) or "none")
+        if over:
+            text += " over"
+    if not step(text, over and "DependentOverAge"):
         return out
     keep = [a["q"] for a in ev.get("health_answers") or [] if a["q"] in plan["questions"]]
     step("answers " + (" ".join(keep) or "none"))

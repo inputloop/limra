@@ -95,8 +95,6 @@ class Official(unittest.TestCase):
         from ldexforge import llmformat
         plugin = self.uc.plugin
         v5, v6 = llmformat.Codebook(self.uc, "llmformat-v5"), llmformat.Codebook(self.uc, "llmformat-v6")
-        by_check = {"required": "MissingRequired", "product": "UnsupportedProduct", "plan": "UnknownPlan",
-                    "eff": "EffectiveBeforeHire", "tier": "TierDependentMismatch", "child": "DependentOverAge"}
         seen = set()
         evs = plugin.corpus(8, 400, "S")
         for r in self.uc.readers:
@@ -104,20 +102,29 @@ class Official(unittest.TestCase):
                 steps = plugin.decision_steps(self.uc, r, ev)
                 reason = plugin.reject_reason(self.uc, r, ev)
                 self.assertEqual([s.split(" ")[0] for s in steps], ["#%d" % i for i in range(1, len(steps) + 1)])
-                last = steps[-1].split(" ")[1]
+                for s in steps[:-1]:
+                    self.assertTrue(s.endswith(" ok"), s)
                 if reason:
-                    self.assertEqual(by_check[last], reason, steps)
+                    self.assertTrue(steps[-1].endswith(" " + reason), steps)
                     seen.add(reason)
                 else:
-                    self.assertEqual((len(steps), last), (7, "answers"))
-                for s in steps[:-1]:
-                    self.assertTrue(s.endswith(" ok") or " hire" in s, s)
+                    self.assertEqual(len(steps), 7)
+                    self.assertTrue(steps[-1].startswith("#7 answers ") and steps[-1].endswith(" ok"))
+                tier = next((s for s in steps if s.startswith("#5 ")), None)
+                if tier and ev.get("tier") in plugin.TIER_NEEDS:
+                    need, has = tier.split(" needs ")[1].split(" has ")
+                    has = " ".join(has.split(" ")[:4])
+                    fits = need.replace("1+", has.split(" ")[3] if has.split(" ")[3] != "0" else "1+") == has
+                    self.assertEqual(fits, " mismatch" not in tier, tier)
+                kids = next((s for s in steps if s.startswith("#6 ")), None)
+                if kids:
+                    self.assertEqual(">" in kids, kids.endswith("DependentOverAge"), kids)
                 rec = forge.map_event(self.uc, r, ev)
                 text = v6.to_text(rec, ev, r)
                 self.assertEqual([l for l in text.split("\n") if l not in steps], v5.to_text(rec, ev).split("\n"))
                 self.assertEqual(v6.prompt(r, ev), v5.prompt(r, ev))
                 self.assertFalse(any(s in v6.prompt(r, ev) for s in steps))
-        self.assertEqual(seen, set(by_check.values()))
+        self.assertEqual(seen, set(plugin.REMARK) | {"MissingRequired"})
         with self.assertRaises(ValueError):
             v6.to_text(rec, ev)
 
