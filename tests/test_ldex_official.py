@@ -128,6 +128,40 @@ class Official(unittest.TestCase):
         with self.assertRaises(ValueError):
             v6.to_text(rec, ev)
 
+    def test_v7_steps_are_the_only_notes(self):
+        """llmformat-v7: no v3/v4 notes; the steps show the values they compare; the prompt adds the
+        plan's guaranteed-issue amount and nothing from the steps; the record still round-trips."""
+        from ldexforge import llmformat
+        plugin = self.uc.plugin
+        v5, v7 = llmformat.Codebook(self.uc, "llmformat-v5"), llmformat.Codebook(self.uc, "llmformat-v7")
+        kinds = set()
+        for r in self.uc.readers:
+            for ev in plugin.corpus(8, 400, "S") + plugin.focus_events(self.uc, r, 3, 200, "Q"):
+                rec = forge.map_event(self.uc, r, ev)
+                text = v7.to_text(rec, ev, r)
+                notes = [l for l in text.split("\n") if l.startswith("#")]
+                self.assertEqual(notes, plugin.decision_steps(self.uc, r, ev, True))
+                self.assertEqual(xmlio.canon(v7.from_text(text)), xmlio.canon(rec))
+                self.assertLess(len(text), len(v5.to_text(rec, ev)) + 400)
+                p = v7.prompt(r, ev)
+                self.assertFalse(any(n in p for n in notes))
+                plan = r.plan_for(ev.get("plan"))[1]
+                self.assertEqual("guaranteed issue" in p, plan is not None)
+                reason = plugin.reject_reason(self.uc, r, ev)
+                self.assertEqual(notes[-1].endswith(" " + reason) if reason else notes[-1].startswith("#8 answers "), True)
+                for n in notes:
+                    if n.startswith("#4 eff ") and ev.get("hire_date"):
+                        self.assertEqual(" < " in n, n.endswith("EffectiveBeforeHire"))
+                    if n.startswith("#7 amount "):
+                        kinds.add(n.split(" ")[-2] if "pended" not in n else "pended")
+                        f = rec["fields"]
+                        self.assertEqual("pended" in n, any(k.endswith("ElectedBenefitAmount") for k in f), n)
+                        if "pended" in n:
+                            self.assertIn("benefit %s elected %s" % (
+                                next(v for k, v in f.items() if k.endswith("/BenefitAmount")),
+                                next(v for k, v in f.items() if k.endswith("ElectedBenefitAmount"))), n)
+        self.assertTrue({"pended", "full", "none"} <= kinds, kinds)
+
     def test_v5_prompt_context(self):
         """llmformat-v5 adds reader facts after the event in the prompt (from the event and the BCM
         only); earlier formats' prompts are unchanged, and the target is v4's."""

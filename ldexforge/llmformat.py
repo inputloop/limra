@@ -4,6 +4,10 @@ Prompt:  "@<READER>\\n<event as compact JSON>\\n=>\\n"
 Target:  "A" or "R" on the first line (accept or reject root), then one "code=value" line per
          leaf in model order, then one line per group item: "<group code>:<code>=<value>;...".
 
+llmformat-v7 is v6 without the v3 and v4 notes: the steps are the only notes, and each shows the
+values it compares (the hire check both dates, an amount check the plan's guaranteed-issue amount,
+which the prompt now states).  A v6 student wrote some 20 note lines of date arithmetic that no rule
+needed once ages were in the prompt, and its remaining misses were slips inside those lines.
 llmformat-v6 is v5 with the decision written out: before its A or R line the model writes the
 plugin's decision_steps, one "#n check outcome" line per rule in the order the rules apply, ending at
 the first that fails.  They are in the target, so the model writes them itself and nothing supplies
@@ -24,7 +28,8 @@ still has to produce every value itself, constants included.
 import json
 
 
-FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3", "llmformat-v4", "llmformat-v5", "llmformat-v6")
+FORMATS = ("llmformat-v1", "llmformat-v2", "llmformat-v3", "llmformat-v4", "llmformat-v5", "llmformat-v6",
+           "llmformat-v7")
 
 
 def _suffixes(paths):
@@ -53,8 +58,9 @@ class Codebook:
         named = version != "llmformat-v1"
         self.notes = version in ("llmformat-v3", "llmformat-v4", "llmformat-v5", "llmformat-v6")
         self.date_notes = version in ("llmformat-v4", "llmformat-v5", "llmformat-v6")
-        self.context = version in ("llmformat-v5", "llmformat-v6")
-        self.steps = version == "llmformat-v6"
+        self.context = version in ("llmformat-v5", "llmformat-v6", "llmformat-v7")
+        self.steps = version in ("llmformat-v6", "llmformat-v7")
+        self.full = version == "llmformat-v7"       # steps carry every comparison; no other notes
         prof = uc.profile
         self.roots = {"A": prof.accept_root, "R": prof.reject_root}
         self.groups = {}
@@ -85,6 +91,8 @@ class Codebook:
         if not self.context:
             return prompt(reader.id, ev)
         ctx = getattr(self.uc.plugin, "prompt_context", None)
+        if self.full:
+            ctx = getattr(self.uc.plugin, "prompt_context_full", ctx)
         return prompt(reader.id, ev, ctx(self.uc, reader, ev) if ctx else ())
 
     def to_text(self, record, ev=None, reader=None):
@@ -98,7 +106,8 @@ class Codebook:
             if reader is None:
                 raise ValueError("llmformat-v6 writes the reader's decision steps: pass reader")
             steps = getattr(self.uc.plugin, "decision_steps", None)
-            lines += steps(self.uc, reader, ev) if steps else []
+            if steps:
+                lines += steps(self.uc, reader, ev, True) if self.full else steps(self.uc, reader, ev)
         lines.append(tag)
         for (root, code) in self.order:
             path = self.fields[(root, code)]

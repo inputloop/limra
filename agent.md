@@ -415,6 +415,20 @@ So the steps were revised in place (no published model uses v6): the failing ste
 reason name, step 5 states what the tier needs beside what the event has, and step 6 compares each
 child's age with the limit (`18<=25 29>25`). Rounds 21 and 12 retrain on that (same settings, 240 min).
 
+Result: Northwind round 12 **21/22, 100/100 holdout** (its first clean holdout; T13 wrote
+`#5 tier EE needs spouse 0 child 0 has spouse 1 child 0 ok`), Acme round 21 **20/22, 93%** with three
+conformance problems, worse. Acme's misses were of new kinds: an elected amount written where nothing
+was pended (T05 and three holdout events: the plan's guaranteed-issue amount is in no input), a
+runaway repeat of one digit inside a date note (T19), a v4 note with the wrong age and a child
+dropped from the age list (HOLD00061), `19<=25 over` (HOLD00079), a dependent's notes skipped
+(HOLD00043). Most are slips inside the 20-odd v3/v4 note lines, which ask for date arithmetic no
+rule needs now that ages are in the prompt.
+
+**llmformat-v7 (Acme round 22 from the round 20 adapter, Northwind round 13).** v6 without the v3/v4
+notes; the steps show what they compare (hire check with both dates, a new amount step); the plan
+line in the prompt states the guaranteed-issue amount (`prompt_context_full`). Targets are 22%
+shorter. `FORMAT=llmformat-v7 FOCUS=1500 LR=2e-4 MINUTES=300`, two at once, gate at 100.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

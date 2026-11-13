@@ -551,6 +551,16 @@ def batch_events(seed, n_employees, prefix="BT"):
 
 
 # ---------------------------------------------------------------- LLM prompt context (llmformat-v5)
+def prompt_context_full(uc, reader, ev):
+    """prompt_context plus the plan's guaranteed-issue amount (llmformat-v7): a v6 student had to
+    remember each plan's amount limit, and wrote an elected amount where nothing was pended."""
+    out = prompt_context(uc, reader, ev)
+    pid, plan = reader.plan_for(ev.get("plan"))
+    if plan is not None:
+        out[0] += "; guaranteed issue %s" % (plan["gi"] if plan["gi"] is not None else "none")
+    return out
+
+
 def prompt_context(uc, reader, ev):
     """Facts for an LLM student's prompt (llmformat-v5), from the event and the reader's BCM only:
     each dependent's relationship and whole-year age on the effective date, and for the plan the
@@ -583,7 +593,7 @@ def prompt_context(uc, reader, ev):
 TIER_NEEDS = {"EE": "spouse 0 child 0", "ES": "spouse 1 child 0", "EC": "spouse 0 child 1+", "FAM": "spouse 1 child 1+"}
 
 
-def decision_steps(uc, reader, ev):
+def decision_steps(uc, reader, ev, full=False):
     """The checks behind the decision, one line each in the order the rules apply, ending at the
     first that fails, which also names the reject reason
     ("#5 tier FAM needs spouse 1 child 1+ has spouse 1 child 0 mismatch TierDependentMismatch").
@@ -593,7 +603,8 @@ def decision_steps(uc, reader, ev):
     serving time.  Each line spells out what it compares (what the tier needs against what the
     event has, every child's age against the limit), because a student that wrote only the
     conclusion got the comparison wrong.  For an accepted event the last line lists the health
-    questions whose answers go to the carrier."""
+    questions whose answers go to the carrier.  With full=True (llmformat-v7, which has no other
+    notes) the hire check shows both dates and an amount check comes before the answers."""
     out = []
 
     def step(text, reason=None):
@@ -611,7 +622,11 @@ def decision_steps(uc, reader, ev):
     if not step("plan %s%s" % (ev.get("plan"), "" if known else " unknown"), not known and "UnknownPlan"):
         return out
     early = bool(ev.get("hire_date")) and mdy(ev["eff"]) < mdy(ev["hire_date"])
-    if not step("eff %s hire" % ("before" if early else "on or after"), early and "EffectiveBeforeHire"):
+    if full and ev.get("hire_date"):
+        text = "eff %s %s hire %s" % (ev["eff"], "<" if early else ">=", ev["hire_date"])
+    else:
+        text = "eff %s hire" % ("before" if early else "on or after")
+    if not step(text, early and "EffectiveBeforeHire"):
         return out
     deps = ev.get("dependents") or []
     sp = sum(1 for d in deps if d.get("rel") == "SP")
@@ -639,6 +654,16 @@ def decision_steps(uc, reader, ev):
             text += " over"
     if not step(text, over and "DependentOverAge"):
         return out
+    if full:
+        amount, gi = ev.get("amount"), plan["gi"]
+        if amount is None:
+            step("amount none")
+        elif gi is None:
+            step("amount %d no limit" % amount)
+        elif amount > gi:
+            step("amount %d>%d pended, benefit %d elected %d" % (amount, gi, gi, amount))
+        else:
+            step("amount %d<=%d in full" % (amount, gi))
     keep = [a["q"] for a in ev.get("health_answers") or [] if a["q"] in plan["questions"]]
     step("answers " + (" ".join(keep) or "none"))
     return out
