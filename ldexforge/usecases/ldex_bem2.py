@@ -664,8 +664,13 @@ def decision_steps(uc, reader, ev, full=False):
             step("amount %d>%d pended, benefit %d elected %d" % (amount, gi, gi, amount))
         else:
             step("amount %d<=%d in full" % (amount, gi))
-    keep = [a["q"] for a in ev.get("health_answers") or [] if a["q"] in plan["questions"]]
-    step("answers " + (" ".join(keep) or "none"))
+    answers = [a["q"] for a in ev.get("health_answers") or []]
+    keep = [q for q in answers if q in plan["questions"]]
+    if full:        # each answer against the plan's questions: one left implicit was copied through
+        step("answers " + (" ".join("%s %s" % (q, "kept" if q in plan["questions"] else "dropped")
+                                    for q in answers) or "none"))
+    else:
+        step("answers " + (" ".join(keep) or "none"))
     return out
 
 

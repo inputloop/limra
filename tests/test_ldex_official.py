@@ -158,6 +158,14 @@ class Official(unittest.TestCase):
                 for n in notes:
                     if n.startswith("#4 eff ") and ev.get("hire_date"):
                         self.assertEqual(" < " in n, n.endswith("EffectiveBeforeHire"))
+                    if n.startswith("#8 answers "):
+                        qa = [k for k in rec["groups"] if k.endswith("CoverageQuestionAnswer[]")]
+                        sent = [i["QuestionIdentifier"] for k in qa for i in rec["groups"][k]]
+                        words = n.split(" ")[2:-1]
+                        self.assertEqual([q for q, w in zip(words[::2], words[1::2]) if w == "kept"], sent, n)
+                        self.assertEqual(len(words) // 2 if words != ["none"] else 0,
+                                         len(ev.get("health_answers") or []), n)
+                        kinds.add("dropped" if "dropped" in words else "answers")
                     if n.startswith("#7 amount "):
                         kinds.add(n.split(" ")[-2] if "pended" not in n else "pended")
                         f = rec["fields"]
@@ -166,7 +174,7 @@ class Official(unittest.TestCase):
                             self.assertIn("benefit %s elected %s" % (
                                 next(v for k, v in f.items() if k.endswith("/BenefitAmount")),
                                 next(v for k, v in f.items() if k.endswith("ElectedBenefitAmount"))), n)
-        self.assertTrue({"pended", "full", "none"} <= kinds, kinds)
+        self.assertTrue({"pended", "full", "none", "dropped", "answers"} <= kinds, kinds)
 
     def test_v5_prompt_context(self):
         """llmformat-v5 adds reader facts after the event in the prompt (from the event and the BCM
