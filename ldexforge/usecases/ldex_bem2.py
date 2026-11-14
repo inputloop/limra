@@ -670,7 +670,7 @@ def decision_steps(uc, reader, ev, full=False):
 
 
 # ---------------------------------------------------------------- focus events (LLM training)
-FOCUS_KINDS = ("child_age", "hire", "two_reasons", "health")
+FOCUS_KINDS = ("child_age", "hire", "two_reasons", "health", "tier", "ids")
 
 
 def _clean(uc, reader, rng, prefix, n, need=None):
@@ -710,7 +710,11 @@ def focus_events(uc, reader, seed, n, prefix):
       hire         an effective date from two days before to two days after the hire date;
       two_reasons  two faults at once, so the reject reason is whichever the rules check first;
       health       critical-illness answers to a mix of questions the plan asks and does not ask
-                   (only the asked ones may reach the carrier)."""
+                   (only the asked ones may reach the carrier);
+      tier         every mix of spouse and children against a tier that fits it (half) or does not;
+      ids          dependents and coverage with hyphenated IDs that share a stem ("D-KM07-2"), which
+                   a student trained only on "D123456" cut short or dropped from a list;
+    hire dates are also drawn weeks or months either side of the effective date."""
     rng = random.Random(seed)
     kinds = [k for k in FOCUS_KINDS if k != "health" or any(p["questions"] for p in reader.plans.values())]
     out = []
@@ -733,7 +737,8 @@ def focus_events(uc, reader, seed, n, prefix):
             _add_child(ev, rng, dob)
         elif kind == "hire":
             ev, plan = _clean(uc, reader, rng, prefix, i)
-            ev["hire_date"] = _mdy(mdy(ev["eff"]) + dt.timedelta(days=rng.randint(-2, 2)))
+            days = rng.randint(-2, 2) if rng.random() < 0.5 else rng.choice([-1, 1]) * rng.randint(20, 300)
+            ev["hire_date"] = _mdy(mdy(ev["eff"]) + dt.timedelta(days=days))
         elif kind == "two_reasons":
             ev, plan = _clean(uc, reader, rng, prefix, i, lambda e, p: p["max_child_age"] is not None)
             if rng.random() < 0.4:                  # the pair students confuse: tier is checked first
@@ -744,6 +749,22 @@ def focus_events(uc, reader, seed, n, prefix):
             order = ["over_age", "unknown_plan", "before_hire", "tier", "missing"]  # tier after a child is added,
             for k in sorted(pair, key=order.index):                                # a blanked date last
                 _fault(ev, plan, rng, k)
+        elif kind == "tier":
+            ev, plan = _clean(uc, reader, rng, prefix, i)
+            eff = mdy(ev["eff"])
+            sp, ch = rng.randint(0, 1), rng.choice([0, 0, 1, 2])
+            ev["dependents"] = [dict(_person(rng, ev["last"], _date(rng, 1960, 2002)), rel="SP",
+                                     id="D%06d" % rng.randint(1, 999999)) for _ in range(sp)]
+            ev["dependents"] += [dict(_person(rng, ev["last"], _child_dob(rng, eff, rng.randint(0, 20))), rel="CH",
+                                      id="D%06d" % rng.randint(1, 999999)) for _ in range(ch)]
+            fits = {(0, False): "EE", (1, False): "ES", (0, True): "EC", (1, True): "FAM"}[(sp, ch > 0)]
+            ev["tier"] = fits if rng.random() < 0.5 else rng.choice([t for t in ["EE", "ES", "EC", "FAM"] if t != fits])
+        elif kind == "ids":
+            ev, plan = _clean(uc, reader, rng, prefix, i, lambda e, p: len(e["dependents"]) >= 2)
+            tag = "".join(rng.choice("ABFGJKMNPQRVWXYZ") for _ in range(2)) + "%02d" % rng.randint(0, 99)
+            for k, d in enumerate(ev["dependents"], 1):
+                d["id"] = "D-%s-%d" % (tag, k)
+            ev["coverage_id"] = "CV-" + tag
         else:
             ev, plan = _clean(uc, reader, rng, prefix, i, lambda e, p: bool(p["questions"]))
             ev["health_answers"] = [{"id": "QA%05d" % rng.randint(0, 99999), "q": q, "a": rng.choice("YN")}

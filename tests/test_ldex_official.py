@@ -85,7 +85,13 @@ class Official(unittest.TestCase):
             self.assertEqual(lab[("two_reasons", "accept")], 0)
             self.assertGreater(lab[("two_reasons", "TierDependentMismatch")], 0)
             self.assertEqual("health" in kinds, r is self.acme)
-        evs = p.focus_events(self.uc, self.acme, 7, 200, "FZ")[3::4]
+            n = sum(v for (k, _), v in lab.items() if k == "tier")
+            self.assertTrue(0.3 < lab[("tier", "TierDependentMismatch")] / n < 0.7, lab)
+            self.assertEqual(sum(v for (k, x), v in lab.items() if k == "ids" and x != "accept"), 0)
+            ids = [ev for i, ev in enumerate(evs) if kinds[i % len(kinds)] == "ids"]
+            self.assertTrue(all(d["id"].startswith("D-") and c["id"] == d["id"]
+                                for ev in ids for d, c in zip(ev["dependents"], ev["covered"][1:])))
+        evs = p.focus_events(self.uc, self.acme, 7, 200, "FZ")[3::6]
         asked = [sum(a["q"] in self.acme.plan_for(e["plan"])[1]["questions"] for a in e["health_answers"]) for e in evs]
         self.assertTrue(any(n < len(e["health_answers"]) for n, e in zip(asked, evs)))
 

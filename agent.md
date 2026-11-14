@@ -429,6 +429,20 @@ notes; the steps show what they compare (hire check with both dates, a new amoun
 line in the prompt states the guaranteed-issue amount (`prompt_context_full`). Targets are 22%
 shorter. `FORMAT=llmformat-v7 FOCUS=1500 LR=2e-4 MINUTES=300`, two at once, gate at 100.
 
+Result: Acme round 22 **21/22, 100/100 holdout** (its first clean holdout), Northwind round 13
+**19/22, 99%**; no payload problems; training loss about 0.001; a gate now takes 20 minutes, not 30.
+What the models wrote on each miss:
+- T03 (both): the hand-written test's dependents are `D-TC03-1`, `-2`, `-3`; training IDs were all
+  `D123456`. Acme wrote two of the three insured lines, Northwind wrote `D-TC03` three times.
+- T13, HOLD00051 (Northwind, third round running): `#5 tier EE needs spouse 0 child 0 has spouse 1
+  child 0 ok`. A spouse-only mismatch is rare in the corpus (a tier fault is a random other tier).
+- T12 (Northwind): `#4 eff 01/01/2027 >= hire 03/01/2027 ok`; hire focus events were all within two
+  days of the effective date.
+All three are gaps in training data, so `focus_events` gained two kinds and a wider one: `tier`
+(every mix of spouse and children against a tier that fits, half the time), `ids` (hyphenated
+dependent and coverage IDs sharing a stem), and hire dates weeks or months either side as well as
+days. Rounds 23 and 14 continue on v7 from these adapters: `FOCUS=3000 LR=1e-4 MINUTES=240`.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

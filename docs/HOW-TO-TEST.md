@@ -332,7 +332,9 @@ FORMAT=llmformat-v3 RANK=64 GC=1 sh scripts/llm/round.sh usecases/ldex-eois-ci/u
    between accept and reject, plus (with `FOCUS=N`) fresh events from the plugin's `focus_events`,
    built on the cases a model finds rare (enrollment: a child at or one past the age limit with a
    birthday within three days of the effective date, an effective date within two days of hire, two
-   rejection reasons at once, health answers to questions the plan does and does not ask). Both
+   rejection reasons at once, health answers to questions the plan does and does not ask, every mix of
+   spouse and children against a tier that fits or does not, hyphenated dependent IDs that share a
+   stem, and hire dates weeks or months either side of the effective date). Both
    sets are synthetic, labelled by the oracle, and dropped where they share a person or ID with a
    scored event.
 2. **Trains.** `train.py lora` resumes the adapter on fresh events plus every round's variants, for
