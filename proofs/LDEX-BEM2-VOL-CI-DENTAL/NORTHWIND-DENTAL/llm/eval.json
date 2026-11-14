@@ -1,14 +1,7 @@
 {
- "holdout_failures_sample": [
-  {
-   "event_id": "HOLD00017",
-   "problems": [
-    "oracle: differs from the reference mapping (root Transmission vs TransmissionResponse)"
-   ]
-  }
- ],
- "holdout_n": 100,
- "holdout_rate": 0.99,
+ "holdout_failures_sample": [],
+ "holdout_n": 300,
+ "holdout_rate": 1.0,
  "model": "ldex-bem2-vol-ci-dental-llm-northwind-dental:v1",
  "payload_problems": {
   "conformance": 0,
@@ -20,5 +13,5 @@
  "test_failures": {},
  "tests": "22/22",
  "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
- "verdict": "FAIL"
+ "verdict": "PASS"
 }

@@ -443,6 +443,14 @@ All three are gaps in training data, so `focus_events` gained two kinds and a wi
 dependent and coverage IDs sharing a stem), and hire dates weeks or months either side as well as
 days. Rounds 23 and 14 continue on v7 from these adapters: `FOCUS=3000 LR=1e-4 MINUTES=240`.
 
+**Northwind Dental passes (round 14).** 22/22 and 100/100 at the round gate, then **22/22 and 300/300**
+at the use case's own holdout (`reports/round-14-300`, 322 events in 1,884 s), no payload problems.
+Published in `proofs/` and `models/`; the adapter is kept as `adapter-NORTHWIND-DENTAL-PASS300`.
+Acme round 23: **22/22, 99%**; HOLD00012 wrote steps 1-7, skipped `#8 answers`, and copied an answer
+to HQ-STROKE, which CI-STD does not ask (PHI leak, minimum necessary). The v7 answers step now marks
+each answer (`#8 answers HQ-CANCER-10Y kept HQ-STROKE dropped ok`); Northwind's targets do not change
+(no questions). Acme round 24 runs alone (`THREADS=4 TPB=4096`, same settings) from round 23.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
