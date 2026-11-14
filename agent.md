@@ -458,6 +458,20 @@ holdout (FAIL; 322 events in 3,748 s), no payload problems. Both misses (HOLD001
 0-2, 3-31 and 32-300 days. Round 25 (`build/r25.sh`): from round 24, `FOCUS=4000 LR=5e-5 MINUTES=180`,
 alone, gate at 100 and, on a pass, at 300.
 
+**Acme Mutual passes (round 25).** 665 steps; **22/22 and 100/100**, then **22/22 and 300/300**
+(`reports/round-25-300`, 322 events in 3,640 s), no payload problems. Published in `proofs/` and
+`models/`; adapter kept as `adapter-ACME-MUTUAL-PASS300`. All four LLM students (Orbit, Beacon,
+Northwind, Acme) now pass their use case's gate at the full holdout.
+
+What got enrollment from 99% to a pass, in order: (1) v6/v7 decision steps, so the model writes each
+rule check before deciding; (2) dropping the v3/v4 notes, which asked for arithmetic no rule needed
+and were where the slips were; (3) every carrier fact a rule needs in the prompt (age limit,
+questions, guaranteed-issue amount); (4) after each gate, reading what the served model wrote on
+every miss (`build/diag.py`: run the GGUF on the event, show the first line that differs from the
+oracle's target) and adding focus events for exactly that case. Step 4 found things no aggregate
+score showed: hand-written test IDs in a style the corpus never used, a comparison that only failed
+within one month. A 100/100 round gate was followed by 298/300 once; always re-gate at 300.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

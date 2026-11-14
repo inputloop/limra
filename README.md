@@ -65,8 +65,8 @@ comparison notes, served by DreamReader through llama.cpp, gets **all 20 tests a
 events exactly right**, with no schema, conformance, PHI or minimum-necessary problem. That is the use
 case's own gate, the same one the reference student meets.
 
-**Acme Mutual (enrollment) is in progress**: all 22 tests and 99% of the holdout after nineteen rounds,
-not passing yet. Enrollment payloads are about five times longer than EOI ones and their rules turn on
+**Acme Mutual (enrollment)** took the longest and passes as of round 25 (see below); through round 19
+it stood at all 22 tests and 99% of the holdout. Enrollment payloads are about five times longer than EOI ones and their rules turn on
 dates, so it uses date notes as well (llmformat-v4) and a heavier loss weight on the accept/reject
 token. Its latest report also shows the gate doing its job: on one holdout event the model copied
 an answer to a health question the plan does not ask, and the gate failed it for both a PHI leak and
@@ -102,9 +102,10 @@ now passes** on v7 (`proofs/LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL/llm/`): **2
 300/300 holdout events** through DreamReader, with no schema, PHI, minimum-necessary or conformance
 problem. Getting there took reading what the served model wrote on each miss and adding the cases
 the training data lacked (hyphenated IDs, every spouse-and-children mix against each tier, hire
-dates months away). **Acme Mutual** on v7 gets all 22 tests and 298 of 300 holdout events (both misses compare an
-effective date with a hire date later in the same month); it is not passing yet and is in a further
-round, with its v5 model still the published one. `agent.md` has the details.
+dates months away). **Acme Mutual (enrollment) passes too** (`proofs/LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL/llm/`): **22/22 tests
+and 300/300 holdout events**, no payload problem, after one more round on hire dates later in the
+same month as the effective date (the two events it missed at 298/300). All four LLM students now
+pass their use case's own gate through DreamReader. `agent.md` has the details.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
