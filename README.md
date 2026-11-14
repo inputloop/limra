@@ -77,7 +77,7 @@ reader a two-round job. **Northwind Dental (enrollment)**, trained from Acme Mut
 holdout after five rounds, with no schema, PHI or minimum-necessary problem; its one holdout miss is an
 accept/reject decision. **Acme Mutual** gets **all 22 tests right and 98%** after four longer-budget rounds
 (330 minutes, 10,000 fresh events each), up from 19/22 and 79%; its two misses are one accept/reject
-decision and one rejection that names the wrong one of two reasons that apply. Neither passes; three further
+decision and one rejection that names the wrong one of two reasons that apply. Neither passed at that point; three further
 rounds (lower learning rate, a four-times-wider failure search) held both at 97-99%, so they are
 stopped there. What is left is rare cases: accept/reject decisions at a date or amount limit, which of
 two rejection reasons comes first, and (Acme) health-question answer lists. A round trained on 1,500
@@ -90,7 +90,7 @@ child age limit and health questions, and each dependent's relationship and age 
 holdout with no schema, PHI or minimum-necessary problem, its best result and the one now published;
 its one miss is a rejection that names the second of two reasons that apply. Northwind Dental's v5
 rounds reached 22/22 with 98% and 97%, no better than its published v4 model (99%), so that one
-stays. Neither passes the gate. The misses that remain are decisions that go against facts stated in
+stays. Neither passed the gate at that point. The misses that remain are decisions that go against facts stated in
 the model's own prompt, which points at the size of a 135M model, not at missing information; the
 next step tried was a larger base. SmolLM2-360M on v5 for Acme Mutual got 14/22 tests and 58% in its
 first round and 12/22 and 53% in its second, with a training loss that stopped falling; at about
