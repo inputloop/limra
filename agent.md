@@ -467,7 +467,7 @@ What got enrollment from 99% to a pass, in order: (1) v6/v7 decision steps, so t
 rule check before deciding; (2) dropping the v3/v4 notes, which asked for arithmetic no rule needed
 and were where the slips were; (3) every carrier fact a rule needs in the prompt (age limit,
 questions, guaranteed-issue amount); (4) after each gate, reading what the served model wrote on
-every miss (`build/diag.py`: run the GGUF on the event, show the first line that differs from the
+every miss (`scripts/llm/diag.py`: run the GGUF on the event, show the first line that differs from the
 oracle's target) and adding focus events for exactly that case. Step 4 found things no aggregate
 score showed: hand-written test IDs in a style the corpus never used, a comparison that only failed
 within one month. A 100/100 round gate was followed by 298/300 once; always re-gate at 300.
