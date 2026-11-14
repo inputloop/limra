@@ -719,7 +719,8 @@ def focus_events(uc, reader, seed, n, prefix):
       tier         every mix of spouse and children against a tier that fits it (half) or does not;
       ids          dependents and coverage with hyphenated IDs that share a stem ("D-KM07-2"), which
                    a student trained only on "D123456" cut short or dropped from a list;
-    hire dates are also drawn weeks or months either side of the effective date."""
+    hire dates are drawn days, weeks (often the same month) and months either side of the effective
+    date: a student compared 01/01 with 01/29 of the same year wrongly."""
     rng = random.Random(seed)
     kinds = [k for k in FOCUS_KINDS if k != "health" or any(p["questions"] for p in reader.plans.values())]
     out = []
@@ -742,7 +743,8 @@ def focus_events(uc, reader, seed, n, prefix):
             _add_child(ev, rng, dob)
         elif kind == "hire":
             ev, plan = _clean(uc, reader, rng, prefix, i)
-            days = rng.randint(-2, 2) if rng.random() < 0.5 else rng.choice([-1, 1]) * rng.randint(20, 300)
+            span = rng.choice([(0, 2), (3, 31), (32, 300)])     # days, the same month, months away
+            days = rng.choice([-1, 1]) * rng.randint(*span)
             ev["hire_date"] = _mdy(mdy(ev["eff"]) + dt.timedelta(days=days))
         elif kind == "two_reasons":
             ev, plan = _clean(uc, reader, rng, prefix, i, lambda e, p: p["max_child_age"] is not None)

@@ -451,6 +451,13 @@ to HQ-STROKE, which CI-STD does not ask (PHI leak, minimum necessary). The v7 an
 each answer (`#8 answers HQ-CANCER-10Y kept HQ-STROKE dropped ok`); Northwind's targets do not change
 (no questions). Acme round 24 runs alone (`THREADS=4 TPB=4096`, same settings) from round 23.
 
+Acme round 24: **22/22 and 100/100** at the round gate, then **22/22 and 298/300** at the use case's
+holdout (FAIL; 322 events in 3,748 s), no payload problems. Both misses (HOLD00151, HOLD00197) wrote
+`#4 eff 01/01/2027 >= hire 01/29/2027 ok`: same year and month, a later day. Hire focus events were
+0-2 days or 20-300 days either side, so a same-month gap was rare; they are now drawn in thirds from
+0-2, 3-31 and 32-300 days. Round 25 (`build/r25.sh`): from round 24, `FOCUS=4000 LR=5e-5 MINUTES=180`,
+alone, gate at 100 and, on a pass, at 300.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

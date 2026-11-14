@@ -102,9 +102,9 @@ now passes** on v7 (`proofs/LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL/llm/`): **2
 300/300 holdout events** through DreamReader, with no schema, PHI, minimum-necessary or conformance
 problem. Getting there took reading what the served model wrote on each miss and adding the cases
 the training data lacked (hyphenated IDs, every spouse-and-children mix against each tier, hire
-dates months away). **Acme Mutual** on v7 gets all 22 tests and 99 of 100 holdout events (one answer
-to a health question its plan does not ask); it is not passing yet and is in a further round, with
-its v5 model still the published one. `agent.md` has the details.
+dates months away). **Acme Mutual** on v7 gets all 22 tests and 298 of 300 holdout events (both misses compare an
+effective date with a hire date later in the same month); it is not passing yet and is in a further
+round, with its v5 model still the published one. `agent.md` has the details.
 
 | Model | Text format | Tests | Holdout |
 |---|---|---|---|
