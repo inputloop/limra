@@ -121,6 +121,22 @@ class Codebook:
                 lines.append("%s:%s" % (gc, ";".join(parts)))
         return "\n".join(lines)
 
+    def notes_for(self, ev, reader=None):
+        """Every "#" line a correct answer starts with, in order (v3/v4 notes from the event alone;
+        v6/v7 the plugin's decision steps for the reader).  A serving side can compare what the model
+        wrote with these: a difference means the model misread the event or mis-stepped a rule, so
+        the answer below it is suspect.  The comparison flags; it never corrects."""
+        lines = (comparisons(ev) + (date_comparisons(ev) if self.date_notes else [])) if self.notes else []
+        steps = getattr(self.uc.plugin, "decision_steps", None) if self.steps else None
+        if steps:
+            lines += steps(self.uc, reader, ev, True) if self.full else steps(self.uc, reader, ev)
+        return lines
+
+    @staticmethod
+    def notes_in(text):
+        """The "#" lines of a model's output, in order."""
+        return [l for l in text.strip().split("\n") if l.startswith("#")]
+
     def from_text(self, text):
         """Model text -> record.  Raises ValueError on anything malformed (the gate counts it wrong)."""
         lines = [l for l in text.strip().split("\n") if l.strip() and not l.startswith("#")]   # notes
