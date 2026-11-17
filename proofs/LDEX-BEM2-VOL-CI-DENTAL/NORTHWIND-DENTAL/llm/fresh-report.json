@@ -22,7 +22,14 @@
   "wrong_not_flagged": [
    "FR00140"
   ],
-  "seconds_per_event": 6.3
+  "seconds_per_event": 6.3,
+  "guard": {
+   "held": 3,
+   "wrong_and_held": 3,
+   "wrong_released": [],
+   "right_but_held": [],
+   "released": 997
+  }
  },
  "focus": {
   "events": 300,
@@ -42,6 +49,15 @@
   "wrong_and_flagged": 5,
   "right_but_flagged": 0,
   "wrong_not_flagged": [],
-  "seconds_per_event": 10.4
+  "seconds_per_event": 10.4,
+  "guard": {
+   "held": 6,
+   "wrong_and_held": 5,
+   "wrong_released": [],
+   "right_but_held": [
+    "FQ00097"
+   ],
+   "released": 294
+  }
  }
 }

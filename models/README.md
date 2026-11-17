@@ -39,8 +39,9 @@ Passing the gate is not the same as never being wrong. On events no gate or trai
 | Acme Mutual (v7) | 999 of 1,000 | 296 of 300 | 1 of 5 | 0 |
 | Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
 
-The README says what the wrong answers were and what the note check does and does not catch. Do not
-send these models' output anywhere without comparing it with the reference student's.
+The README says what the wrong answers were and what the note check does and does not catch. Serve
+these models with the guard on (`LDEXFORGE_GUARD=auto`, `ldexforge/guard.py`): it holds any answer the
+reference student does not agree with, and held all 17 wrong answers in this evaluation.
 
 Each file is float32, fine-tuned from SmolLM2-135M (Apache-2.0) on synthetic events only, and carries
 its use case, reader and text format in its GGUF metadata. The models are released under GPL-3.0-or-later,

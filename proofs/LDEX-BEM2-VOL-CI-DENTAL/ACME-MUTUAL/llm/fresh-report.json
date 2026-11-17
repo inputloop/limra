@@ -20,7 +20,14 @@
   "wrong_not_flagged": [
    "FR00693"
   ],
-  "seconds_per_event": 10.0
+  "seconds_per_event": 10.0,
+  "guard": {
+   "held": 1,
+   "wrong_and_held": 1,
+   "wrong_released": [],
+   "right_but_held": [],
+   "released": 999
+  }
  },
  "focus": {
   "events": 300,
@@ -43,6 +50,13 @@
    "FQ00051",
    "FQ00147"
   ],
-  "seconds_per_event": 11.1
+  "seconds_per_event": 11.1,
+  "guard": {
+   "held": 4,
+   "wrong_and_held": 4,
+   "wrong_released": [],
+   "right_but_held": [],
+   "released": 296
+  }
  }
 }

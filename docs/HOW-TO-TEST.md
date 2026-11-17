@@ -482,3 +482,19 @@ and `report.json`. Expect about 3 hours for Acme Mutual and 1.5 for an EOI Statu
 The report also gives the note check: how many wrong answers had "#" lines that differ from
 `Codebook.notes_for(event, reader)`, and how many right answers did. The README has the current
 figures. A model that passes the gate gets 1 to 3 fresh events in 1,000 wrong.
+
+### The serving guard
+
+`fresh_eval.py --guard auto` adds what the guard (`ldexforge/guard.py`) would do with each answer:
+`wrong_released` must be empty, and `right_but_held` lists right answers it would hold (the reference
+student's own mistakes). To see it in the engine, start one with the guard on and post an event:
+
+```bash
+LDEXFORGE_GUARD=auto LDEXFORGE_GUARD_LOG=build/holds.jsonl build/llm-venv/bin/python scripts/llm/llm_engine.py -m models/LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL.gguf --port 18931 -c 4096
+```
+
+A released reply is the payload XML with `"ldexforge_guard": {"status": "released"}`; a held one is
+`HELD for review (event ...)` with the reasons. Fresh event `FR00641` (seed 424242) is held for
+Northwind Dental: its root differs from the reference student's and its notes are wrong.
+`tests/test_guard.py` covers the rules: any field, group or root difference holds; an unparseable
+answer holds; reasons carry no values; a missing reference student is an error, not a pass.

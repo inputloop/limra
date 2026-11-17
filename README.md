@@ -174,7 +174,21 @@ of the 9 other errors: the model's working was right and the slip came after it.
 expected lines come from the carrier's rules, so the check is the rules applied to the model's
 working. It flags an answer; it does not correct one. A serving path that must not send a wrong
 record therefore needs the full comparison with the reference student's record, with a disagreement
-(1 to 3 per 1,000) held for a person; that is not built yet.
+(1 to 3 per 1,000) held for a person.
+
+**The guard.** `ldexforge/guard.py` is that comparison. With `LDEXFORGE_GUARD=auto` the serving
+engine (`scripts/llm/llm_engine.py`) releases an answer only if the reader's reference student
+(`proofs/<USE CASE>/<READER>/student.json`) maps the event to the same record and the model's notes
+are the ones the event calls for. Otherwise the reply is `HELD for review (...)` in place of a
+payload, with the reasons (field names, never values) in the response and, with
+`LDEXFORGE_GUARD_LOG`, in a log. It never substitutes the reference student's record, and it stops
+the engine if it cannot load one. Replayed over the 4,600 evaluated events it **held all 17 wrong
+answers and released none**; it also held 1 right answer, a hard-case event where the reference
+student itself was wrong. The gate does not use the guard: it judges the model alone.
+
+```bash
+LDEXFORGE_GUARD=auto LDEXFORGE_GUARD_LOG=build/holds.jsonl DREAMREADER_ENGINE=<engine wrapper> dreamreader serve
+```
 
 The trained LLM students behind the published reports are stored in `models/` with Git LFS
 (`models/README.md` lists them, their gate results and their speed: 5-6 seconds an event for EOI

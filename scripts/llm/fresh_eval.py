@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 
 from llama_cpp import Llama  # noqa: E402
 
-from ldexforge import forge, gates, llmformat, xmlio  # noqa: E402
+from ldexforge import forge, gates, guard, llmformat, xmlio  # noqa: E402
 from ldexforge.spec import UseCase  # noqa: E402
 
 
@@ -39,6 +39,8 @@ def main():
     ap.add_argument("--focus", type=int, default=300)
     ap.add_argument("--seed", type=int, default=424242)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--guard", help="a reference student.json, or 'auto' for the reader's own in proofs/: "
+                                    "also report what the serving guard (ldexforge/guard.py) would hold")
     a = ap.parse_args()
     uc = UseCase(a.usecase)
     if a.seed in {uc.gate[k] for k in ("devSeed", "holdoutSeed", "seedSeed", "examSeed") if k in uc.gate}:
@@ -89,8 +91,18 @@ def main():
                 f.flush()
                 done[(name, ev["event_id"])] = d
     report = {"use_case": uc.id, "reader": r.id, "format": cb.version, "seed": a.seed, "gguf": os.path.basename(a.gguf)}
+    ref = guard.load(uc, r.id, None if a.guard == "auto" else a.guard) if a.guard else None
     for name, evs in sets:
         rows = [done[(name, e["event_id"])] for e in evs]
+        if ref is not None:           # a right answer is the oracle's record; a wrong one kept its raw text
+            for d, ev in zip(rows, evs):
+                rec = forge.map_event(uc, r, ev)
+                if d["problems"]:
+                    try:
+                        rec = cb.from_text(d["raw"])
+                    except (ValueError, KeyError):
+                        rec = None
+                d["held"] = guard.check(uc, ref, ev, rec, not d["flagged"])["status"] == "held"
         wrong = [d for d in rows if d["problems"]]
         kinds = {}
         for d in wrong:
@@ -103,6 +115,12 @@ def main():
                         "right_but_flagged": sum(d["flagged"] for d in rows if not d["problems"]),
                         "wrong_not_flagged": [d["event_id"] for d in wrong if not d["flagged"]],
                         "seconds_per_event": round(sum(d["seconds"] for d in rows) / len(rows), 1)}
+        if ref is not None:
+            report[name]["guard"] = {"held": sum(d["held"] for d in rows),
+                                     "wrong_and_held": sum(d["held"] for d in wrong),
+                                     "wrong_released": [d["event_id"] for d in wrong if not d["held"]],
+                                     "right_but_held": [d["event_id"] for d in rows if d["held"] and not d["problems"]],
+                                     "released": sum(not d["held"] for d in rows)}
     json.dump(report, open(os.path.join(a.out, "report.json"), "w"), indent=1)
     print(json.dumps(report, indent=1))
 

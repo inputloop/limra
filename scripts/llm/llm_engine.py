@@ -7,6 +7,11 @@ The last user message is a source event (JSON).  The model writes the compact re
 with the schema-ordered builder.  Serializing decides nothing: a wrong value from the model is a
 wrong value in the XML, and malformed model output is returned as-is so the gate counts it wrong.
 With {"ldexforge_raw": true} in the request, the model's own text comes back untouched.
+
+With LDEXFORGE_GUARD set (auto, or a student.json), every reply passes ldexforge/guard.py first: it is
+released only if the reader's reference student maps the event to the same record and the model's
+notes are the ones the event calls for.  Otherwise the reply is "HELD for review (...)" in place of
+a payload, with the reasons in "ldexforge_guard" and, with LDEXFORGE_GUARD_LOG, one line in that file.
 """
 import json
 import os
@@ -20,7 +25,7 @@ sys.path.insert(0, HERE)
 
 from llama_cpp import Llama  # noqa: E402
 
-from ldexforge import llmformat, xmlio  # noqa: E402
+from ldexforge import guard, llmformat, xmlio  # noqa: E402
 from ldexforge.spec import UseCase  # noqa: E402
 
 
@@ -48,6 +53,17 @@ def main():
     reader = uc.reader(meta["ldexforge.reader"])
     cb = llmformat.Codebook(uc, meta["ldexforge.format"])
     bos = [llm.token_bos()] if "tokenizer.ggml.bos_token_id" in meta else []      # Qwen2.5 has none
+    # LDEXFORGE_GUARD=auto (the reader's proofs/<UC>/<READER>/student.json) or a path to a student.json:
+    # an answer is released only if the reference student agrees (ldexforge/guard.py).  A guard that
+    # was asked for and cannot load stops the engine: it must not serve unguarded.
+    ref, hold_log = None, os.environ.get("LDEXFORGE_GUARD_LOG")
+    if os.environ.get("LDEXFORGE_GUARD"):
+        g = os.environ["LDEXFORGE_GUARD"]
+        try:
+            ref = guard.load(uc, reader.id, None if g == "auto" else g)
+        except (OSError, ValueError) as e:
+            sys.stderr.write("guard requested but no reference student for %s: %s\n" % (reader.id, e))
+            sys.exit(2)
     lock = threading.Lock()
     key, alias = o.get("--api-key"), o.get("--alias", "llm")
 
@@ -92,17 +108,28 @@ def main():
             except (ValueError, IndexError, KeyError) as e:
                 return self._json(400, {"error": {"message": "the last user message must be one source event as JSON (%s)" % e}})
             raw, n_in, n_out = generate(ev)
-            text = raw
-            if not body.get("ldexforge_raw"):
+            text, rec, verdict = raw, None, None
+            if ref is not None or not body.get("ldexforge_raw"):
                 try:
-                    text = xmlio.build(uc.model, cb.from_text(raw), uc.profile.groups)
+                    rec = cb.from_text(raw)
+                    xml = xmlio.build(uc.model, rec, uc.profile.groups)
                 except (ValueError, KeyError) as e:
-                    text = "unparseable model output (%s):\n%s" % (e, raw)
-            self._json(200, {"object": "chat.completion", "model": alias, "created": int(time.time()),
-                             "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
-                                          "finish_reason": "stop"}],
-                             "usage": {"prompt_tokens": n_in, "completion_tokens": n_out,
-                                       "total_tokens": n_in + n_out}})
+                    rec, xml = None, "unparseable model output (%s):\n%s" % (e, raw)
+                if not body.get("ldexforge_raw"):
+                    text = xml
+            if ref is not None:                   # the guard applies to every reply, raw or not
+                verdict = guard.check(uc, ref, ev, rec, cb.notes_in(raw) == cb.notes_for(ev, reader))
+                if verdict["status"] == "held":
+                    text = guard.held_text(ev, verdict)
+                    if hold_log:
+                        guard.log(hold_log, ev, verdict, alias)
+            out = {"object": "chat.completion", "model": alias, "created": int(time.time()),
+                   "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
+                                "finish_reason": "stop"}],
+                   "usage": {"prompt_tokens": n_in, "completion_tokens": n_out, "total_tokens": n_in + n_out}}
+            if verdict is not None:
+                out["ldexforge_guard"] = verdict
+            self._json(200, out)
 
     srv = ThreadingHTTPServer((o.get("--host", "127.0.0.1"), int(o.get("--port", "8080"))), H)
     parent = os.getppid()

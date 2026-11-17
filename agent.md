@@ -490,8 +490,16 @@ Misses, from `build/fresh/<UC>/<R>/events.jsonl` (each wrong row keeps the model
 - Orbit: FR00227 lists.
 The note check (`Codebook.notes_for` against `notes_in`) had no false flag in 4,600 events and caught
 8 of 8 enrollment decision errors and 0 of 9 others. Next, in order of value: a serving-time
-comparison with the reference student (not built; a user decision on flag versus replace); focus
-events with three or four health answers for Acme; v7-style steps for EOIS (an employer check).
+comparison with the reference student; focus events with three or four health answers for Acme;
+v7-style steps for EOIS (an employer check).
+
+**Serving guard (built).** `ldexforge/guard.py`, switched on in `llm_engine.py` by `LDEXFORGE_GUARD=auto`
+(or a student.json path); holds, never replaces; reasons are field paths; engine exits if the
+reference student cannot be loaded. `fresh_eval.py --guard auto` replays it from `events.jsonl` without
+running the model again: 17 of 17 wrong answers held, 0 released, 1 right answer held (Northwind
+focus FQ00097, where the reference student differs from the oracle: worth a look as a reference-
+student miss on a hard case). Checked live on Northwind's GGUF: FR00000 released, FR00641 and FR00140
+held. `tests/test_guard.py` has the rules.
 
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with

@@ -25,6 +25,13 @@
    "FR00514",
    "FR00868"
   ],
-  "seconds_per_event": 4.8
+  "seconds_per_event": 4.8,
+  "guard": {
+   "held": 3,
+   "wrong_and_held": 3,
+   "wrong_released": [],
+   "right_but_held": [],
+   "released": 997
+  }
  }
 }

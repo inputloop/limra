@@ -20,6 +20,13 @@
   "wrong_not_flagged": [
    "FR00227"
   ],
-  "seconds_per_event": 4.7
+  "seconds_per_event": 4.7,
+  "guard": {
+   "held": 1,
+   "wrong_and_held": 1,
+   "wrong_released": [],
+   "right_but_held": [],
+   "released": 999
+  }
  }
 }
