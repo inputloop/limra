@@ -50,7 +50,8 @@ if [ "$N" = 0 ]; then
     $FMT --lr "${LR:-5e-4}" --seed "$SEED" --threads "$THREADS"
   echo "$BASE" > "$D/base-$R.txt"
 else
-  if [ -s "$D/circle-$R-$N.jsonl" ]; then     # a rerun of a killed round keeps its search
+  if [ -e "$D/circle-$R-$N.jsonl" ]; then     # a rerun of a killed round keeps its search (an empty
+                                              # file is a search that found no failures, not a missing one)
     echo "reusing $D/circle-$R-$N.jsonl"
   else
     # the search runs on <dir>/<reader>.gguf: after a FROM_ADAPTER rollback, write that adapter's GGUF
