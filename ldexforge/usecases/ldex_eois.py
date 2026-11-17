@@ -312,6 +312,104 @@ def coverage_view(uc, rec):
     return keep, groups
 
 
+# ---------------------------------------------------------------- LLM student: prompt facts, steps, focus
+def prompt_context(uc, reader, ev):
+    """Facts for an LLM student's prompt (llmformat-v5 and later), from the reader's BCM: the employer
+    it administers and the plans it knows."""
+    return ["#reader %s employer %s plans %s" % (reader.id, reader.employer_id, " ".join(sorted(reader.plans)))]
+
+
+prompt_context_full = prompt_context
+
+
+def decision_steps(uc, reader, ev, full=False):
+    """The checks behind the decision, one line each in the order the rules apply, ending at the
+    first that fails, which names the reject reason.  An llmformat-v6/v7 student writes these itself
+    before its accept/reject line (see ldex_bem2.decision_steps); they are a label, never in the
+    prompt.  Each line shows what it compares.  An accepted event ends with the total benefit amount
+    and where it comes from."""
+    out = []
+
+    def step(text, reason=None):
+        out.append("#%d %s %s" % (len(out) + 1, text, reason or "ok"))
+        return not reason
+    er = ev.get("employer_id")
+    if not step("employer %s %s %s" % (er or "missing", "=" if er == reader.employer_id else "not", reader.employer_id),
+                er != reader.employer_id and "EmployerNotFound"):
+        return out
+    if not step("applicant" + ("" if ev.get("emp_id") else " missing"), not ev.get("emp_id") and "ApplicantNotIdentified"):
+        return out
+    if not step("coverage" + ("" if ev.get("coverage_id") else " missing"),
+                not ev.get("coverage_id") and "CoverageNotIdentified"):
+        return out
+    known = ev.get("plan") in reader.plans
+    if not step("plan %s%s" % (ev.get("plan"), "" if known else " unknown"), not known and "UnknownCoverage"):
+        return out
+    if ev["kind"] == "DECISION":
+        if not step("decision %s" % (ev.get("decision") or "missing"), not ev.get("decision") and "MissingDecision"):
+            return out
+    elif not step("status %s" % (ev.get("app_status") or "missing"), not ev.get("app_status") and "MissingStatus"):
+        return out
+    el, ap = ev["elected_amount"], ev["approved_amount"]
+    if not step("pended elected %d%s%d approved" % (el, ">" if el > ap else "<=", ap), el <= ap and "NothingPended"):
+        return out
+    d = ev.get("decision")
+    if d == "PARTIAL":
+        dec = ev.get("decided_amount", 0)
+        lo, hi = ap < dec, dec < el
+        if not step("partial %d%s%d%s%d" % (ap, "<" if lo else ">=", dec, "<" if hi else ">=", el),
+                    not (lo and hi) and "BadPartialAmount"):
+            return out
+    else:
+        step("partial none")
+    if ev["kind"] != "DECISION":
+        step("total none")
+    elif d in ("APPROVED", "PARTIAL"):
+        step("total decided %d" % ev["decided_amount"])
+    else:
+        step("total in force %d" % ap)
+    return out
+
+
+FOCUS_KINDS = ("employer", "partial", "lists")
+
+
+def focus_events(uc, reader, seed, n, prefix):
+    """Fresh events on the cases an LLM student got wrong on fresh data (training only; the oracle
+    labels each): employer  the reader's own employer, another real one, an unknown one or none;
+    partial  a partial decision with the decided amount at, just inside or just outside the bounds;
+    lists    two to four dependents, some with hyphenated IDs sharing a stem."""
+    rng = random.Random(seed)
+    own = [e for e in EMPLOYERS if e[0] == reader.employer_id] or EMPLOYERS
+    out = []
+    for i in range(n):
+        kind = FOCUS_KINDS[i % len(FOCUS_KINDS)]
+        if kind == "employer":
+            ev = random_event(rng, i, prefix, fault_rate=0.0, allow={"employer": own})
+            if rng.random() < 0.5:
+                other = [e[0] for e in EMPLOYERS if e[0] != reader.employer_id]
+                ev["employer_id"] = rng.choice(other + ["ER-UNKNOWN", "", "ER-" + rng.choice(LAST).upper()])
+        elif kind == "partial":
+            ev = random_event(rng, i, prefix, fault_rate=0.0, allow={"employer": own, "kind": ["DECISION"], "decision": ["PARTIAL"]})
+            ap, el = ev["approved_amount"], ev["elected_amount"]
+            ev["decided_amount"] = rng.choice([ap, ap + 1, ap + 500, el - 500, el - 1, el, el + 500, ap - 500,
+                                               rng.randrange(ap + 1, el)])
+        else:
+            ev = random_event(rng, i, prefix, fault_rate=0.0, allow={"employer": own, "tier": ["EC", "FAM"]})
+            last = ev["last"]
+            while len(ev["dependents"]) < rng.randint(2, 4):
+                ev["dependents"].append({"id": "D%06d" % rng.randint(1, 999999), "rel": "CH", "first": rng.choice(FIRST),
+                                         "last": last, "dob": _mdy(_date(rng, 2003, 2025))})
+            if rng.random() < 0.5:
+                tag = "".join(rng.choice("ABFGJKMNPQRVWXYZ") for _ in range(2)) + "%02d" % rng.randint(0, 99)
+                for k, dp in enumerate(ev["dependents"], 1):
+                    dp["id"] = "D-%s-%d" % (tag, k)
+        ev["event_id"] = "%s%05d" % (prefix, i)
+        _relink(ev)
+        out.append(ev)
+    return out
+
+
 # ---------------------------------------------------------------- synthetic events
 EMPLOYERS = [("ER-ORBITVILLE", ["ACM-CI-STD27", "ACM-CI-PLS27"], 20000),
              ("ER-QUILLTON", ["ACM-CI-QF27", "ACM-CI-QFP27"], None)]

@@ -664,11 +664,15 @@ def decision_steps(uc, reader, ev, full=False):
             step("amount %d>%d pended, benefit %d elected %d" % (amount, gi, gi, amount))
         else:
             step("amount %d<=%d in full" % (amount, gi))
-    answers = [a["q"] for a in ev.get("health_answers") or []]
+    given = ev.get("health_answers") or []
+    answers = [a["q"] for a in given]
     keep = [q for q in answers if q in plan["questions"]]
-    if full:        # each answer against the plan's questions: one left implicit was copied through
-        step("answers " + (" ".join("%s %s" % (q, "kept" if q in plan["questions"] else "dropped")
-                                    for q in answers) or "none"))
+    if full:        # each answer against the plan's questions: one left implicit was copied through.
+        # A kept answer also shows its yes or no (it goes to the carrier anyway): with four answers a
+        # student wrote a kept one with its neighbour's.  A dropped answer's value is never written.
+        step("answers " + (" ".join("%s kept %s" % (a["q"], {"Y": "yes", "N": "no"}.get(a["a"], a["a"]))
+                                    if a["q"] in plan["questions"] else "%s dropped" % a["q"]
+                                    for a in given) or "none"))
     else:
         step("answers " + (" ".join(keep) or "none"))
     return out
@@ -775,7 +779,7 @@ def focus_events(uc, reader, seed, n, prefix):
         else:
             ev, plan = _clean(uc, reader, rng, prefix, i, lambda e, p: bool(p["questions"]))
             ev["health_answers"] = [{"id": "QA%05d" % rng.randint(0, 99999), "q": q, "a": rng.choice("YN")}
-                                    for q in rng.sample(QUESTIONS, rng.randint(2, 4))]
+                                    for q in rng.sample(QUESTIONS, rng.choice([2, 3, 3, 4, 4, 4]))]
         ev["event_id"] = "%s%05d" % (prefix, i)
         _relink(ev)
         out.append(ev)

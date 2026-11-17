@@ -162,9 +162,15 @@ class Official(unittest.TestCase):
                         qa = [k for k in rec["groups"] if k.endswith("CoverageQuestionAnswer[]")]
                         sent = [i["QuestionIdentifier"] for k in qa for i in rec["groups"][k]]
                         words = n.split(" ")[2:-1]
-                        self.assertEqual([q for q, w in zip(words[::2], words[1::2]) if w == "kept"], sent, n)
-                        self.assertEqual(len(words) // 2 if words != ["none"] else 0,
+                        kept = [(words[i - 1], words[i + 1]) for i, w in enumerate(words) if w == "kept"]
+                        self.assertEqual([q for q, _ in kept], sent, n)
+                        ind = [i["AnswerIndicator"] for k in qa for i in rec["groups"][k]]
+                        self.assertEqual([{"yes": "true", "no": "false"}[v] for _, v in kept], ind, n)
+                        self.assertEqual(words.count("kept") + words.count("dropped"),
                                          len(ev.get("health_answers") or []), n)
+                        for i, w in enumerate(words):        # a dropped answer's value is never written
+                            if w == "dropped" and i + 1 < len(words):
+                                self.assertNotIn(words[i + 1], ("yes", "no"), n)
                         kinds.add("dropped" if "dropped" in words else "answers")
                     if n.startswith("#7 amount "):
                         kinds.add(n.split(" ")[-2] if "pended" not in n else "pended")
@@ -298,6 +304,40 @@ class EOIStatus(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE, "LDEx packages not unpacked under LDEX_HOME")
+class EOISSteps(unittest.TestCase):
+    @unittest.skipUnless(HAVE, "LDEx packages not unpacked under LDEX_HOME")
+    def test_v7_steps_and_focus_events(self):
+        """EOI Status on llmformat-v7: steps end at the check that gives the reject reason, an accepted
+        decision's last step carries the total benefit amount, the prompt names the reader's employer
+        and plans, and focus events are synthetic and cover employer, partial and list cases."""
+        from ldexforge import llmformat
+        uc = UseCase(UCE)
+        p = uc.plugin
+        cb = llmformat.Codebook(uc, "llmformat-v7")
+        for r in uc.readers:
+            focus = p.focus_events(uc, r, 5, 300, "Q")
+            self.assertEqual(focus, p.focus_events(uc, r, 5, 300, "Q"))
+            self.assertEqual(gates.synthetic_hygiene(focus), [])
+            reasons = set()
+            for ev in p.corpus(8, 400, "S") + focus:
+                rec = forge.map_event(uc, r, ev)
+                steps = p.decision_steps(uc, r, ev, True)
+                reason = p.reject_reason(uc, r, ev)
+                reasons.add(reason)
+                self.assertTrue(all(s.endswith(" ok") for s in steps[:-1]), steps)
+                if reason:
+                    self.assertTrue(steps[-1].endswith(" " + reason), steps)
+                else:
+                    self.assertEqual(len(steps), 8)
+                    total = [v for k, v in rec["fields"].items() if k.endswith("TotalBenefitAmount")]
+                    self.assertEqual(steps[-1].split(" ")[-2], total[0] if total else "none", steps[-1])
+                text = cb.to_text(rec, ev, r)
+                self.assertEqual([l for l in text.split("\n") if l.startswith("#")], steps)
+                self.assertEqual(xmlio.canon(cb.from_text(text)), xmlio.canon(rec))
+                self.assertIn("employer %s plans" % r.employer_id, cb.prompt(r, ev))
+            self.assertTrue({None, "EmployerNotFound", "BadPartialAmount", "NothingPended"} <= reasons)
+
+
 class LLMFormat(unittest.TestCase):
     def test_round_trip(self):
         from ldexforge import llmformat
