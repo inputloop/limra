@@ -148,6 +148,34 @@ self-contained use case on every push. LIMRA's packages cannot be in the reposit
 that need them run only locally, through `scripts/prove.sh`. The DreamReader steps were last run
 against `inputloop/dreamreader` at commit `23302df`.
 
+**A pass on the gate is not zero errors in service.** The gate's holdout is a fixed 300 events, and
+training rounds were steered by the misses on it. `scripts/llm/fresh_eval.py` runs each stored model on
+1,000 events from a seed no gate or training run used (and, for enrollment, 300 events built on the
+hard cases), judged by the gate's own checks (`proofs/<USE CASE>/<READER>/llm/fresh-report.json`):
+
+| Model | Fresh events right | Hard-case events right | Wrong answers the note check flags | Right answers it flags |
+|---|---|---|---|---|
+| Orbit Benefits (v3) | 999 of 1,000 | n/a | 0 of 1 | 0 |
+| Beacon HR (v3) | 997 of 1,000 | n/a | 0 of 3 | 0 |
+| Acme Mutual (v7) | 999 of 1,000 | 296 of 300 | 1 of 5 | 0 |
+| Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
+
+So each model gets 1 to 3 fresh events in 1,000 wrong, and about 1.5% of deliberately hard ones. No
+wrong answer broke the schema or leaked PHI. The wrong answers are of two kinds. Decisions: an
+enrollment accepted that should be rejected (Northwind, 7 of its 8), an EOI status accepted for an
+employer the administrator does not handle (Beacon, 2). Copying: a dependent or insured list with an
+item wrong (4), an ID with an extra digit (1), and, on events with four health answers, a kept answer
+written with its neighbour's yes or no (Acme, 3).
+
+**The note check.** Every answer starts with lines the model writes itself, and
+`Codebook.notes_for` gives what those lines should be; an answer whose lines differ is flagged. It
+never flagged a right answer in 4,600 events, and it caught all 8 enrollment decision errors, but none
+of the 9 other errors: the model's working was right and the slip came after it. For the v7 models the
+expected lines come from the carrier's rules, so the check is the rules applied to the model's
+working. It flags an answer; it does not correct one. A serving path that must not send a wrong
+record therefore needs the full comparison with the reference student's record, with a disagreement
+(1 to 3 per 1,000) held for a person; that is not built yet.
+
 The trained LLM students behind the published reports are stored in `models/` with Git LFS
 (`models/README.md` lists them, their gate results and their speed: 5-6 seconds an event for EOI
 Status and 11-14 for enrollment on a 4-thread CPU). All four reproduce their published results when

@@ -29,6 +29,19 @@ Acme Mutual takes longer than Northwind Dental on the same events: it accepts mo
 critical illness as well as dental), and an accepted enrollment is a much longer document than a
 rejection. `prove-llm.sh` writes the figure for each run to `timing.txt` beside the report.
 
+Passing the gate is not the same as never being wrong. On events no gate or training run has used
+(`scripts/llm/fresh_eval.py`, reports in `proofs/.../llm/fresh-report.json`):
+
+| Model | Fresh events right | Hard-case events right | Wrong answers the note check flags | Right answers it flags |
+|---|---|---|---|---|
+| Orbit Benefits (v3) | 999 of 1,000 | n/a | 0 of 1 | 0 |
+| Beacon HR (v3) | 997 of 1,000 | n/a | 0 of 3 | 0 |
+| Acme Mutual (v7) | 999 of 1,000 | 296 of 300 | 1 of 5 | 0 |
+| Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
+
+The README says what the wrong answers were and what the note check does and does not catch. Do not
+send these models' output anywhere without comparing it with the reference student's.
+
 Each file is float32, fine-tuned from SmolLM2-135M (Apache-2.0) on synthetic events only, and carries
 its use case, reader and text format in its GGUF metadata. The models are released under GPL-3.0-or-later,
 like the rest of the repository (see `LICENSE`). `SHA256SUMS` lists the checksums:

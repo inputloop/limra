@@ -472,6 +472,27 @@ oracle's target) and adding focus events for exactly that case. Step 4 found thi
 score showed: hand-written test IDs in a style the corpus never used, a comparison that only failed
 within one month. A 100/100 round gate was followed by 298/300 once; always re-gate at 300.
 
+**Fresh-event evaluation (2026-11-17).** `scripts/llm/fresh_eval.py` (resumable; llama.cpp directly,
+the engine's own decoding; judged by `gates.check_payload`), seed 424242, 1,000 corpus events per
+model plus 300 `focus_events` for enrollment:
+| Model | Fresh events right | Hard-case events right | Wrong answers the note check flags | Right answers it flags |
+|---|---|---|---|---|
+| Orbit Benefits (v3) | 999 of 1,000 | n/a | 0 of 1 | 0 |
+| Beacon HR (v3) | 997 of 1,000 | n/a | 0 of 3 | 0 |
+| Acme Mutual (v7) | 999 of 1,000 | 296 of 300 | 1 of 5 | 0 |
+| Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
+Misses, from `build/fresh/<UC>/<R>/events.jsonl` (each wrong row keeps the model's raw text):
+- Northwind: 7 accepted rejections, all with a wrong step line (flagged); FR00140 written `FR001400`.
+- Acme: FQ00193 a rejection of an acceptable event (flagged); FR00693 a dependent list; FQ00027,
+  FQ00051, FQ00147 have four health answers, `#8` right, and a kept answer's indicator copied from a
+  neighbouring answer (HQ-CANCER-10Y `Y` written false). A wrong health answer is the worst of these.
+- Beacon: FR00006, FR00868 accept `ER-UNKNOWN` (v3 has no step for the employer check); FR00514 lists.
+- Orbit: FR00227 lists.
+The note check (`Codebook.notes_for` against `notes_in`) had no false flag in 4,600 events and caught
+8 of 8 enrollment decision errors and 0 of 9 others. Next, in order of value: a serving-time
+comparison with the reference student (not built; a user decision on flag versus replace); focus
+events with three or four health answers for Acme; v7-style steps for EOIS (an employer check).
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

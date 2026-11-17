@@ -463,3 +463,22 @@ committed log.
   of these is not proven.
 - **The LLM student passes for two readers so far** (Orbit Benefits and Beacon HR, both EOI Status).
   Acme Mutual is in progress and Northwind Dental not started; their reports say where each stands. See `agent.md` §4 for every round.
+
+## Beyond the gate: fresh events
+
+The gate's 300 holdout events are fixed, and once training has been steered by the misses on them a
+pass says less about new events. To measure a stored model on events nothing has touched:
+
+```bash
+build/llm-venv/bin/python scripts/llm/fresh_eval.py --usecase usecases/ldex-bem2-vol-ci-dental/usecase.xml --reader ACME-MUTUAL --gguf models/LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL.gguf --out build/fresh/ACME-MUTUAL
+```
+
+It draws `--n` events (default 1,000) from `--seed` (default 424242; it refuses a gate seed) and
+`--focus` hard-case events (default 300) where the plugin has `focus_events`, runs the GGUF with
+llama.cpp as the serving engine does, and judges each answer with the gate's `check_payload`. It
+writes `events.jsonl` as it goes (a rerun skips what is done; wrong rows keep the model's raw text)
+and `report.json`. Expect about 3 hours for Acme Mutual and 1.5 for an EOI Status model on 4 threads.
+
+The report also gives the note check: how many wrong answers had "#" lines that differ from
+`Codebook.notes_for(event, reader)`, and how many right answers did. The README has the current
+figures. A model that passes the gate gets 1 to 3 fresh events in 1,000 wrong.

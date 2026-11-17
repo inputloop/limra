@@ -1,0 +1,47 @@
+{
+ "use_case": "LDEX-BEM2-VOL-CI-DENTAL",
+ "reader": "NORTHWIND-DENTAL",
+ "format": "llmformat-v7",
+ "seed": 424242,
+ "gguf": "NORTHWIND-DENTAL.gguf",
+ "fresh": {
+  "events": 1000,
+  "wrong": 3,
+  "right_rate": 0.997,
+  "problem_kinds": {
+   "oracle": 3
+  },
+  "wrong_ids": [
+   "FR00140",
+   "FR00641",
+   "FR00926"
+  ],
+  "flagged": 2,
+  "wrong_and_flagged": 2,
+  "right_but_flagged": 0,
+  "wrong_not_flagged": [
+   "FR00140"
+  ],
+  "seconds_per_event": 6.3
+ },
+ "focus": {
+  "events": 300,
+  "wrong": 5,
+  "right_rate": 0.9833,
+  "problem_kinds": {
+   "oracle": 5
+  },
+  "wrong_ids": [
+   "FQ00061",
+   "FQ00066",
+   "FQ00081",
+   "FQ00111",
+   "FQ00221"
+  ],
+  "flagged": 5,
+  "wrong_and_flagged": 5,
+  "right_but_flagged": 0,
+  "wrong_not_flagged": [],
+  "seconds_per_event": 10.4
+ }
+}

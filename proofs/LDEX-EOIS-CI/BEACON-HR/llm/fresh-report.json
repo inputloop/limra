@@ -1,0 +1,30 @@
+{
+ "use_case": "LDEX-EOIS-CI",
+ "reader": "BEACON-HR",
+ "format": "llmformat-v3",
+ "seed": 424242,
+ "gguf": "BEACON-HR.gguf",
+ "fresh": {
+  "events": 1000,
+  "wrong": 3,
+  "right_rate": 0.997,
+  "problem_kinds": {
+   "conformance": 2,
+   "oracle": 3
+  },
+  "wrong_ids": [
+   "FR00006",
+   "FR00514",
+   "FR00868"
+  ],
+  "flagged": 0,
+  "wrong_and_flagged": 0,
+  "right_but_flagged": 0,
+  "wrong_not_flagged": [
+   "FR00006",
+   "FR00514",
+   "FR00868"
+  ],
+  "seconds_per_event": 4.8
+ }
+}

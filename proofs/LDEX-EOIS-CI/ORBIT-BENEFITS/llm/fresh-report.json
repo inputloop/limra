@@ -1,0 +1,25 @@
+{
+ "use_case": "LDEX-EOIS-CI",
+ "reader": "ORBIT-BENEFITS",
+ "format": "llmformat-v3",
+ "seed": 424242,
+ "gguf": "ORBIT-BENEFITS.gguf",
+ "fresh": {
+  "events": 1000,
+  "wrong": 1,
+  "right_rate": 0.999,
+  "problem_kinds": {
+   "oracle": 1
+  },
+  "wrong_ids": [
+   "FR00227"
+  ],
+  "flagged": 0,
+  "wrong_and_flagged": 0,
+  "right_but_flagged": 0,
+  "wrong_not_flagged": [
+   "FR00227"
+  ],
+  "seconds_per_event": 4.7
+ }
+}
