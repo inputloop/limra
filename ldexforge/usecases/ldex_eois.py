@@ -378,7 +378,7 @@ def focus_events(uc, reader, seed, n, prefix):
     """Fresh events on the cases an LLM student got wrong on fresh data (training only; the oracle
     labels each): employer  the reader's own employer, another real one, an unknown one or none;
     partial  a partial decision with the decided amount at, just inside or just outside the bounds;
-    lists    two to four dependents, some with hyphenated IDs sharing a stem."""
+    lists    one to four dependents (mostly one), some with hyphenated IDs sharing a stem."""
     rng = random.Random(seed)
     own = [e for e in EMPLOYERS if e[0] == reader.employer_id] or EMPLOYERS
     out = []
@@ -395,9 +395,11 @@ def focus_events(uc, reader, seed, n, prefix):
             ev["decided_amount"] = rng.choice([ap, ap + 1, ap + 500, el - 500, el - 1, el, el + 500, ap - 500,
                                                rng.randrange(ap + 1, el)])
         else:
-            ev = random_event(rng, i, prefix, fault_rate=0.0, allow={"employer": own, "tier": ["EC", "FAM"]})
+            ev = random_event(rng, i, prefix, fault_rate=0.0, allow={"employer": own, "tier": ["ES", "EC", "FAM"]})
             last = ev["last"]
-            while len(ev["dependents"]) < rng.randint(2, 4):
+            want = rng.choice([1, 1, 1, 2, 2, 3, 4])    # mostly one: all-long lists taught a student to add dependents
+            ev["dependents"] = ev["dependents"][:want]
+            while len(ev["dependents"]) < want:
                 ev["dependents"].append({"id": "D%06d" % rng.randint(1, 999999), "rel": "CH", "first": rng.choice(FIRST),
                                          "last": last, "dob": _mdy(_date(rng, 2003, 2025))})
             if rng.random() < 0.5:

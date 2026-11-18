@@ -501,6 +501,25 @@ focus FQ00097, where the reference student differs from the oracle: worth a look
 student miss on a hard case). Checked live on Northwind's GGUF: FR00000 released, FR00641 and FR00140
 held. `tests/test_guard.py` has the rules.
 
+**After the fresh evaluation: Acme round 26, Orbit round 5, Beacon round 2 (none published).**
+- Acme round 26 (answers step now `HQ-X kept yes|no` / `HQ-X dropped`, health focus events weighted
+  to three or four answers; lr 1e-4, 180 min): **21/22, 100/100**. T07 (no dependents, health
+  answers present) wrote `#5 tier EE ... has spouse 0 child 3 mismatch`: it counted something else
+  as children. Round 25 stays published. Round 27 polishes at lr 5e-5.
+- EOI Status moved to llmformat-v7: `ldex_eois` has `prompt_context` (the reader's employer and
+  plans), `decision_steps` (employer, applicant, coverage, plan, decision or status, pended,
+  partial, total) and `focus_events` (employer, partial bounds, lists). Orbit has no adapter base
+  any more, so its round 5 is `NEW_STAGE=1` on its passing merged model; Beacon resumes its adapter.
+  Orbit round 5 **20/20, 99%** (one birth date written `22-12-2023`); Beacon round 2 **20/20, 91%**:
+  nine events with one dependent got two or three invented ones. Cause: the `lists` focus kind made
+  every focus list two to four long, a third of 1,500 focus events against 8,000 corpus events. It
+  now draws one to four, mostly one, and the next rounds use `FOCUS=900`. The v3 models stay
+  published.
+- `round.sh` treated an empty search file (no failures found) as no search and searched again after
+  a restart, an hour each time; fixed (`-e`, not `-s`).
+`build/next2.sh` chains: Orbit round 6 and Beacon round 3 (lr 1e-4, 150 min, together), gates at 100
+then 300; then Acme round 27, gates at 100 then 300.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
