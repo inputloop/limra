@@ -157,7 +157,7 @@ hard cases), judged by the gate's own checks (`proofs/<USE CASE>/<READER>/llm/fr
 |---|---|---|---|---|
 | Orbit Benefits (v3) | 999 of 1,000 | n/a | 0 of 1 | 0 |
 | Beacon HR (v7) | 999 of 1,000 | 264 of 300 | 33 of 37 | 3 |
-| Acme Mutual (v7) | 999 of 1,000 | 296 of 300 | 1 of 5 | 0 |
+| Acme Mutual (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
 | Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
 
 (Beacon HR's row is its llmformat-v7 model, published 2026-11-18 after the same test: its v3 model got
@@ -166,7 +166,14 @@ does not administer; 32 of its 36 hard-case misses are partial approvals a few h
 outside the allowed range, a case it handles worse than v3 did (16 misses). The guard held every
 wrong answer from both.)
 
-So each model gets 1 to 3 fresh events in 1,000 wrong, and about 1.5% of deliberately hard ones. No
+(Acme Mutual's row is its round 27 model, published 2026-11-18: round 25 got 999 of 1,000 fresh and
+296 of 300 hard-case events, three of the misses a health answer written with its neighbour's yes or
+no. Round 27 shows each kept answer's value in its check line and got every event right. Its
+hard-case set is the current generator's, which has more three- and four-answer events than the one
+round 25 was run on; the 1,000 fresh events are the same.)
+
+So a model that passes the gate still gets up to 3 fresh events in 1,000 wrong, and more of the
+deliberately hard ones; one clean run of 1,300 does not make Acme Mutual's model error-free either. No
 wrong answer broke the schema or leaked PHI. The wrong answers are of two kinds. Decisions: an
 enrollment accepted that should be rejected (Northwind, 7 of its 8), an EOI status accepted for an
 employer the administrator does not handle (Beacon, 2). Copying: a dependent or insured list with an

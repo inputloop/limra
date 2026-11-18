@@ -534,6 +534,16 @@ published model only after this comparison.
 **Orbit on v7, round 6:** 20/20 and 100/100, then 298/300: HOLD00220 and HOLD00221 wrote the constant
 SchemaVersionIdentifier as `1.1.2022-01-20` (XSD). v3 stays published for Orbit.
 
+**Acme Mutual round 27 published.** From round 26 at lr 5e-5, 180 min alone: **22/22 and 100/100**,
+then **22/22 and 300/300** (322 events in 3,841 s). Fresh evaluation (`build/fresh2`): **1,000 of 1,000**
+fresh and **300 of 300** focus, no flags, nothing held; round 25 was 999 and 296 (the focus generator
+has changed since: more 3-4 answer events, wider hire spans, so the focus sets differ; the fresh set
+is identical). The `kept yes|no` answers step removed the flipped-answer misses. Adapter kept as
+`adapter-ACME-MUTUAL-PASS300-r27`.
+State: Northwind r14 (v7), Acme r27 (v7), Beacon v7 r3 published; Orbit still v3 (v7 round 6 at
+298/300). Next: Orbit v7 another round; Beacon `partial` focus weight; Northwind has not had the
+newer focus kinds since round 14 (fresh 997, focus 295) and is the weakest on fresh events now.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
