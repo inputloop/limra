@@ -156,9 +156,15 @@ hard cases), judged by the gate's own checks (`proofs/<USE CASE>/<READER>/llm/fr
 | Model | Fresh events right | Hard-case events right | Wrong answers the note check flags | Right answers it flags |
 |---|---|---|---|---|
 | Orbit Benefits (v3) | 999 of 1,000 | n/a | 0 of 1 | 0 |
-| Beacon HR (v3) | 997 of 1,000 | n/a | 0 of 3 | 0 |
+| Beacon HR (v7) | 999 of 1,000 | 264 of 300 | 33 of 37 | 3 |
 | Acme Mutual (v7) | 999 of 1,000 | 296 of 300 | 1 of 5 | 0 |
 | Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
+
+(Beacon HR's row is its llmformat-v7 model, published 2026-11-18 after the same test: its v3 model got
+997 of 1,000 fresh and 251 of 300 hard-case events. The v7 model no longer accepts an employer it
+does not administer; 32 of its 36 hard-case misses are partial approvals a few hundred dollars
+outside the allowed range, a case it handles worse than v3 did (16 misses). The guard held every
+wrong answer from both.)
 
 So each model gets 1 to 3 fresh events in 1,000 wrong, and about 1.5% of deliberately hard ones. No
 wrong answer broke the schema or leaked PHI. The wrong answers are of two kinds. Decisions: an

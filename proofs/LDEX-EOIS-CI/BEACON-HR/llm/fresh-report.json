@@ -1,37 +1,97 @@
 {
  "use_case": "LDEX-EOIS-CI",
  "reader": "BEACON-HR",
- "format": "llmformat-v3",
+ "format": "llmformat-v7",
  "seed": 424242,
  "gguf": "BEACON-HR.gguf",
  "fresh": {
   "events": 1000,
-  "wrong": 3,
-  "right_rate": 0.997,
+  "wrong": 1,
+  "right_rate": 0.999,
   "problem_kinds": {
-   "conformance": 2,
-   "oracle": 3
+   "oracle": 1
   },
   "wrong_ids": [
-   "FR00006",
-   "FR00514",
-   "FR00868"
+   "FR00232"
   ],
-  "flagged": 0,
-  "wrong_and_flagged": 0,
+  "flagged": 4,
+  "wrong_and_flagged": 1,
+  "right_but_flagged": 3,
+  "wrong_not_flagged": [],
+  "seconds_per_event": 5.4,
+  "guard": {
+   "held": 4,
+   "wrong_and_held": 1,
+   "wrong_released": [],
+   "right_but_held": [
+    "FR00510",
+    "FR00831",
+    "FR00985"
+   ],
+   "released": 996
+  }
+ },
+ "focus": {
+  "events": 300,
+  "wrong": 36,
+  "right_rate": 0.88,
+  "problem_kinds": {
+   "oracle": 36
+  },
+  "wrong_ids": [
+   "FQ00001",
+   "FQ00016",
+   "FQ00022",
+   "FQ00029",
+   "FQ00040",
+   "FQ00055",
+   "FQ00058",
+   "FQ00076",
+   "FQ00079",
+   "FQ00088",
+   "FQ00100",
+   "FQ00107",
+   "FQ00127",
+   "FQ00155",
+   "FQ00157",
+   "FQ00169",
+   "FQ00178",
+   "FQ00187",
+   "FQ00190",
+   "FQ00202",
+   "FQ00223",
+   "FQ00229",
+   "FQ00232",
+   "FQ00241",
+   "FQ00247",
+   "FQ00250",
+   "FQ00253",
+   "FQ00265",
+   "FQ00269",
+   "FQ00271",
+   "FQ00274",
+   "FQ00277",
+   "FQ00280",
+   "FQ00283",
+   "FQ00289",
+   "FQ00292"
+  ],
+  "flagged": 32,
+  "wrong_and_flagged": 32,
   "right_but_flagged": 0,
   "wrong_not_flagged": [
-   "FR00006",
-   "FR00514",
-   "FR00868"
+   "FQ00029",
+   "FQ00107",
+   "FQ00155",
+   "FQ00269"
   ],
-  "seconds_per_event": 4.8,
+  "seconds_per_event": 8.8,
   "guard": {
-   "held": 3,
-   "wrong_and_held": 3,
+   "held": 36,
+   "wrong_and_held": 36,
    "wrong_released": [],
    "right_but_held": [],
-   "released": 997
+   "released": 264
   }
  }
 }

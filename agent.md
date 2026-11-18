@@ -520,6 +520,20 @@ held. `tests/test_guard.py` has the rules.
 `build/next2.sh` chains: Orbit round 6 and Beacon round 3 (lr 1e-4, 150 min, together), gates at 100
 then 300; then Acme round 27, gates at 100 then 300.
 
+**Beacon HR on v7 published (round 3).** 20/20 and 100/100, then **20/20 and 300/300** (320 events in
+1,721 s). Before replacing the passing v3 model it was run on the fresh sets (`build/fresh2`), and v3
+on the new focus set, for a like-for-like comparison:
+| Beacon | fresh 1,000 | focus 300 | focus misses by kind |
+|---|---|---|---|
+| v3 round 1 | 997 | 251 | lists 18, partial 16, employer 15 |
+| v7 round 3 | 999 | 264 | partial 32, lists 4, employer 0 |
+v7 is better overall and worse on partial bounds (`#7 partial 25000<24500<40000 ok`: decided amounts
+off the 2,500 grid, which only focus events contain). Next for Beacon: more `partial` focus weight.
+The guard released no wrong answer from either. Rule from now on: a 300/300 pass replaces a
+published model only after this comparison.
+**Orbit on v7, round 6:** 20/20 and 100/100, then 298/300: HOLD00220 and HOLD00221 wrote the constant
+SchemaVersionIdentifier as `1.1.2022-01-20` (XSD). v3 stays published for Orbit.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

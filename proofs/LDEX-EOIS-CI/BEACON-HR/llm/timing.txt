@@ -1,0 +1,1 @@
+timing: 320 events in 1721 s, one at a time, 4 CPU threads
