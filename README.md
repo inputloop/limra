@@ -155,10 +155,14 @@ hard cases), judged by the gate's own checks (`proofs/<USE CASE>/<READER>/llm/fr
 
 | Model | Fresh events right | Hard-case events right | Wrong answers the note check flags | Right answers it flags |
 |---|---|---|---|---|
-| Orbit Benefits (v3) | 999 of 1,000 | n/a | 0 of 1 | 0 |
+| Orbit Benefits (v7) | 1,000 of 1,000 | 296 of 300 | 0 of 4 | 0 |
 | Beacon HR (v7) | 999 of 1,000 | 264 of 300 | 33 of 37 | 3 |
 | Acme Mutual (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
 | Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
+
+(Orbit Benefits' row is its llmformat-v7 model, published 2026-11-19: its v3 model got 999 of 1,000
+fresh and 269 of 300 hard-case events; the v7 model's four hard-case misses are all long dependent
+lists. All four published models are now on llmformat-v7.)
 
 (Beacon HR's row is its llmformat-v7 model, published 2026-11-18 after the same test: its v3 model got
 997 of 1,000 fresh and 251 of 300 hard-case events. The v7 model no longer accepts an employer it

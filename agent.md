@@ -544,6 +544,18 @@ State: Northwind r14 (v7), Acme r27 (v7), Beacon v7 r3 published; Orbit still v3
 298/300). Next: Orbit v7 another round; Beacon `partial` focus weight; Northwind has not had the
 newer focus kinds since round 14 (fresh 997, focus 295) and is the weakest on fresh events now.
 
+**Orbit Benefits on v7 published (round 7).** From round 6 at lr 5e-5, 120 min alone: **20/20 and
+100/100**, then **20/20 and 300/300** (320 events in 1,699 s). Comparison on the same events:
+| Orbit | fresh 1,000 | focus 300 | focus misses by kind |
+|---|---|---|---|
+| v3 round 4 | 999 | 269 | lists 21, partial 10 |
+| v7 round 7 | 1,000 | 296 | lists 4 |
+The note check on v3 flagged 19 right answers on the focus set (its notes are only amount pairs, and
+the model wrote some in another order); v7 flagged none. All four published models are now v7:
+Northwind r14, Acme r27, Beacon v7 r3, Orbit v7 r7. Fresh-event results: 997, 1,000, 999, 1,000 of
+1,000. Open: Northwind refresh with the newer focus kinds; Beacon `partial` bounds (32 focus misses);
+long dependent lists for both EOIS models.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

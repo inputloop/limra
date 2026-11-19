@@ -1,32 +1,57 @@
 {
  "use_case": "LDEX-EOIS-CI",
  "reader": "ORBIT-BENEFITS",
- "format": "llmformat-v3",
+ "format": "llmformat-v7",
  "seed": 424242,
  "gguf": "ORBIT-BENEFITS.gguf",
  "fresh": {
   "events": 1000,
-  "wrong": 1,
-  "right_rate": 0.999,
+  "wrong": 0,
+  "right_rate": 1.0,
+  "problem_kinds": {},
+  "wrong_ids": [],
+  "flagged": 0,
+  "wrong_and_flagged": 0,
+  "right_but_flagged": 0,
+  "wrong_not_flagged": [],
+  "seconds_per_event": 4.9,
+  "guard": {
+   "held": 0,
+   "wrong_and_held": 0,
+   "wrong_released": [],
+   "right_but_held": [],
+   "released": 1000
+  }
+ },
+ "focus": {
+  "events": 300,
+  "wrong": 4,
+  "right_rate": 0.9867,
   "problem_kinds": {
-   "oracle": 1
+   "oracle": 4
   },
   "wrong_ids": [
-   "FR00227"
+   "FQ00185",
+   "FQ00203",
+   "FQ00218",
+   "FQ00224"
   ],
   "flagged": 0,
   "wrong_and_flagged": 0,
   "right_but_flagged": 0,
   "wrong_not_flagged": [
-   "FR00227"
+   "FQ00185",
+   "FQ00203",
+   "FQ00218",
+   "FQ00224"
   ],
-  "seconds_per_event": 4.7,
+  "seconds_per_event": 7.4,
   "guard": {
-   "held": 1,
-   "wrong_and_held": 1,
+   "held": 4,
+   "wrong_and_held": 4,
    "wrong_released": [],
    "right_but_held": [],
-   "released": 999
+   "released": 296
   }
  }
 }
