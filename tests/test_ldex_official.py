@@ -338,6 +338,7 @@ class EOISSteps(unittest.TestCase):
             self.assertTrue({None, "EmployerNotFound", "BadPartialAmount", "NothingPended"} <= reasons)
 
 
+@unittest.skipUnless(HAVE, "LDEx packages not unpacked under LDEX_HOME")
 class LLMFormat(unittest.TestCase):
     def test_round_trip(self):
         from ldexforge import llmformat
