@@ -158,7 +158,12 @@ hard cases), judged by the gate's own checks (`proofs/<USE CASE>/<READER>/llm/fr
 | Orbit Benefits (v7) | 1,000 of 1,000 | 296 of 300 | 0 of 4 | 0 |
 | Beacon HR (v7) | 999 of 1,000 | 264 of 300 | 33 of 37 | 3 |
 | Acme Mutual (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
-| Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
+| Northwind Dental (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
+
+(Northwind Dental's row is its round 15 model, published 2026-11-20: round 14 got 997 of 1,000 fresh
+and 295 of 300 hard-case events. All seven of its wrong decisions compared an October effective date
+with a hire date the next year in an earlier month and called it on or after; round 15, trained on
+hire dates months either side, got every event right.)
 
 (Orbit Benefits' row is its llmformat-v7 model, published 2026-11-19: its v3 model got 999 of 1,000
 fresh and 269 of 300 hard-case events; the v7 model's four hard-case misses are all long dependent

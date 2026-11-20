@@ -9,7 +9,7 @@ cloning; `GIT_LFS_SKIP_SMUDGE=1 git clone ...` skips the 2.6 GB download).
 | `LDEX-EOIS-CI/ORBIT-BENEFITS.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (v7 round 7) |
 | `LDEX-EOIS-CI/BEACON-HR.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (v7 round 3) |
 | `LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (round 27) |
-| `LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (round 14) |
+| `LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (round 15) |
 
 All four pass their use case's gate: every test and all 300 holdout events, with no schema, PHI,
 minimum-necessary or conformance problem.
@@ -23,7 +23,7 @@ through DreamReader, one request at a time, llama.cpp on 4 CPU threads, no GPU:
 | Orbit Benefits | 320 | 1,699 | 5.3 s |
 | Beacon HR | 320 | 1,721 | 5.4 s |
 | Acme Mutual | 322 | 3,841 | 11.9 s |
-| Northwind Dental | 322 | 1,884 | 5.9 s |
+| Northwind Dental | 322 | 1,813 | 5.6 s |
 
 Acme Mutual takes longer than Northwind Dental on the same events: it accepts more of them (it sells
 critical illness as well as dental), and an accepted enrollment is a much longer document than a
@@ -37,7 +37,7 @@ Passing the gate is not the same as never being wrong. On events no gate or trai
 | Orbit Benefits (v7) | 1,000 of 1,000 | 296 of 300 | 0 of 4 | 0 |
 | Beacon HR (v7) | 999 of 1,000 | 264 of 300 | 33 of 37 | 3 |
 | Acme Mutual (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
-| Northwind Dental (v7) | 997 of 1,000 | 295 of 300 | 7 of 8 | 0 |
+| Northwind Dental (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
 
 The README says what the wrong answers were and what the note check does and does not catch. Serve
 these models with the guard on (`LDEXFORGE_GUARD=auto`, `ldexforge/guard.py`): it holds any answer the

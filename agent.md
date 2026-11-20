@@ -556,6 +556,13 @@ Northwind r14, Acme r27, Beacon v7 r3, Orbit v7 r7. Fresh-event results: 997, 1,
 1,000. Open: Northwind refresh with the newer focus kinds; Beacon `partial` bounds (32 focus misses);
 long dependent lists for both EOIS models.
 
+**Northwind Dental round 15 published.** Its r14 misses on fresh events were read first: 7 of 8 wrote
+`#4 eff 10/01/2026 >= hire 04/16/2027 ok` (later year, earlier month); r14 predates the wider hire
+focus spans. Round 15: from the r14 adapter, `FOCUS=3000 LR=5e-5 MINUTES=180` (with Beacon round 4
+alongside, 2 threads each): **22/22 and 100/100**, **22/22 and 300/300** (322 events in 1,813 s), then
+fresh **1,000/1,000** and focus **300/300** (r14: 997, 295; same events). The guard holds one right
+answer in both (focus FQ00097: the reference student differs from the oracle there).
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best
