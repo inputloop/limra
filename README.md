@@ -156,7 +156,7 @@ hard cases), judged by the gate's own checks (`proofs/<USE CASE>/<READER>/llm/fr
 | Model | Fresh events right | Hard-case events right | Wrong answers the note check flags | Right answers it flags |
 |---|---|---|---|---|
 | Orbit Benefits (v7) | 1,000 of 1,000 | 296 of 300 | 0 of 4 | 0 |
-| Beacon HR (v7) | 999 of 1,000 | 264 of 300 | 33 of 37 | 3 |
+| Beacon HR (v7) | 1,000 of 1,000 | 298 of 300 | 0 of 2 | 0 |
 | Acme Mutual (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
 | Northwind Dental (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
 
@@ -169,11 +169,10 @@ hire dates months either side, got every event right.)
 fresh and 269 of 300 hard-case events; the v7 model's four hard-case misses are all long dependent
 lists. All four published models are now on llmformat-v7.)
 
-(Beacon HR's row is its llmformat-v7 model, published 2026-11-18 after the same test: its v3 model got
-997 of 1,000 fresh and 251 of 300 hard-case events. The v7 model no longer accepts an employer it
-does not administer; 32 of its 36 hard-case misses are partial approvals a few hundred dollars
-outside the allowed range, a case it handles worse than v3 did (16 misses). The guard held every
-wrong answer from both.)
+(Beacon HR's row is its v7 round 4 model, published 2026-11-20. Its v3 model got 997 of 1,000 fresh
+and 251 of 300 hard-case events; v7 round 3 got 999 and 264, with 32 misses on partial approvals a
+few hundred dollars outside the allowed range; round 4, trained on about 800 such events, got 1,000
+and 298, with none of those. Its two misses are long dependent lists.)
 
 (Acme Mutual's row is its round 27 model, published 2026-11-18: round 25 got 999 of 1,000 fresh and
 296 of 300 hard-case events, three of the misses a health answer written with its neighbour's yes or
@@ -181,8 +180,10 @@ no. Round 27 shows each kept answer's value in its check line and got every even
 hard-case set is the current generator's, which has more three- and four-answer events than the one
 round 25 was run on; the 1,000 fresh events are the same.)
 
-So a model that passes the gate still gets up to 3 fresh events in 1,000 wrong, and more of the
-deliberately hard ones; one clean run of 1,300 does not make Acme Mutual's model error-free either. No
+The four models published first got 1 to 3 fresh events in 1,000 wrong while passing the gate; the
+current four got none wrong in 4,000 fresh events and 6 wrong in 1,200 hard cases, all long dependent
+lists in the two EOI Status models. That is the effect of training on what each earlier model got
+wrong, and it is not a proof of zero errors: serve them with the guard on. No
 wrong answer broke the schema or leaked PHI. The wrong answers are of two kinds. Decisions: an
 enrollment accepted that should be rejected (Northwind, 7 of its 8), an EOI status accepted for an
 employer the administrator does not handle (Beacon, 2). Copying: a dependent or insured list with an

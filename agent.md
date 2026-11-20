@@ -563,6 +563,16 @@ alongside, 2 threads each): **22/22 and 100/100**, **22/22 and 300/300** (322 ev
 fresh **1,000/1,000** and focus **300/300** (r14: 997, 295; same events). The guard holds one right
 answer in both (focus FQ00097: the reference student differs from the oracle there).
 
+**Beacon HR v7 round 4 published.** From round 3, `FOCUS=2400 BOUNDARY=600 LR=5e-5 MINUTES=180`
+(about 800 `partial` focus events): **20/20 and 100/100**, **20/20 and 300/300** (320 events in 1,274 s),
+fresh **1,000/1,000**, focus **298/300** (round 3: 999 and 264; partial misses 32 -> 0, lists 4 -> 2;
+note-check false flags 3 -> 0). Same events for both.
+**State 2026-11-20: all four published models are v7 and got 4,000 of 4,000 fresh events right;**
+focus: Acme 300, Northwind 300, Beacon 298, Orbit 296 of 300 (the six misses are long dependent lists
+in EOIS). Reference-student miss to look at: BEM2 focus FQ00097 for Northwind. Method that worked
+every time: read the misses on fresh events, find the one pattern, add focus events for it, train at
+lr 5e-5 from the published adapter, gate at 300, compare on the same fresh sets before publishing.
+
 Paused after round 8 to train Qwen2.5-0.5B on Orbit Benefits and then Beacon HR. Rounds 5-8 alternate
 between better tests and better holdout, at about 2.5 hours a round. Resume with
 `FROM_ADAPTER=build/llm-v3/ACME-MUTUAL/adapter-ACME-MUTUAL-round7` (best tests) or `-round8` (best

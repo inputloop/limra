@@ -7,7 +7,7 @@ cloning; `GIT_LFS_SKIP_SMUDGE=1 git clone ...` skips the 2.6 GB download).
 | File | Base | Format | Gate result |
 |---|---|---|---|
 | `LDEX-EOIS-CI/ORBIT-BENEFITS.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (v7 round 7) |
-| `LDEX-EOIS-CI/BEACON-HR.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (v7 round 3) |
+| `LDEX-EOIS-CI/BEACON-HR.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (v7 round 4) |
 | `LDEX-BEM2-VOL-CI-DENTAL/ACME-MUTUAL.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (round 27) |
 | `LDEX-BEM2-VOL-CI-DENTAL/NORTHWIND-DENTAL.gguf` | SmolLM2-135M | llmformat-v7 | PASS, 300/300 holdout (round 15) |
 
@@ -21,7 +21,7 @@ through DreamReader, one request at a time, llama.cpp on 4 CPU threads, no GPU:
 | Model | Events | Seconds | Per event |
 |---|---|---|---|
 | Orbit Benefits | 320 | 1,699 | 5.3 s |
-| Beacon HR | 320 | 1,721 | 5.4 s |
+| Beacon HR | 320 | 1,274 | 4.0 s |
 | Acme Mutual | 322 | 3,841 | 11.9 s |
 | Northwind Dental | 322 | 1,813 | 5.6 s |
 
@@ -35,7 +35,7 @@ Passing the gate is not the same as never being wrong. On events no gate or trai
 | Model | Fresh events right | Hard-case events right | Wrong answers the note check flags | Right answers it flags |
 |---|---|---|---|---|
 | Orbit Benefits (v7) | 1,000 of 1,000 | 296 of 300 | 0 of 4 | 0 |
-| Beacon HR (v7) | 999 of 1,000 | 264 of 300 | 33 of 37 | 3 |
+| Beacon HR (v7) | 1,000 of 1,000 | 298 of 300 | 0 of 2 | 0 |
 | Acme Mutual (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
 | Northwind Dental (v7) | 1,000 of 1,000 | 300 of 300 | none wrong | 0 |
 

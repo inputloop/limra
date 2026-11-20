@@ -1,1 +1,1 @@
-wrote build/llm-v3/BEACON-HR/BEACON-HR.gguf (653.1 MB); max |logit diff| llama.cpp vs torch = 1.64e-04 (0.0003% of max |logit| 47.6); argmax agreement 100.0% (largest torch margin at a disagreement 0.00e+00: float ties only); tokenizer identical; MATCH
+wrote build/llm-v3/BEACON-HR/BEACON-HR.gguf (653.1 MB); max |logit diff| llama.cpp vs torch = 1.50e-04 (0.0003% of max |logit| 48.5); argmax agreement 100.0% (largest torch margin at a disagreement 0.00e+00: float ties only); tokenizer identical; MATCH
